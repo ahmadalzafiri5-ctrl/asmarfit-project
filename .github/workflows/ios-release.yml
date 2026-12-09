@@ -189,3 +189,4 @@ jobs:
 # Build-Trigger: 1.0.29 erneut (GitHub-Mac-Kapazitaet) 23.11.2026
 # Build-Trigger: 1.0.30 Kurz-Workouts nur Signaltoene, grosses REST-Label 24.11.2026
 # Build-Trigger: 1.0.30 inkl. Sprachwechsel-Werkzeug, Intel-Runner 24.11.2026
+# Build-Trigger: 1.0.30 Abo-Kauf mit Zweitversuch (App-Review 2.1b), QA- und Onboarding-Fixes 09.12.2026

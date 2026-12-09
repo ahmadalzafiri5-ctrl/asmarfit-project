@@ -11458,6 +11458,25 @@ function exerciseMuscles(ex) {
 
 // ---------- Anatomy: the 3D muscle body (anatomy3d.js, loaded on demand) and small still pictures of it ----------
 const isDE = (t) => t === STR.de;
+// Store-Kauf mit einem automatischen zweiten Versuch: Apples Kaufsystem meldet in der Sandbox
+// (App-Prüfung, TestFlight) gelegentlich vorübergehend "Unable to Complete Request" o. ä.
+// Vorher werden die Produkte geladen, damit StoreKit sie sicher kennt. Abbruch durch den Nutzer
+// wird nie wiederholt.
+const storeBuy = async (NativePurchases, opts) => {
+  try {
+    await NativePurchases.getProducts({ productIdentifiers: [opts.productIdentifier], productType: opts.productType });
+  } catch {
+    /* Vorladen ist nur eine Hilfe */
+  }
+  try {
+    return await NativePurchases.purchaseProduct(opts);
+  } catch (e) {
+    const msg = String((e && e.message) || e);
+    if (/cancel/i.test(msg) || !/unable to complete|cannot connect|network|timed? ?out|unknown|try again|not available|temporar/i.test(msg)) throw e;
+    await new Promise((res) => setTimeout(res, 1500));
+    return await NativePurchases.purchaseProduct(opts);
+  }
+};
 // "5 exercises" mitten im Satz klein (Deutsch bleibt gross), "1 exercise" im Singular
 const exWord = (t, n) => (n === 1 ? (isDE(t) ? t.exerciseSingular : t.exerciseSingular.toLowerCase()) : isDE(t) ? t.exercises : t.exercises.toLowerCase());
 const statesFor = (primary = [], secondary = []) => {
@@ -15196,7 +15215,7 @@ export default function AsmarFitApp() {
         const isIosStore = storePlatform === "ios";
         const { NativePurchases, PURCHASE_TYPE } = await import("@capgo/native-purchases");
         const pid = (aiUsage && aiUsage.pack && aiUsage.pack.id) || "asfit_ai_pack";
-        const tx = await NativePurchases.purchaseProduct({ productIdentifier: pid, productType: PURCHASE_TYPE.INAPP, quantity: 1 });
+        const tx = await storeBuy(NativePurchases, { productIdentifier: pid, productType: PURCHASE_TYPE.INAPP, quantity: 1 });
         const token = (tx && (isIosStore ? tx.transactionId : tx.purchaseToken || tx.transactionId)) || "";
         if (!token) return t.aiPackErr;
         const r = await fetch(API_BASE + (isIosStore ? "/api/billing/apple/verify-pack" : "/api/billing/play/verify-pack"), {
@@ -15348,8 +15367,8 @@ export default function AsmarFitApp() {
       const { NativePurchases, PURCHASE_TYPE } = await import("@capgo/native-purchases");
       // Apple hat je Laufzeit ein eigenes Produkt; Google ein Produkt mit zwei Basis-Plänen
       const tx = isIosStore
-        ? await NativePurchases.purchaseProduct({ productIdentifier: plan === "yearly" ? "asfit_premium_yearly" : "asfit_premium_monthly", productType: PURCHASE_TYPE.SUBS, quantity: 1 })
-        : await NativePurchases.purchaseProduct({ productIdentifier: "asfit_premium", planIdentifier: plan, productType: PURCHASE_TYPE.SUBS, quantity: 1 });
+        ? await storeBuy(NativePurchases, { productIdentifier: plan === "yearly" ? "asfit_premium_yearly" : "asfit_premium_monthly", productType: PURCHASE_TYPE.SUBS, quantity: 1 })
+        : await storeBuy(NativePurchases, { productIdentifier: "asfit_premium", planIdentifier: plan, productType: PURCHASE_TYPE.SUBS, quantity: 1 });
       const token = (tx && (isIosStore ? tx.transactionId : tx.purchaseToken || tx.transactionId)) || "";
       if (!token) return t.playErr;
       // Kauf VOR dem Konto (neue Reihenfolge): Der Kauf ist durch — jetzt das
