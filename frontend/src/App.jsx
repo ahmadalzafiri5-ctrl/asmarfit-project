@@ -14908,6 +14908,7 @@ function HelpSettings({ t, onOpenAssistant }) {
 }
 
 function AboutSettings({ t }) {
+  const aboutVer = (useAppVersionLabel(t).match(/(\d+(?:\.\d+)+)\s*$/) || [, "1.0"])[1];
   const block = (title, text) => (
     <Card style={{ marginBottom: 12 }}>
       <div style={{ fontFamily: "Sora, sans-serif", fontSize: 13.5, fontWeight: 600, color: COLORS.text, marginBottom: 6 }}>{title}</div>
@@ -14919,7 +14920,7 @@ function AboutSettings({ t }) {
       <div style={{ textAlign: "center", padding: "10px 0 22px" }}>
         <img src="/icon-192.png" alt="ASFIT" style={{ width: 76, height: 76, borderRadius: 22, display: "block", margin: "0 auto 12px" }} />
         <div style={{ fontFamily: "Sora, sans-serif", fontSize: 22, fontWeight: 800, color: COLORS.text }}>ASFIT</div>
-        <div style={{ fontFamily: "Inter, sans-serif", fontSize: 12.5, color: COLORS.dim, marginTop: 4 }}>{t.setAboutVersion} 1.0</div>
+        <div style={{ fontFamily: "Inter, sans-serif", fontSize: 12.5, color: COLORS.dim, marginTop: 4 }}>{t.setAboutVersion} {aboutVer}</div>
       </div>
       {block(t.setAboutData, t.setAboutDataText)}
       {block(t.setAboutAi, t.setAboutAiText)}
@@ -14993,7 +14994,7 @@ export default function AsmarFitApp() {
 
   // Real user data, populated once onboarding finishes — no seeded demo
   // values, so every screen starts from an honest empty state.
-  const [profile, setProfile] = usePersisted("profile", {
+  const [storedProfile, setProfile] = usePersisted("profile", {
     name: "",
     weight: null,
     height: null,
@@ -15004,6 +15005,16 @@ export default function AsmarFitApp() {
     vision3Months: "",
     visionWhy: "",
   });
+  // Ältere Profile, Backups oder ein übersprungenes Onboarding können ohne Kalorien-/Makroziele
+  // gespeichert sein — dann stürzte die Startseite ab. Fehlende Werte hier immer ergänzen.
+  const profile = useMemo(() => {
+    const p = storedProfile && typeof storedProfile === "object" ? storedProfile : {};
+    const kcalGoal = Number(p.kcalGoal) > 0 ? Number(p.kcalGoal) : 2200;
+    const mt = p.macroTargets;
+    const macrosOk = mt && Number.isFinite(Number(mt.protein)) && Number.isFinite(Number(mt.carbs)) && Number.isFinite(Number(mt.fat));
+    if (kcalGoal === p.kcalGoal && macrosOk) return p;
+    return { ...p, kcalGoal, macroTargets: macrosOk ? mt : computeMacroTargets(kcalGoal, p.macroSplit || "balanced") };
+  }, [storedProfile]);
   const [appearance, setAppearance] = usePersisted("appearance", "dark");
   const [colorTheme, setColorTheme] = usePersisted("colorTheme", "auto");
   const [textSize, setTextSize] = usePersisted("textSize", "m");

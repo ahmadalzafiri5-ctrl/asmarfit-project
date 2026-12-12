@@ -29,8 +29,44 @@ window.addEventListener(
   true
 );
 
+// Auffangschirm: Ein unerwarteter Fehler zeigt sonst nur einen weissen Bildschirm.
+// Die Daten liegen im Gerätespeicher und bleiben erhalten; "Reload" startet die App neu.
+class CrashGuard extends React.Component {
+  constructor(props) {
+    super(props);
+    this.state = { failed: false };
+  }
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  componentDidCatch(error) {
+    try {
+      console.error("ASFIT crash:", error);
+    } catch {
+      /* nichts */
+    }
+  }
+  render() {
+    if (!this.state.failed) return this.props.children;
+    const de = String((navigator.language || "en")).toLowerCase().startsWith("de") && localStorage.getItem("asfit.lang") === '"de"';
+    return (
+      <div style={{ minHeight: "100vh", background: "#0D1220", color: "#F2F5FA", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: 28, textAlign: "center", fontFamily: "Inter, sans-serif" }}>
+        <div style={{ fontFamily: "Sora, sans-serif", fontSize: 22, fontWeight: 700, marginBottom: 10 }}>{de ? "Da ist etwas schiefgelaufen" : "Something went wrong"}</div>
+        <div style={{ fontSize: 14.5, color: "#8A96B2", lineHeight: 1.5, maxWidth: 320, marginBottom: 22 }}>
+          {de ? "Deine Daten sind sicher gespeichert. Lade die App neu, um weiterzumachen." : "Your data is safely stored. Reload the app to continue."}
+        </div>
+        <button onClick={() => window.location.reload()} style={{ background: "#E8463E", color: "#fff", border: "none", borderRadius: 14, padding: "14px 28px", fontFamily: "Sora, sans-serif", fontWeight: 700, fontSize: 15, cursor: "pointer" }}>
+          {de ? "Neu laden" : "Reload"}
+        </button>
+      </div>
+    );
+  }
+}
+
 ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>
-    <App />
+    <CrashGuard>
+      <App />
+    </CrashGuard>
   </React.StrictMode>
 );
