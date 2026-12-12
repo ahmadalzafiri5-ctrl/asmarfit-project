@@ -3568,7 +3568,10 @@ function AuthScreen({ t, compact = false, onDone, onSkip = null }) {
     let alive = true;
     fetch(API_BASE + "/api/auth/config")
       .then((r) => r.json())
-      .then((c) => alive && setCfg(c))
+      // In der installierten App keine Google-Web-Anmeldung: Google sperrt sie in App-Ansichten
+      // ("disallowed_useragent"), und Apple verlangt sonst zusätzlich "Sign in with Apple" (Richtlinie 4.8).
+      // Dort bleibt die Anmeldung per E-Mail; auf der Webseite bleibt Google.
+      .then((c) => alive && setCfg(IS_NATIVE_APP ? { ...c, google: false, apple: false } : c))
       .catch(() => {});
     return () => {
       alive = false;
