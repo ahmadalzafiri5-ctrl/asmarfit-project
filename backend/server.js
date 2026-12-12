@@ -2,7 +2,7 @@ import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
 import NodeCache from "node-cache";
-import { searchBasics, correctQuery, fold, tokensOf } from "./basics.js";
+import { searchBasics, correctQuery, fold, tokensOf, deNameOf } from "./basics.js";
 import { fetchSourceText } from "./recipeImport.js";
 import { loadCatalog } from "./catalog.js";
 import { isCountryCode, countryNameFor, offCountryTag } from "./countries.js";
@@ -211,6 +211,7 @@ async function usdaRequest(query, dataType, pageSize) {
   url.searchParams.set("api_key", USDA_API_KEY);
   url.searchParams.set("pageSize", String(pageSize));
   url.searchParams.set("dataType", dataType);
+  if (/\s/.test(query.trim())) url.searchParams.set("requireAllWords", "true");
   let lastError = null;
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
@@ -379,7 +380,7 @@ app.get("/api/food/search", async (req, res) => {
   const lang = req.query.lang === "de" ? "de" : "en";
   if (!query) return res.status(400).json({ error: "Missing ?q= search term" });
   const cc = isCountryCode(String(req.query.cc || "").toUpperCase()) ? String(req.query.cc).toUpperCase() : null; // the country the user shops in
-  const cacheKey = "search4:" + lang + ":" + (cc || "-") + ":" + query.toLowerCase();
+  const cacheKey = "search5:" + lang + ":" + (cc || "-") + ":" + query.toLowerCase();
   const cached = cache.get(cacheKey);
   if (cached) return res.json({ cached: true, ...cached });
 
@@ -387,28 +388,43 @@ app.get("/api/food/search", async (req, res) => {
   // text we forward upstream is first repaired against our own food vocabulary.
   let basics = searchBasics(query, lang);
   let fixed = correctQuery(query);
-  // Fremdsprachiger Begriff (keine Treffer, auch nach Tippfehler-Korrektur unbekannt)?
-  // Dann einmal ins Englische übersetzen und damit weitersuchen.
-  if (!basics.length && fixed.toLowerCase() === query.toLowerCase()) {
+  let foreign = null; // z. B. "Spiegelei" in der englischen App
+  // Fremdsprachiger Begriff? Entweder keine Treffer, oder die Treffer kamen nur über
+  // deutsche Stichwörter (das Wort steht in keinem englischen Namen) -> ins Englische
+  // übersetzen, damit USDA sinnvoll sucht, und die Namen zweisprachig zeigen.
+  const qFold = fold(query);
+  const viaForeignWord = basics.length > 0 && lang === "en" && !basics.some((b) => fold(b.name).includes(qFold));
+  if ((!basics.length || viaForeignWord) && fixed.toLowerCase() === query.toLowerCase()) {
     const en = await translateFoodQuery(query);
     if (en) {
+      foreign = query;
       fixed = en;
-      basics = searchBasics(en, lang);
+      if (!basics.length) basics = searchBasics(en, lang);
     }
+  }
+  if (foreign && lang === "en") {
+    basics = basics.map((b) => {
+      const de = deNameOf(b.name);
+      return de && fold(de) !== fold(b.name) ? { ...b, name: b.name + " (" + de + ")" } : b;
+    });
   }
   const corrected = fixed.toLowerCase() !== query.toLowerCase() ? fixed : null;
   let usda = { results: [], error: null };
   let off = { results: [], error: null };
   if (lang === "en" && USDA_API_KEY) {
     usda = await searchUsda(fixed, { branded: !cc || cc === "US" });
-    if (usda.results.length < 8 || (cc && cc !== "US")) off = await searchOpenFoodFacts(fixed, lang, cc);
+    // Deutsch getippt: europäische Produkte mit dem ORIGINALWORT suchen -> deutsche Produktnamen
+    if (foreign) off = await searchOpenFoodFacts(foreign, "de", cc);
+    else if (usda.results.length < 8 || (cc && cc !== "US")) off = await searchOpenFoodFacts(fixed, lang, cc);
   } else {
     off = await searchOpenFoodFacts(fixed, lang, cc);
   }
 
   // Once a curated basic already answers the query cleanly, a long tail of
   // near-identical branded results just buries it — keep the list tighter.
-  const results = mergeSearchResults(basics.length > 0 ? 18 : 40, basics, usda.results, off.results);
+  const results = foreign
+    ? mergeSearchResults(basics.length > 0 ? 18 : 40, basics, usda.results.slice(0, 6), off.results, usda.results.slice(6))
+    : mergeSearchResults(basics.length > 0 ? 18 : 40, basics, usda.results, off.results);
 
   // Only fail (and skip caching) when there's nothing to show AND a source actually
   // errored — never when a source came back genuinely empty.

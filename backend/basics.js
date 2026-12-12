@@ -21,6 +21,9 @@ const RAW = [
   // Eier, Tofu, Proteinpulver
   ["Ei (ganz)", "Egg, whole", 155, 13, 1.1, 11, "eier hühnerei egg eggs"],
   ["Eiweiß (Eiklar)", "Egg white", 52, 11, 0.7, 0.2, "ei eiklar egg whites"],
+  ["Spiegelei", "Fried egg", 196, 13.6, 0.8, 14.8, "spiegeleier eier ei gebraten fried eggs sunny side up"],
+  ["Rührei", "Scrambled eggs", 149, 10, 1.6, 11, "ruehrei eier ei scrambled egg"],
+  ["Ei, hartgekocht", "Egg, hard-boiled", 155, 12.6, 1.1, 10.6, "gekochtes ei eier hart gekocht boiled egg eggs"],
   ["Tofu", "Tofu", 76, 8, 1.9, 4.8, ""],
   ["Tempeh", "Tempeh", 192, 20, 7.6, 11, ""],
   ["Whey Protein Pulver", "Whey protein powder", 380, 75, 8, 6, "eiweißpulver proteinpulver protein shake"],
@@ -309,4 +312,9 @@ function correctQuery(query) {
   return changed ? out : String(query).trim();
 }
 
-export { searchBasics, correctQuery, fold, tokensOf };
+const deNameOf = (enName) => {
+  const b = BASICS.find((x) => x.en === enName);
+  return b ? b.de : null;
+};
+
+export { searchBasics, correctQuery, fold, tokensOf, deNameOf };
