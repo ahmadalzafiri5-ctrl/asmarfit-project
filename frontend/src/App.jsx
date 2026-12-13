@@ -4922,8 +4922,9 @@ function HomeScreen({ trainingActive = false, planLabel = "", t, profile, meals,
       </div>
 
       <Card style={{ marginBottom: 14, padding: "18px 16px 14px" }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
-          <Ring pct={kcalGoal ? (kcalEaten / (kcalGoal + kcalBurned)) * 100 : 0} size={132} stroke={11}>
+        {/* Auf schmalen Handys (z. B. 320 px) kleinerer Ring, sonst werden "Protein"/"Carbs" abgeschnitten */}
+        <div style={{ display: "flex", alignItems: "center", gap: typeof window !== "undefined" && window.innerWidth < 360 ? 10 : 16 }}>
+          <Ring pct={kcalGoal ? (kcalEaten / (kcalGoal + kcalBurned)) * 100 : 0} size={typeof window !== "undefined" && window.innerWidth < 360 ? 104 : 132} stroke={typeof window !== "undefined" && window.innerWidth < 360 ? 9 : 11}>
             <div style={{ textAlign: "center" }}>
               <div style={{ fontFamily: "Sora, sans-serif", fontSize: 22, fontWeight: 700, color: COLORS.text, lineHeight: 1 }}>{Math.max(kcalGoal + kcalBurned - kcalEaten, 0)}</div>
               <div style={{ fontFamily: "Inter, sans-serif", fontSize: 10, color: COLORS.dim, marginTop: 4 }}>kcal {t.kcalLeft}</div>
@@ -6738,8 +6739,15 @@ function WorkoutSession({ t, lang, startedAt, pausedAt = null, pausedMs = 0, onT
     setPicking(false);
     setQuery("");
   };
-  const updateSet = (ei, si, field, value) =>
+  // Plausibilitätsgrenzen: "80" + getippte "82,5" ergab sonst 8082,5 kg als neuen Rekord
+  const SET_MAX = { weight: 1000, reps: 500 };
+  const updateSet = (ei, si, field, value) => {
+    const num = parseFloat(String(value).replace(",", "."));
+    if (SET_MAX[field] && Number.isFinite(num) && (num > SET_MAX[field] || num < 0)) return;
+    if (field === "weight" && /[.,]\d{3,}/.test(String(value))) return; // max. 2 Nachkommastellen
+    if (field === "reps" && /[.,]/.test(String(value))) return; // Wiederholungen nur ganze Zahlen
     onChangeEntries(entries.map((en, i) => (i !== ei ? en : { ...en, sets: en.sets.map((s, j) => (j !== si ? s : { ...s, [field]: value })) })));
+  };
   const addSet = (ei) =>
     onChangeEntries(
       entries.map((en, i) => {
@@ -6965,8 +6973,8 @@ function WorkoutSession({ t, lang, startedAt, pausedAt = null, pausedMs = 0, onT
             {(en.sets || []).map((s, si) => (
               <div key={si} style={{ display: "grid", gridTemplateColumns: "22px 1fr 1fr 30px 24px", gap: 8, alignItems: "center", marginBottom: 8, opacity: s.done ? 0.6 : 1 }}>
                 <span style={{ fontFamily: "Sora, sans-serif", fontSize: 12.5, color: COLORS.dim }}>{si + 1}</span>
-                <input type="text" inputMode="decimal" min="0" value={s.weight} onChange={(e) => updateSet(ei, si, "weight", e.target.value)} placeholder="kg" style={numInputStyle} />
-                <input type="number" inputMode="numeric" min="0" value={s.reps} onChange={(e) => updateSet(ei, si, "reps", e.target.value)} placeholder={t.reps} style={numInputStyle} />
+                <input type="text" inputMode="decimal" min="0" value={s.weight} onFocus={(e) => e.target.select()} onChange={(e) => updateSet(ei, si, "weight", e.target.value)} placeholder="kg" style={numInputStyle} />
+                <input type="number" inputMode="numeric" min="0" value={s.reps} onFocus={(e) => e.target.select()} onChange={(e) => updateSet(ei, si, "reps", e.target.value)} placeholder={t.reps} style={numInputStyle} />
                 <div onClick={() => toggleDone(ei, si)} style={{ width: 30, height: 30, borderRadius: 9, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", background: s.done ? COLORS.gold : COLORS.raised, border: "1px solid " + (s.done ? COLORS.gold : COLORS.border) }}>
                   <Check size={15} color={s.done ? COLORS.bg : COLORS.dim} />
                 </div>
@@ -11759,12 +11767,12 @@ function ExerciseLibrary({ t, lang, mode, onAdd, onFinishPicking, personalBests 
     const save = () => {
       if (isCardio) {
         const mins = parseFloat(String(wInput).replace(",", "."));
-        if (!(mins > 0)) return;
+        if (!(mins > 0) || mins > 1440) return;
         onQuickLog({ setLog: [], cardio: [{ exerciseKey: selected.key, minutes: mins }] });
       } else {
         const w = parseFloat(String(wInput).replace(",", "."));
         const r = parseInt(rInput, 10);
-        if (!(r > 0)) return;
+        if (!(r > 0) || r > 500 || w > 1000) return;
         onQuickLog({ setLog: [{ exerciseKey: selected.key, weight: w > 0 ? w : 0, reps: r }], cardio: [] });
       }
       setWInput("");
