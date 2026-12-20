@@ -1455,7 +1455,7 @@ const previewKcal = (d) => {
   const diff = d.target && d.weight ? Number(d.target) - w : 0;
   const cl = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
   let adj = 0;
-  if (d.goal === "cut") adj = -cl(diff < 0 ? (Math.abs(diff) * 7700) / 84 : 400, 250, 1000);
+  if (d.goal === "cut") adj = -cl(diff < 0 ? (Math.abs(diff) * 7700) / 84 : 400, 250, Math.max(250, Math.min(1000, bmr * 1.3 * 0.25)));
   else if (d.goal === "bulk") adj = cl(diff > 0 ? (diff * 7700) / 84 : 350, 200, 700);
   return Math.round(Math.max(d.gender === "female" ? 1200 : 1500, bmr * 1.3 + adj) / 10) * 10;
 };

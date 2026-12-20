@@ -326,6 +326,7 @@ async function searchOpenFoodFacts(query, lang, cc = null) {
 function mergeSearchResults(limit, ...lists) {
   const seen = new Set();
   const seenNutrition = new Set();
+  const perName = new Map();
   const merged = [];
   for (const item of lists.flat()) {
     const name = (item.name || "").toLowerCase().trim();
@@ -339,6 +340,10 @@ function mergeSearchResults(limit, ...lists) {
     const key = JSON.stringify([name, brand]);
     const key2 = JSON.stringify([name, p.kcal, p.protein, p.carbs, p.fat]);
     if (seen.has(key) || seenNutrition.has(key2)) continue;
+    // Gleicher Produktname von vielen Marken (6x "Haferflocken") macht die Liste unübersichtlich: höchstens 2 pro Name
+    const nameCount = (perName.get(name) || 0) + 1;
+    if (name && nameCount > 2) continue;
+    perName.set(name, nameCount);
     seen.add(key);
     seenNutrition.add(key2);
     merged.push(item);

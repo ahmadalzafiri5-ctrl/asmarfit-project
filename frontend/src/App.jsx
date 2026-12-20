@@ -1222,7 +1222,7 @@ const STR = {
     premiumFeat2: "Personal AI coach",
     premiumFeat3: "AI recipes & weekly meal plan",
     premiumFeat4: "Potential forecast",
-    premiumFeat5: "Cycle planner & blood work in the intake log",
+    premiumFeat5: "Supplement & health log with reminders",
     premiumFeat6: "CSV export & advanced insights",
     premiumFeat7: "Cheat-day planner with calorie balancing",
     premiumFeat8: "Phase manager (cut/bulk) & Recovery Score",
@@ -1248,6 +1248,7 @@ const STR = {
     phaseNoWeight: "Log your weight regularly to see progress.",
     recTitle: "Recovery Score",
     recSleepQ: "How long did you sleep last night?",
+    recNoData: "Tell me how you slept and I'll calculate your score for today.",
     recH: "h",
     recTrainHard: "Fully recovered — today is a great day for a hard workout.",
     recTrainMod: "Train moderately: focus on technique and medium weights.",
@@ -2555,7 +2556,7 @@ const STR = {
     premiumFeat2: "Persönlicher KI-Coach",
     premiumFeat3: "KI-Rezepte & Wochenplan",
     premiumFeat4: "Potenzial-Prognose",
-    premiumFeat5: "Zyklus-Planer & Blutwerte im Einnahme-Tagebuch",
+    premiumFeat5: "Supplement- & Gesundheits-Tagebuch mit Erinnerungen",
     premiumFeat6: "CSV-Export & erweiterte Auswertungen",
     premiumFeat7: "Cheat-Day-Planer mit Kalorien-Ausgleich",
     premiumFeat8: "Phasen-Manager (Cut/Bulk) & Recovery Score",
@@ -2581,6 +2582,7 @@ const STR = {
     phaseNoWeight: "Trage dein Gewicht regelmässig ein, um den Fortschritt zu sehen.",
     recTitle: "Recovery Score",
     recSleepQ: "Wie lange hast du letzte Nacht geschlafen?",
+    recNoData: "Sag mir, wie du geschlafen hast, dann berechne ich deinen Wert für heute.",
     recH: "Std.",
     recTrainHard: "Voll erholt — heute ist ein starker Trainingstag.",
     recTrainMod: "Moderat trainieren: Technik und mittlere Gewichte.",
@@ -3342,7 +3344,7 @@ function computeKcalGoal({ gender, age, height, weight, target, goal, targetDate
   const days = targetDate ? Math.max(14, Math.ceil((new Date(targetDate).getTime() - Date.now()) / 86400000)) : 84;
   const diff = target && weight ? target - weight : 0;
   let adj = 0;
-  if (goal === "cut") adj = -clamp(diff < 0 ? (Math.abs(diff) * 7700) / days : 400, 250, 1000);
+  if (goal === "cut") adj = -clamp(diff < 0 ? (Math.abs(diff) * 7700) / days : 400, 250, Math.max(250, Math.min(1000, tdee * 0.25)));
   else if (goal === "gain" || goal === "bulk") adj = clamp(diff > 0 ? (diff * 7700) / days : 350, 200, 700);
   const floor = gender === "female" ? 1200 : 1500;
   return Math.round(Math.max(floor, tdee + adj) / 10) * 10;
@@ -3499,8 +3501,8 @@ function TopBar({ title, lang, setLang, onBack, onSettings, accent = null, onPro
           <div data-topbar-profile onClick={onProfile} style={{ position: "relative", cursor: "pointer", flexShrink: 0 }}>
             <Avatar avatar={pub && pub.avatar} name={(pub && pub.username) || profileName} size={34} />
             {alertCount > 0 && (
-              <span data-topbar-alert style={{ position: "absolute", top: -4, right: -4, minWidth: 16, height: 16, borderRadius: 9, background: "#E5484D", border: `2px solid ${COLORS.bg}`, color: "#fff", fontFamily: "Sora, sans-serif", fontSize: 10.5, fontWeight: 800, display: "flex", alignItems: "center", justifyContent: "center", padding: "0 2px", lineHeight: 1 }}>
-                !
+              <span data-topbar-alert title={String(alertCount)} style={{ position: "absolute", top: -4, right: -4, minWidth: 16, height: 16, borderRadius: 9, background: "#E5484D", border: `2px solid ${COLORS.bg}`, color: "#fff", fontFamily: "Sora, sans-serif", fontSize: 10.5, fontWeight: 800, display: "flex", alignItems: "center", justifyContent: "center", padding: "0 2px", lineHeight: 1 }}>
+                {alertCount > 9 ? "9+" : alertCount}
               </span>
             )}
           </div>
@@ -6820,7 +6822,7 @@ function WorkoutSession({ t, lang, startedAt, pausedAt = null, pausedMs = 0, onT
   const prefilledSets = (key) => {
     const last = lastSets(key);
     // Werte vom letzten Mal stehen grau als Platzhalter im Feld (pw/pr) — der Haken übernimmt sie
-    return last ? last.slice(0, 6).map((s) => ({ weight: "", reps: "", pw: s.weight > 0 ? String(s.weight) : "", pr: String(s.reps) })) : [{ weight: "", reps: "" }];
+    return last ? last.slice(0, 6).map((s) => ({ weight: "", reps: "", pw: s.weight > 0 ? String(s.weight) : "", pr: String(s.reps) })) : [{ weight: "", reps: "" }, { weight: "", reps: "" }, { weight: "", reps: "" }];
   };
   const addExercise = (key) => {
     const isCardio = (EXERCISE_LIBRARY.find((x) => x.key === key) || {}).muscle === "cardio";
@@ -13375,13 +13377,14 @@ function RecoveryCard({ t, premium = false, onUpsell = () => {}, workoutHistory 
   const ww = weightLog.filter((w) => now - new Date(w.dateISO).getTime() <= 4 * 86400000);
   if (ww.length >= 2 && ww[0].kg > 0 && (ww[0].kg - ww[ww.length - 1].kg) / ww[0].kg > 0.008) score -= 10; // schneller Gewichtsverlust
   score = Math.max(5, Math.min(100, Math.round(score / 5) * 5));
-  const color = score >= 70 ? COLORS.teal : score >= 40 ? COLORS.gold : COLORS.coral;
-  const hint = score >= 70 ? t.recTrainHard : score >= 40 ? t.recTrainMod : t.recRest;
+  const noData = sleep == null && !workoutHistory.length; // neue Nutzer: keinen Wert erfinden
+  const color = noData ? COLORS.dim : score >= 70 ? COLORS.teal : score >= 40 ? COLORS.gold : COLORS.coral;
+  const hint = noData ? t.recNoData : score >= 70 ? t.recTrainHard : score >= 40 ? t.recTrainMod : t.recRest;
   return (
     <Card data-recovery style={{ marginBottom: 12 }}>
       <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-        <Ring pct={score} size={64} stroke={7} color={color}>
-          <span style={{ fontFamily: "Sora, sans-serif", fontSize: 17, fontWeight: 800, color: COLORS.text }}>{score}</span>
+        <Ring pct={noData ? 0 : score} size={64} stroke={7} color={color}>
+          <span style={{ fontFamily: "Sora, sans-serif", fontSize: 17, fontWeight: 800, color: noData ? COLORS.dim : COLORS.text }}>{noData ? "–" : score}</span>
         </Ring>
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 7 }}>
