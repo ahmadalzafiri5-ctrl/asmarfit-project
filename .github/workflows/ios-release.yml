@@ -193,3 +193,4 @@ jobs:
 # Build-Trigger: 1.0.31 QA-Fixes (Absturzschutz, Google-Login nativ aus, Satz-Grenzen, Versionsanzeige) 19.12.2026
 # Build-Trigger: 1.0.31 harte Paywall (Zahnrad/Profil gesperrt), Anmeldung direkt nach Kauf, Abo direkt nach KI-Vorschau 20.12.2026
 # Build-Trigger: 1.0.31 neues Training-Tracking (Tabelle, Vorher-Werte, Haken), Meine Pläne, Verlauf aufklappbar 20.12.2026
+# Build-Trigger: 1.0.31 Build 26 Kunden-Test-Verbesserungen 20.12.2026
