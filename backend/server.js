@@ -169,6 +169,15 @@ function decodeEntities(str) {
   return String(str).replace(/&quot;/g, '"').replace(/&amp;/g, "&").replace(/&#0?39;|&apos;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">");
 }
 
+// OFF-Suchtreffer liefern Marken teils als Tags ("xx:penny", "de:rewe") — lesbar machen
+function cleanBrand(raw) {
+  const list = (Array.isArray(raw) ? raw : String(raw || "").split(","))
+    .map((x) => { x = String(x).trim(); return /^[a-z]{2}:/i.test(x) ? x.slice(3).replace(/-/g, " ") : x; })
+    .filter(Boolean)
+    .map((x) => (x === x.toLowerCase() ? x.replace(/\b\w/g, (c) => c.toUpperCase()) : x));
+  return [...new Set(list)].slice(0, 2).join(", ") || null;
+}
+
 function normalizeOffProduct(product) {
   const n = product.nutriments || {};
   return {
@@ -176,7 +185,7 @@ function normalizeOffProduct(product) {
     barcode: product.code,
     name: decodeEntities(product.product_name || product.generic_name || "Unknown product"),
     // `brands` is a comma string on the barcode API but an array on the search API.
-    brand: Array.isArray(product.brands) ? product.brands.join(", ") || null : product.brands || null,
+    brand: cleanBrand(product.brands),
     imageUrl: product.image_front_small_url || product.image_url || null,
     per100: {
       kcal: Math.round(n["energy-kcal_100g"] ?? n["energy-kcal"] ?? 0),
