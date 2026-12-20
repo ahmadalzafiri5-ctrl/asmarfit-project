@@ -25,7 +25,7 @@ const AI = {
   de: {
     pickTitle: "Wie möchtest du starten?",
     pickAi: "Mit der KI sprechen",
-    pickAiSub: "Die KI fragt dich alles — du antwortest einfach",
+    pickAiSub: "Die KI fragt dich alles. Du antwortest einfach",
     pickManual: "Manuell ausfüllen",
     pickManualSub: "Klassisch mit Formular",
     welcome: "Was möchtest du mit deinem Körper erreichen?",
@@ -42,20 +42,20 @@ const AI = {
     micListen: "Ich höre zu …",
     typePh: "… oder hier tippen",
     send: "Senden",
-    numErr: "Sag mir bitte eine Zahl — zum Beispiel „80“.",
+    numErr: "Sag mir bitte eine Zahl. Zum Beispiel „80“.",
     previewTitle: "Dein persönlicher Plan ist bereit",
-    previewSub: "So könnte dein Körper aussehen — Plan, Tagesziele und Übungs-Demos warten auf dich.",
+    previewSub: "So könnte dein Körper aussehen. Plan, Tagesziele und Übungs-Demos warten auf dich.",
     lockKcal: "Dein Kalorien-Tagesziel",
     lockPlan: "Dein 12-Wochen-Plan",
     lockDemos: "Deine Übungs-Demos",
-    lockedHint: "Zensiert — schalte alles mit ASFIT Premium frei",
-    cta: "Jetzt freischalten — ASFIT Premium",
+    lockedHint: "Zensiert. Schalte alles mit ASFIT Premium frei",
+    cta: "Jetzt freischalten. ASFIT Premium",
     skip: "Lieber manuell ausfüllen",
   },
   en: {
     pickTitle: "How do you want to start?",
     pickAi: "Talk to the AI",
-    pickAiSub: "The AI asks you everything — just answer",
+    pickAiSub: "The AI asks you everything. Just answer",
     pickManual: "Fill in manually",
     pickManualSub: "Classic form",
     welcome: "What do you want to achieve with your body?",
@@ -72,14 +72,14 @@ const AI = {
     micListen: "Listening …",
     typePh: "… or type here",
     send: "Send",
-    numErr: "Please tell me a number — for example “80”.",
+    numErr: "Please tell me a number. For example “80”.",
     previewTitle: "Your personal plan is ready",
-    previewSub: "This is how your body could look — plan, daily targets and exercise demos are waiting.",
+    previewSub: "This is how your body could look. Plan, daily targets and exercise demos are waiting.",
     lockKcal: "Your daily calorie target",
     lockPlan: "Your 12-week plan",
     lockDemos: "Your exercise demos",
-    lockedHint: "Censored — unlock everything with ASFIT Premium",
-    cta: "Unlock now — ASFIT Premium",
+    lockedHint: "Censored. Unlock everything with ASFIT Premium",
+    cta: "Unlock now. ASFIT Premium",
     skip: "Fill in manually instead",
   },
   fr: {
@@ -97,14 +97,14 @@ const AI = {
     micListen: "Je t'écoute …",
     typePh: "… ou tape ici",
     send: "Envoyer",
-    numErr: "Dis-moi un nombre, s'il te plaît — par exemple « 80 ».",
+    numErr: "Dis-moi un nombre, s'il te plaît. Par exemple « 80 ».",
     previewTitle: "Ton plan personnel est prêt",
-    previewSub: "Voilà à quoi ton corps pourrait ressembler — plan, objectifs quotidiens et démos d'exercices t'attendent.",
+    previewSub: "Voilà à quoi ton corps pourrait ressembler. Plan, objectifs quotidiens et démos d'exercices t'attendent.",
     lockKcal: "Ton objectif calorique quotidien",
     lockPlan: "Ton plan de 12 semaines",
     lockDemos: "Tes démos d'exercices",
-    lockedHint: "Censuré — débloque tout avec ASFIT Premium",
-    cta: "Débloquer maintenant — ASFIT Premium",
+    lockedHint: "Censuré. Débloque tout avec ASFIT Premium",
+    cta: "Débloquer maintenant. ASFIT Premium",
     skip: "Remplir manuellement",
   },
   it: {
@@ -122,14 +122,14 @@ const AI = {
     micListen: "Ti ascolto …",
     typePh: "… o scrivi qui",
     send: "Invia",
-    numErr: "Dimmi un numero, per favore — ad esempio «80».",
+    numErr: "Dimmi un numero, per favore. Ad esempio «80».",
     previewTitle: "Il tuo piano personale è pronto",
-    previewSub: "Ecco come potrebbe apparire il tuo corpo — piano, obiettivi giornalieri e demo degli esercizi ti aspettano.",
+    previewSub: "Ecco come potrebbe apparire il tuo corpo. Piano, obiettivi giornalieri e demo degli esercizi ti aspettano.",
     lockKcal: "Il tuo obiettivo calorico giornaliero",
     lockPlan: "Il tuo piano di 12 settimane",
     lockDemos: "Le tue demo degli esercizi",
-    lockedHint: "Censurato — sblocca tutto con ASFIT Premium",
-    cta: "Sblocca ora — ASFIT Premium",
+    lockedHint: "Censurato. Sblocca tutto con ASFIT Premium",
+    cta: "Sblocca ora. ASFIT Premium",
     skip: "Compila manualmente",
   },
   es: {
@@ -147,14 +147,14 @@ const AI = {
     micListen: "Te escucho …",
     typePh: "… o escribe aquí",
     send: "Enviar",
-    numErr: "Dime un número, por favor — por ejemplo «80».",
+    numErr: "Dime un número, por favor. Por ejemplo «80».",
     previewTitle: "Tu plan personal está listo",
-    previewSub: "Así podría verse tu cuerpo — plan, objetivos diarios y demos de ejercicios te esperan.",
+    previewSub: "Así podría verse tu cuerpo. Plan, objetivos diarios y demos de ejercicios te esperan.",
     lockKcal: "Tu objetivo diario de calorías",
     lockPlan: "Tu plan de 12 semanas",
     lockDemos: "Tus demos de ejercicios",
-    lockedHint: "Censurado — desbloquea todo con ASFIT Premium",
-    cta: "Desbloquear ahora — ASFIT Premium",
+    lockedHint: "Censurado. Desbloquea todo con ASFIT Premium",
+    cta: "Desbloquear ahora. ASFIT Premium",
     skip: "Rellenar manualmente",
   },
   tr: {
@@ -172,14 +172,14 @@ const AI = {
     micListen: "Dinliyorum …",
     typePh: "… veya buraya yaz",
     send: "Gönder",
-    numErr: "Lütfen bana bir sayı söyle — örneğin «80».",
+    numErr: "Lütfen bana bir sayı söyle. Örneğin «80».",
     previewTitle: "Kişisel planın hazır",
-    previewSub: "Vücudun böyle görünebilir — plan, günlük hedefler ve egzersiz demoları seni bekliyor.",
+    previewSub: "Vücudun böyle görünebilir. Plan, günlük hedefler ve egzersiz demoları seni bekliyor.",
     lockKcal: "Günlük kalori hedefin",
     lockPlan: "12 haftalık planın",
     lockDemos: "Egzersiz demoların",
-    lockedHint: "Sansürlü — ASFIT Premium ile her şeyin kilidini aç",
-    cta: "Şimdi aç — ASFIT Premium",
+    lockedHint: "Sansürlü. ASFIT Premium ile her şeyin kilidini aç",
+    cta: "Şimdi aç. ASFIT Premium",
     skip: "Manuel doldur",
   },
   pt: {
@@ -197,14 +197,14 @@ const AI = {
     micListen: "Estou ouvindo você …",
     typePh: "… ou digite aqui",
     send: "Enviar",
-    numErr: "Me diga um número, por favor — por exemplo “80”.",
+    numErr: "Me diga um número, por favor. Por exemplo “80”.",
     previewTitle: "Seu plano pessoal está pronto",
-    previewSub: "É assim que seu corpo poderia ficar — plano, metas diárias e demonstrações de exercícios esperam por você.",
+    previewSub: "É assim que seu corpo poderia ficar. Plano, metas diárias e demonstrações de exercícios esperam por você.",
     lockKcal: "Sua meta diária de calorias",
     lockPlan: "Seu plano de 12 semanas",
     lockDemos: "Suas demonstrações de exercícios",
-    lockedHint: "Censurado — desbloqueie tudo com o ASFIT Premium",
-    cta: "Desbloquear agora — ASFIT Premium",
+    lockedHint: "Censurado. Desbloqueie tudo com o ASFIT Premium",
+    cta: "Desbloquear agora. ASFIT Premium",
     skip: "Preencher manualmente",
   },
   ru: {
@@ -222,14 +222,14 @@ const AI = {
     micListen: "Слушаю тебя …",
     typePh: "… или напиши здесь",
     send: "Отправить",
-    numErr: "Назови мне число, пожалуйста — например «80».",
+    numErr: "Назови мне число, пожалуйста. Например «80».",
     previewTitle: "Твой личный план готов",
-    previewSub: "Вот как могло бы выглядеть твоё тело — тебя ждут план, дневные цели и демо упражнений.",
+    previewSub: "Вот как могло бы выглядеть твоё тело. Тебя ждут план, дневные цели и демо упражнений.",
     lockKcal: "Твоя дневная норма калорий",
     lockPlan: "Твой план на 12 недель",
     lockDemos: "Твои демо упражнений",
-    lockedHint: "Скрыто — разблокируй всё с ASFIT Premium",
-    cta: "Разблокировать сейчас — ASFIT Premium",
+    lockedHint: "Скрыто. Разблокируй всё с ASFIT Premium",
+    cta: "Разблокировать сейчас. ASFIT Premium",
     skip: "Заполнить вручную",
   },
   pl: {
@@ -247,14 +247,14 @@ const AI = {
     micListen: "Słucham Cię …",
     typePh: "… albo wpisz tutaj",
     send: "Wyślij",
-    numErr: "Podaj mi liczbę, proszę — na przykład „80”.",
+    numErr: "Podaj mi liczbę, proszę. Na przykład „80”.",
     previewTitle: "Twój osobisty plan jest gotowy",
-    previewSub: "Tak mogłoby wyglądać Twoje ciało — plan, dzienne cele i demonstracje ćwiczeń czekają na Ciebie.",
+    previewSub: "Tak mogłoby wyglądać Twoje ciało. Plan, dzienne cele i demonstracje ćwiczeń czekają na Ciebie.",
     lockKcal: "Twój dzienny cel kaloryczny",
     lockPlan: "Twój plan na 12 tygodni",
     lockDemos: "Twoje demonstracje ćwiczeń",
-    lockedHint: "Ukryte — odblokuj wszystko z ASFIT Premium",
-    cta: "Odblokuj teraz — ASFIT Premium",
+    lockedHint: "Ukryte. Odblokuj wszystko z ASFIT Premium",
+    cta: "Odblokuj teraz. ASFIT Premium",
     skip: "Wypełnij ręcznie",
   },
   nl: {
@@ -272,14 +272,14 @@ const AI = {
     micListen: "Ik luister …",
     typePh: "… of typ hier",
     send: "Versturen",
-    numErr: "Zeg me een getal, alsjeblieft — bijvoorbeeld „80\".",
+    numErr: "Zeg me een getal, alsjeblieft. Bijvoorbeeld „80\".",
     previewTitle: "Je persoonlijke plan is klaar",
-    previewSub: "Zo zou je lichaam eruit kunnen zien — plan, dagelijkse doelen en oefeningdemo's staan voor je klaar.",
+    previewSub: "Zo zou je lichaam eruit kunnen zien. Plan, dagelijkse doelen en oefeningdemo's staan voor je klaar.",
     lockKcal: "Je dagelijkse caloriedoel",
     lockPlan: "Je plan van 12 weken",
     lockDemos: "Je oefeningdemo's",
-    lockedHint: "Vergrendeld — ontgrendel alles met ASFIT Premium",
-    cta: "Nu ontgrendelen — ASFIT Premium",
+    lockedHint: "Vergrendeld. Ontgrendel alles met ASFIT Premium",
+    cta: "Nu ontgrendelen. ASFIT Premium",
     skip: "Handmatig invullen",
   },
   ar: {
@@ -297,14 +297,14 @@ const AI = {
     micListen: "أنا أستمع إليك …",
     typePh: "… أو اكتب هنا",
     send: "إرسال",
-    numErr: "قل لي رقمًا من فضلك — مثلًا «80».",
+    numErr: "قل لي رقمًا من فضلك. مثلًا «80».",
     previewTitle: "خطتك الشخصية جاهزة",
-    previewSub: "هكذا قد يبدو جسمك — الخطة والأهداف اليومية وعروض التمارين بانتظارك.",
+    previewSub: "هكذا قد يبدو جسمك. الخطة والأهداف اليومية وعروض التمارين بانتظارك.",
     lockKcal: "هدف سعراتك اليومي",
     lockPlan: "خطتك لـ 12 أسبوعًا",
     lockDemos: "عروض تمارينك التوضيحية",
-    lockedHint: "محجوب — افتح كل شيء مع ASFIT Premium",
-    cta: "افتح الآن — ASFIT Premium",
+    lockedHint: "محجوب. افتح كل شيء مع ASFIT Premium",
+    cta: "افتح الآن. ASFIT Premium",
     skip: "التعبئة يدويًا",
   },
   hi: {
@@ -322,14 +322,14 @@ const AI = {
     micListen: "मैं सुन रहा हूँ …",
     typePh: "… या यहाँ टाइप करो",
     send: "भेजो",
-    numErr: "मुझे एक नंबर बताओ, प्लीज़ — जैसे «80»।",
+    numErr: "मुझे एक नंबर बताओ, प्लीज़. जैसे «80»।",
     previewTitle: "तुम्हारा निजी प्लान तैयार है",
-    previewSub: "तुम्हारा शरीर ऐसा दिख सकता है — प्लान, दैनिक लक्ष्य और एक्सरसाइज़ डेमो तुम्हारा इंतज़ार कर रहे हैं।",
+    previewSub: "तुम्हारा शरीर ऐसा दिख सकता है. प्लान, दैनिक लक्ष्य और एक्सरसाइज़ डेमो तुम्हारा इंतज़ार कर रहे हैं।",
     lockKcal: "तुम्हारा दैनिक कैलोरी लक्ष्य",
     lockPlan: "तुम्हारा 12 हफ़्तों का प्लान",
     lockDemos: "तुम्हारे एक्सरसाइज़ डेमो",
-    lockedHint: "छिपा हुआ — ASFIT Premium से सब अनलॉक करो",
-    cta: "अभी अनलॉक करो — ASFIT Premium",
+    lockedHint: "छिपा हुआ. ASFIT Premium से सब अनलॉक करो",
+    cta: "अभी अनलॉक करो. ASFIT Premium",
     skip: "ख़ुद भरो",
   },
   id: {
@@ -347,14 +347,14 @@ const AI = {
     micListen: "Aku mendengarkan …",
     typePh: "… atau ketik di sini",
     send: "Kirim",
-    numErr: "Sebutkan sebuah angka, ya — misalnya \"80\".",
+    numErr: "Sebutkan sebuah angka, ya. Misalnya \"80\".",
     previewTitle: "Rencana pribadimu sudah siap",
-    previewSub: "Seperti inilah tubuhmu bisa terlihat — rencana, target harian dan demo latihan menantimu.",
+    previewSub: "Seperti inilah tubuhmu bisa terlihat. Rencana, target harian dan demo latihan menantimu.",
     lockKcal: "Target kalori harianmu",
     lockPlan: "Program 12 minggumu",
     lockDemos: "Demo latihanmu",
-    lockedHint: "Disensor — buka semuanya dengan ASFIT Premium",
-    cta: "Buka sekarang — ASFIT Premium",
+    lockedHint: "Disensor. Buka semuanya dengan ASFIT Premium",
+    cta: "Buka sekarang. ASFIT Premium",
     skip: "Isi manual",
   },
   ja: {
@@ -372,14 +372,14 @@ const AI = {
     micListen: "聞いてるよ…",
     typePh: "…またはここに入力",
     send: "送信",
-    numErr: "数字で教えてね — 例えば「80」。",
+    numErr: "数字で教えてね. 例えば「80」。",
     previewTitle: "あなた専用プランが完成",
-    previewSub: "あなたの体はこんなふうになれるかも — プラン、1日の目標、エクササイズのデモが待ってるよ。",
+    previewSub: "あなたの体はこんなふうになれるかも. プラン、1日の目標、エクササイズのデモが待ってるよ。",
     lockKcal: "あなたの1日のカロリー目標",
     lockPlan: "あなたの12週間プラン",
     lockDemos: "あなたのエクササイズデモ",
-    lockedHint: "モザイク中 — ASFIT Premium ですべてアンロック",
-    cta: "今すぐアンロック — ASFIT Premium",
+    lockedHint: "モザイク中. ASFIT Premium ですべてアンロック",
+    cta: "今すぐアンロック. ASFIT Premium",
     skip: "手動で入力",
   },
   ko: {
@@ -397,14 +397,14 @@ const AI = {
     micListen: "듣고 있어요 …",
     typePh: "… 또는 여기에 입력",
     send: "보내기",
-    numErr: "숫자로 말해 주세요 — 예를 들어 「80」처럼요.",
+    numErr: "숫자로 말해 주세요. 예를 들어 「80」처럼요.",
     previewTitle: "나만의 플랜이 준비됐어요",
-    previewSub: "당신의 몸은 이렇게 될 수 있어요 — 플랜, 하루 목표, 운동 데모가 기다리고 있어요.",
+    previewSub: "당신의 몸은 이렇게 될 수 있어요. 플랜, 하루 목표, 운동 데모가 기다리고 있어요.",
     lockKcal: "나의 하루 칼로리 목표",
     lockPlan: "나의 12주 플랜",
     lockDemos: "나의 운동 데모",
-    lockedHint: "가려져 있어요 — ASFIT Premium으로 모두 잠금 해제",
-    cta: "지금 잠금 해제 — ASFIT Premium",
+    lockedHint: "가려져 있어요. ASFIT Premium으로 모두 잠금 해제",
+    cta: "지금 잠금 해제. ASFIT Premium",
     skip: "직접 입력하기",
   },
   zh: {
@@ -602,13 +602,13 @@ export function OnboardModePick({ lang, onPick }) {
       style={{ padding: "22px 18px", borderRadius: 18, marginBottom: 14, cursor: "pointer", textAlign: "center", background: highlight ? C.goldSoft : C.surface, border: `2px solid ${highlight ? C.gold : C.border}` }}
     >
       <div style={{ fontSize: 34, marginBottom: 8 }}>{emoji}</div>
-      <div style={{ fontFamily: "Sora, sans-serif", fontSize: 16.5, fontWeight: 700, color: C.text }}>{title}</div>
-      <div style={{ fontFamily: "Inter, sans-serif", fontSize: 12.5, color: C.dim, marginTop: 5, lineHeight: 1.45 }}>{sub}</div>
+      <div style={{ fontFamily: "var(--f-display)", fontSize: 16.5, fontWeight: 700, color: C.text }}>{title}</div>
+      <div style={{ fontFamily: "var(--f-text)", fontSize: 12.5, color: C.dim, marginTop: 5, lineHeight: 1.45 }}>{sub}</div>
     </div>
   );
   return (
     <div style={{ display: "flex", flexDirection: "column", height: "100%", padding: "0 24px 28px", justifyContent: "center" }}>
-      <h2 style={{ fontFamily: "Sora, sans-serif", fontSize: 22, fontWeight: 700, color: C.text, textAlign: "center", margin: "0 0 24px" }}>{t.pickTitle}</h2>
+      <h2 style={{ fontFamily: "var(--f-display)", fontSize: 22, fontWeight: 700, color: C.text, textAlign: "center", margin: "0 0 24px" }}>{t.pickTitle}</h2>
       {card("🎙️", t.pickAi, t.pickAiSub, "ai", true)}
       {card("✍️", t.pickManual, t.pickManualSub, "manual", false)}
     </div>
@@ -867,14 +867,14 @@ function LiveVoiceOnboarding({ lang, onDone, onManual, onFallback }) {
       {/* zensierte Angaben im Hintergrund */}
       <div aria-hidden="true" style={{ position: "absolute", left: 22, right: 22, bottom: 20, zIndex: 0 }}>
         <div style={{ background: C.surface, border: `1px solid ${C.border}`, borderRadius: 18, padding: "14px 16px", opacity: 0.85 }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 6, fontFamily: "Sora, sans-serif", fontSize: 11.5, fontWeight: 700, color: C.dim, letterSpacing: 0.5, marginBottom: 8 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 6, fontFamily: "var(--f-display)", fontSize: 13, fontWeight: 600, color: C.dim, marginBottom: 8 }}>
             <span>{DATA_TITLE[l2]}</span>
             <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5" /><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" /></svg>
           </div>
           {rows.map((r) => (
             <div key={r.k} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "5px 0", borderBottom: `1px solid ${C.border}` }}>
-              <span style={{ fontFamily: "Inter, sans-serif", fontSize: 12, color: C.dim }}>{r.label}</span>
-              <span style={{ fontFamily: "Sora, sans-serif", fontSize: 12.5, fontWeight: 700, color: r.value ? C.gold : C.dim, filter: r.value ? "blur(5px)" : "none", userSelect: "none" }}>
+              <span style={{ fontFamily: "var(--f-text)", fontSize: 12, color: C.dim }}>{r.label}</span>
+              <span style={{ fontFamily: "var(--f-display)", fontSize: 12.5, fontWeight: 700, color: r.value ? C.gold : C.dim, filter: r.value ? "blur(5px)" : "none", userSelect: "none" }}>
                 {r.value || "—"}
               </span>
             </div>
@@ -918,7 +918,7 @@ const FIELD_LABELS = {
   ko: { goal: "목표", name: "이름", gender: "성별", age: "나이", weight: "체중", height: "키", target: "목표 체중" },
   zh: { goal: "目标", name: "名字", gender: "性别", age: "年龄", weight: "体重", height: "身高", target: "目标体重" },
 };
-const DATA_TITLE = { de: "DEINE ANGABEN", en: "YOUR DETAILS", fr: "TES DONNÉES", it: "I TUOI DATI", es: "TUS DATOS", tr: "BİLGİLERİN", pt: "SEUS DADOS", ru: "ТВОИ ДАННЫЕ", pl: "TWOJE DANE", nl: "JOUW GEGEVENS", ar: "بياناتك", hi: "तुम्हारी जानकारी", id: "DATA KAMU", ja: "あなたのデータ", ko: "나의 정보", zh: "你的资料" };
+const DATA_TITLE = { de: "Deine Angaben", en: "Your details", fr: "Tes données", it: "I tuoi dati", es: "Tus datos", tr: "Bilgilerin", pt: "Seus dados", ru: "Твои данные", pl: "Twoje dane", nl: "Jouw gegevens", ar: "بياناتك", hi: "तुम्हारी जानकारी", id: "Data kamu", ja: "あなたのデータ", ko: "나의 정보", zh: "你的资料" };
 const GOAL_WORDS = {
   de: { cut: "Abnehmen", bulk: "Muskeln aufbauen", maintain: "Gewicht halten" },
   en: { cut: "Lose weight", bulk: "Build muscle", maintain: "Maintain" },
@@ -1216,14 +1216,14 @@ function AiVoiceOnboarding({ lang, onDone, onManual }) {
       {/* zensierte Angaben im Hintergrund */}
       <div aria-hidden="true" style={{ position: "absolute", left: 22, right: 22, bottom: 20, zIndex: 0 }}>
         <div style={{ background: C.surface, border: `1px solid ${C.border}`, borderRadius: 18, padding: "14px 16px", opacity: 0.85 }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 6, fontFamily: "Sora, sans-serif", fontSize: 11.5, fontWeight: 700, color: C.dim, letterSpacing: 0.5, marginBottom: 8 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 6, fontFamily: "var(--f-display)", fontSize: 13, fontWeight: 600, color: C.dim, marginBottom: 8 }}>
             <span>{DATA_TITLE[l2]}</span>
             <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5" /><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" /></svg>
           </div>
           {rows.map((r) => (
             <div key={r.k} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "5px 0", borderBottom: `1px solid ${C.border}` }}>
-              <span style={{ fontFamily: "Inter, sans-serif", fontSize: 12, color: C.dim }}>{r.label}</span>
-              <span style={{ fontFamily: "Sora, sans-serif", fontSize: 12.5, fontWeight: 700, color: r.value ? C.gold : C.dim, filter: r.value ? "blur(5px)" : "none", userSelect: "none" }}>
+              <span style={{ fontFamily: "var(--f-text)", fontSize: 12, color: C.dim }}>{r.label}</span>
+              <span style={{ fontFamily: "var(--f-display)", fontSize: 12.5, fontWeight: 700, color: r.value ? C.gold : C.dim, filter: r.value ? "blur(5px)" : "none", userSelect: "none" }}>
                 {r.value || "—"}
               </span>
             </div>
@@ -1246,7 +1246,7 @@ function AiVoiceOnboarding({ lang, onDone, onManual }) {
         <AsfitOrb state={state} size={230} onClick={() => (needsTap ? startByTap() : state !== "speak" && listen())} />
         {/* Nur wenn der Sprach-Clip nicht abspielbar war: Frage als Text zeigen (nie Roboterstimme) */}
         {caption && (
-          <div style={{ marginTop: 18, maxWidth: 320, textAlign: "center", fontFamily: "Sora, sans-serif", fontSize: 15.5, fontWeight: 600, color: C.text, animation: "aiFade .4s ease" }}>
+          <div style={{ marginTop: 18, maxWidth: 320, textAlign: "center", fontFamily: "var(--f-display)", fontSize: 15.5, fontWeight: 600, color: C.text, animation: "aiFade .4s ease" }}>
             {caption}
           </div>
         )}
@@ -1259,9 +1259,9 @@ function AiVoiceOnboarding({ lang, onDone, onManual }) {
               onChange={(e) => setTyped(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && handleAnswer(typed)}
               placeholder={t.typePh}
-              style={{ flex: 1, boxSizing: "border-box", padding: "11px 13px", borderRadius: 12, border: `1.5px solid ${C.border}`, background: C.surface, color: C.text, fontFamily: "Inter, sans-serif", fontSize: 14 }}
+              style={{ flex: 1, boxSizing: "border-box", padding: "11px 13px", borderRadius: 12, border: `1.5px solid ${C.border}`, background: C.surface, color: C.text, fontFamily: "var(--f-text)", fontSize: 14 }}
             />
-            <button data-ai-send onClick={() => handleAnswer(typed)} style={{ background: C.raised, color: C.text, border: `1px solid ${C.border}`, borderRadius: 12, padding: "0 16px", fontFamily: "Sora, sans-serif", fontWeight: 600, fontSize: 13, cursor: "pointer" }}>
+            <button data-ai-send onClick={() => handleAnswer(typed)} style={{ background: C.raised, color: C.text, border: `1px solid ${C.border}`, borderRadius: 12, padding: "0 16px", fontFamily: "var(--f-display)", fontWeight: 600, fontSize: 13, cursor: "pointer" }}>
               {t.send}
             </button>
           </div>
@@ -1393,16 +1393,16 @@ function AiChatOnboarding({ lang, onDone, onManual }) {
       <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "16px 0 12px" }}>
         <div style={{ width: 40, height: 40, borderRadius: "50%", background: C.goldSoft, border: `2px solid ${C.gold}`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 19 }}>🤖</div>
         <div>
-          <div style={{ fontFamily: "Sora, sans-serif", fontSize: 15, fontWeight: 700, color: C.text }}>ASFIT Coach</div>
-          <div style={{ fontFamily: "Inter, sans-serif", fontSize: 11, color: C.gold }}>● online</div>
+          <div style={{ fontFamily: "var(--f-display)", fontSize: 15, fontWeight: 700, color: C.text }}>ASFIT Coach</div>
+          <div style={{ fontFamily: "var(--f-text)", fontSize: 11, color: C.gold }}>● online</div>
         </div>
         <div style={{ flex: 1 }} />
-        <div data-ai-manual onClick={onManual} style={{ fontFamily: "Inter, sans-serif", fontSize: 11.5, color: C.dim, cursor: "pointer" }}>{t.skip}</div>
+        <div data-ai-manual onClick={onManual} style={{ fontFamily: "var(--f-text)", fontSize: 11.5, color: C.dim, cursor: "pointer" }}>{t.skip}</div>
       </div>
       <div ref={scrollRef} style={{ flex: 1, minHeight: 0, overflowY: "auto", paddingBottom: 8 }}>
         {msgs.map((m, i) => (
           <div key={i} style={{ display: "flex", justifyContent: m.who === "ai" ? "flex-start" : "flex-end", marginBottom: 10 }}>
-            <div style={{ maxWidth: "82%", padding: "11px 14px", borderRadius: m.who === "ai" ? "16px 16px 16px 5px" : "16px 16px 5px 16px", background: m.who === "ai" ? C.surface : C.gold, color: m.who === "ai" ? C.text : C.bg, border: m.who === "ai" ? `1px solid ${C.border}` : "none", fontFamily: "Inter, sans-serif", fontSize: 14, lineHeight: 1.5 }}>
+            <div style={{ maxWidth: "82%", padding: "11px 14px", borderRadius: m.who === "ai" ? "16px 16px 16px 5px" : "16px 16px 5px 16px", background: m.who === "ai" ? C.surface : C.gold, color: m.who === "ai" ? C.text : C.bg, border: m.who === "ai" ? `1px solid ${C.border}` : "none", fontFamily: "var(--f-text)", fontSize: 14, lineHeight: 1.5 }}>
               {m.text}
             </div>
           </div>
@@ -1411,14 +1411,14 @@ function AiChatOnboarding({ lang, onDone, onManual }) {
       {chips && (
         <div style={{ display: "flex", gap: 8, marginBottom: 10, flexWrap: "wrap" }}>
           {chips.map(([, label]) => (
-            <div key={label} data-ai-chip={label} onClick={() => answer(label)} style={{ padding: "9px 14px", borderRadius: 999, background: C.goldSoft, border: `1.5px solid ${C.gold}`, color: C.text, fontFamily: "Sora, sans-serif", fontSize: 13, fontWeight: 600, cursor: "pointer" }}>
+            <div key={label} data-ai-chip={label} onClick={() => answer(label)} style={{ padding: "9px 14px", borderRadius: 999, background: C.goldSoft, border: `1.5px solid ${C.gold}`, color: C.text, fontFamily: "var(--f-display)", fontSize: 13, fontWeight: 600, cursor: "pointer" }}>
               {label}
             </div>
           ))}
         </div>
       )}
       {SR() && (
-        <button data-ai-mic onClick={listen} style={{ width: "100%", background: listening ? C.coral : C.gold, color: C.bg, border: "none", borderRadius: 16, padding: "15px", fontFamily: "Sora, sans-serif", fontWeight: 700, fontSize: 15, cursor: "pointer", marginBottom: 8 }}>
+        <button data-ai-mic onClick={listen} style={{ width: "100%", background: listening ? C.coral : C.gold, color: C.bg, border: "none", borderRadius: 16, padding: "15px", fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 15, cursor: "pointer", marginBottom: 8 }}>
           {listening ? t.micListen : t.mic}
         </button>
       )}
@@ -1429,9 +1429,9 @@ function AiChatOnboarding({ lang, onDone, onManual }) {
           onChange={(e) => setTyped(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && answer(typed)}
           placeholder={t.typePh}
-          style={{ flex: 1, boxSizing: "border-box", padding: "12px 14px", borderRadius: 13, border: `1.5px solid ${C.border}`, background: C.surface, color: C.text, fontFamily: "Inter, sans-serif", fontSize: 14 }}
+          style={{ flex: 1, boxSizing: "border-box", padding: "12px 14px", borderRadius: 13, border: `1.5px solid ${C.border}`, background: C.surface, color: C.text, fontFamily: "var(--f-text)", fontSize: 14 }}
         />
-        <button data-ai-send onClick={() => answer(typed)} style={{ background: C.raised, color: C.text, border: `1px solid ${C.border}`, borderRadius: 13, padding: "0 18px", fontFamily: "Sora, sans-serif", fontWeight: 600, fontSize: 13.5, cursor: "pointer" }}>
+        <button data-ai-send onClick={() => answer(typed)} style={{ background: C.raised, color: C.text, border: `1px solid ${C.border}`, borderRadius: 13, padding: "0 18px", fontFamily: "var(--f-display)", fontWeight: 600, fontSize: 13.5, cursor: "pointer" }}>
           {t.send}
         </button>
       </div>
@@ -1483,35 +1483,35 @@ function CensoredPreview({ lang, data, onUnlock }) {
     <div style={{ display: "flex", flexDirection: "column", height: "100%", padding: "0 22px 22px", overflowY: "auto" }}>
       <div style={{ textAlign: "center", padding: "26px 0 6px" }}>
         <div style={{ width: 44, height: 2, background: C.gold, margin: "0 auto 18px" }} />
-        <h2 style={{ fontFamily: "Sora, sans-serif", fontSize: 21, fontWeight: 800, color: C.text, margin: "0 0 8px" }}>{t.previewTitle}</h2>
-        <p style={{ fontFamily: "Inter, sans-serif", fontSize: 13, color: C.dim, margin: 0, lineHeight: 1.5 }}>{t.previewSub}</p>
+        <h2 style={{ fontFamily: "var(--f-display)", fontSize: 21, fontWeight: 800, color: C.text, margin: "0 0 8px" }}>{t.previewTitle}</h2>
+        <p style={{ fontFamily: "var(--f-text)", fontSize: 13, color: C.dim, margin: 0, lineHeight: 1.5 }}>{t.previewSub}</p>
       </div>
 
       <div style={{ background: C.surface, border: `1px solid ${C.border}`, borderRadius: 16, padding: 14, margin: "16px 0 10px" }}>
-        <div style={{ fontFamily: "Sora, sans-serif", fontSize: 12.5, fontWeight: 700, color: C.dim, marginBottom: 8 }}>{t.lockKcal}</div>
+        <div style={{ fontFamily: "var(--f-display)", fontSize: 12.5, fontWeight: 700, color: C.dim, marginBottom: 8 }}>{t.lockKcal}</div>
         <div style={blurBox}>
           {lockBadge}
-          <div style={{ ...blurred, fontFamily: "Sora, sans-serif", fontSize: 40, fontWeight: 800, color: C.gold, textAlign: "center", padding: "6px 0" }}>{previewKcal(data || {})} kcal</div>
+          <div style={{ ...blurred, fontFamily: "var(--f-display)", fontSize: 40, fontWeight: 800, color: C.gold, textAlign: "center", padding: "6px 0" }}>{previewKcal(data || {})} kcal</div>
         </div>
       </div>
 
       <div style={{ background: C.surface, border: `1px solid ${C.border}`, borderRadius: 16, padding: 14, marginBottom: 10 }}>
-        <div style={{ fontFamily: "Sora, sans-serif", fontSize: 12.5, fontWeight: 700, color: C.dim, marginBottom: 8 }}>{t.lockPlan}</div>
+        <div style={{ fontFamily: "var(--f-display)", fontSize: 12.5, fontWeight: 700, color: C.dim, marginBottom: 8 }}>{t.lockPlan}</div>
         <div style={blurBox}>
           {lockBadge}
           <div style={blurred}>
             {(String(lang).slice(0, 2) === "de"
-              ? ["Montag — Push: Brust, Schultern, Trizeps", "Mittwoch — Pull: Rücken, Bizeps", "Freitag — Beine & Core", "Täglich — Protein-Ziel & Schritte"]
-              : ["Monday — Push: chest, shoulders, triceps", "Wednesday — Pull: back, biceps", "Friday — Legs & core", "Daily — protein target & steps"]
+              ? ["Montag (Push: Brust, Schultern, Trizeps", "Mittwoch) Pull: Rücken, Bizeps", "Freitag (Beine & Core", "Täglich) Protein-Ziel & Schritte"]
+              : ["Monday (Push: chest, shoulders, triceps", "Wednesday) Pull: back, biceps", "Friday (Legs & core", "Daily) protein target & steps"]
             ).map((l) => (
-              <div key={l} style={{ fontFamily: "Inter, sans-serif", fontSize: 13, color: C.text, padding: "7px 0", borderBottom: `1px solid ${C.border}` }}>{l}</div>
+              <div key={l} style={{ fontFamily: "var(--f-text)", fontSize: 13, color: C.text, padding: "7px 0", borderBottom: `1px solid ${C.border}` }}>{l}</div>
             ))}
           </div>
         </div>
       </div>
 
       <div style={{ background: C.surface, border: `1px solid ${C.border}`, borderRadius: 16, padding: 14, marginBottom: 14 }}>
-        <div style={{ fontFamily: "Sora, sans-serif", fontSize: 12.5, fontWeight: 700, color: C.dim, marginBottom: 8 }}>{t.lockDemos}</div>
+        <div style={{ fontFamily: "var(--f-display)", fontSize: 12.5, fontWeight: 700, color: C.dim, marginBottom: 8 }}>{t.lockDemos}</div>
         <div style={{ display: "flex", gap: 10 }}>
           {demoKeys.map((k) => (
             <div key={k} style={{ ...blurBox, flex: 1, aspectRatio: "1", background: C.raised }}>
@@ -1522,8 +1522,8 @@ function CensoredPreview({ lang, data, onUnlock }) {
         </div>
       </div>
 
-      <div style={{ fontFamily: "Inter, sans-serif", fontSize: 12, color: C.coral, textAlign: "center", marginBottom: 12 }}>{t.lockedHint}</div>
-      <button data-ai-unlock onClick={onUnlock} style={{ width: "100%", background: C.gold, color: C.bg, border: "none", borderRadius: 16, padding: "16px", fontFamily: "Sora, sans-serif", fontWeight: 800, fontSize: 15.5, cursor: "pointer" }}>
+      <div style={{ fontFamily: "var(--f-text)", fontSize: 12, color: C.coral, textAlign: "center", marginBottom: 12 }}>{t.lockedHint}</div>
+      <button data-ai-unlock onClick={onUnlock} style={{ width: "100%", background: C.gold, color: C.bg, border: "none", borderRadius: 16, padding: "16px", fontFamily: "var(--f-display)", fontWeight: 800, fontSize: 15.5, cursor: "pointer" }}>
         {t.cta}
       </button>
     </div>

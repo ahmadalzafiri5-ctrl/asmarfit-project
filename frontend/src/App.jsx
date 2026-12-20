@@ -113,7 +113,7 @@ import {
 } from "lucide-react";
 
 /* ---------------------------------------------------------
-   ASFIT — interactive mobile app prototype
+   ASFIT. Interactive mobile app prototype
    Light theme, green-accented (Yazio-inspired). Tokens
    bg:#FFFFFF  surface:#F6F7F8  raised:#EEF1F3  border:#E1E4E8
    text:#161A1D  dim:#68707A  gold:#00BF8F  teal:#2F80ED  coral:#E2694F
@@ -194,15 +194,20 @@ const THEMES = {
   },
 };
 
+// Design-System v2: neutrale Grautöne nach iOS-Vorbild (systemBackground / secondarySystemBackground),
+// damit nur der eine Akzent farbig ist. Gilt für alle Themen.
+const NEUTRAL_DARK = { bg: "#0B0B0D", surface: "#1C1C1F", raised: "#2A2A2E", border: "rgba(255,255,255,0.07)", text: "#F2F2F5", dim: "#8E8E95", teal: "#30D158" };
+const NEUTRAL_LIGHT = { bg: "#F2F2F6", surface: "#FFFFFF", raised: "#EDEDF0", border: "rgba(0,0,0,0.07)", text: "#1C1C1E", dim: "#6C6C72", teal: "#248A3D" };
+
 // One colour per section (bottom tab) so you always see where you are.
 // home = theme accent (null -> --c-gold); the others are fixed and chosen for
 // >= 4.5:1 contrast on the light resp. dark backgrounds of THEMES.
 const SECTION_COLORS = {
   home: null,
-  nutrition: { light: "#0F7A3E", dark: "#3DD68C", lightSoft: "rgba(15,122,62,0.13)", darkSoft: "rgba(61,214,140,0.16)" },
-  training: { light: "#AD5407", dark: "#FF9F43", lightSoft: "rgba(173,84,7,0.13)", darkSoft: "rgba(255,159,67,0.16)" },
-  progress: { light: "#2563EB", dark: "#5B9DF5", lightSoft: "rgba(37,99,235,0.13)", darkSoft: "rgba(91,157,245,0.16)" },
-  notes: { light: "#7C4DDB", dark: "#B08AF0", lightSoft: "rgba(124,77,219,0.13)", darkSoft: "rgba(176,138,240,0.16)" },
+  nutrition: null,
+  training: null,
+  progress: null,
+  notes: null,
 };
 let currentSection = "home";
 let themeIsDark = true;
@@ -232,7 +237,7 @@ try {
 function applyTheme(gender, mode = themeMode) {
   themeMode = mode;
   const dark = mode === "dark" || (mode === "system" && typeof window !== "undefined" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
-  const theme = (THEMES[gender] || THEMES.neutral)[dark ? "dark" : "light"];
+  const theme = { ...(THEMES[gender] || THEMES.neutral)[dark ? "dark" : "light"], ...(dark ? NEUTRAL_DARK : NEUTRAL_LIGHT) };
   const root = document.documentElement;
   Object.entries(theme).forEach(([k, v]) => root.style.setProperty("--c-" + k, v));
   // Wunsch-Akzentfarbe aus dem Onboarding: überschreibt nur den Akzent — der
@@ -301,17 +306,17 @@ const STR = {
     snacks: "Snacks",
     add: "Add",
     searchPlaceholder: "Search food",
-    searchWaking: "The server is waking up — the first search can take up to a minute …",
+    searchWaking: "The server is waking up. The first search can take up to a minute …",
     searchMore: "Looking for more results …",
     searchShowingFor: "Showing results for",
     barcodeManualPh: "Or type the number under the barcode",
     barcodeManualGo: "Look up",
-    workoutNothingToSave: "Nothing logged yet — finishing now just ends the workout without saving.",
+    workoutNothingToSave: "Nothing logged yet. Finishing now just ends the workout without saving.",
     workoutLongTitle: "Is your workout still running?",
     workoutLongText: "Your workout has been running for",
     workoutLongEnd: "Finish workout",
     workoutLongKeep: "Still training",
-    workoutLongBody: "Your workout is still running — do not forget to finish it.",
+    workoutLongBody: "Your workout is still running. Do not forget to finish it.",
     copyYesterday: "↺ Yesterday",
     copyToToday: "→ Today",
     copiedToast: "Added to today",
@@ -330,7 +335,7 @@ const STR = {
     wkSuggestShort: "Today",
     restOff: "Off",
     restSkip: "Skip",
-    restDone: "Rest is over — next set!",
+    restDone: "Rest is over. Next set!",
     lastTime: "Last time",
     restStart: "Start rest",
     workoutPause: "Pause workout",
@@ -368,7 +373,7 @@ const STR = {
     viewLibrary: "Exercise library",
     lastTime: "Last time",
     weightTrend: "Weight trend",
-    strengthCurve: "Strength — Bench Press",
+    strengthCurve: "Strength. Bench Press",
     photoCompare: "Photo comparison",
     ranges: ["4W", "3M", "1Y", "All"],
     filters: ["All", "Training", "Nutrition", "Mood"],
@@ -391,7 +396,7 @@ const STR = {
     obGenderMale: "Male",
     obGenderDiverse: "Diverse",
     obGoalTitle: "What's your goal?",
-    obGoalSub: "This sets your starting calorie target — you can change it anytime.",
+    obGoalSub: "This sets your starting calorie target. You can change it anytime.",
     obGoalCut: "Lose weight",
     obGoalCutSub: "Calorie deficit, keep strength",
     obGoalMaintain: "Maintain weight",
@@ -401,7 +406,7 @@ const STR = {
     obGoalBulk: "Build muscle",
     obGoalBulkSub: "Calorie surplus, focus on volume",
     obGoalOther: "Something else",
-    obGoalOtherSub: "Not sure yet — we'll figure it out",
+    obGoalOtherSub: "Not sure yet. We'll figure it out",
     obReasonTitle: "Why do you want to reach this goal?",
     obReasonConfidence: "For my confidence",
     obReasonHealth: "For my health",
@@ -471,7 +476,7 @@ const STR = {
     freeWorkout: "Free workout",
     freeWorkoutSub: "Pick your exercises and enter your own weights.",
     yourExercises: "Your exercises",
-    noExercisesYet: "No exercises logged yet — start a workout.",
+    noExercisesYet: "No exercises logged yet. Start a workout.",
     bestLabel: "Best",
     addSet: "Add set",
     trainRepeatLast: "Repeat last workout",
@@ -589,10 +594,10 @@ const STR = {
     fastAlarmWeb: "In the browser and as a home-screen app it only rings while ASFIT is open. For an alarm with the app closed, save it to your calendar.",
     fastIcs: "Save alarm to calendar",
     fastNotifEndTitle: "Fast complete ✓",
-    fastNotifEndBody: "{a}:{b} is done — you can eat now.",
+    fastNotifEndBody: "{a}:{b} is done. You can eat now.",
     fastNotifSoonTitle: "Almost there",
     fastNotifSoonBody: "Your fast ({a}:{b}) ends in 1 hour.",
-    fastBannerEnd: "Fast complete — you can eat now",
+    fastBannerEnd: "Fast complete. You can eat now",
     fastBannerSoon: "Your fast ends in 1 hour",
     fastBannerOpen: "Open",
     fastBannerClose: "Close",
@@ -623,19 +628,19 @@ const STR = {
     suggest_up: "all sets done last time: add weight",
     suggest_reps: "same weight, one more rep",
     suggest_hold: "keep the weight, build up the reps",
-    suggest_deload: "no progress for 3 sessions — a lighter week (~−10%) sets you up to come back stronger",
+    suggest_deload: "no progress for 3 sessions. A lighter week (~−10%) sets you up to come back stronger",
     checkinTitle: "Quick check: how did that workout feel?",
     checkinEasy: "Too easy",
     checkinRight: "Just right",
     checkinHard: "Too hard",
-    checkinThanksEasy: "Got it — your suggestions will start a step heavier from now on.",
-    checkinThanksRight: "Perfect — we'll keep building from this level.",
-    checkinThanksHard: "Good to know — we'll take a step of weight out. Clean reps beat heavy ones.",
+    checkinThanksEasy: "Got it. Your suggestions will start a step heavier from now on.",
+    checkinThanksRight: "Perfect. We'll keep building from this level.",
+    checkinThanksHard: "Good to know. We'll take a step of weight out. Clean reps beat heavy ones.",
     firstGainTitle: "First strength gain! 💪",
-    firstGainMsg: "You already lifted more than last time. This is exactly how progress looks — keep showing up.",
+    firstGainMsg: "You already lifted more than last time. This is exactly how progress looks. Keep showing up.",
     shareAsImage: "Share as image",
     wrShareTracked: "Tracked days",
-    varietyHint: "You've been doing this one for weeks — fancy a change? Try:",
+    varietyHint: "You've been doing this one for weeks. Fancy a change? Try:",
     suggestBody: "one more rep than your weakest set",
     suggestUse: "use",
     toolMealplan: "Meal plan",
@@ -824,7 +829,7 @@ const STR = {
     obTargetDateTitle: "By when do you want to reach your goal?",
     obTargetDateSub: "We use the date to set a realistic daily calorie target.",
     obPerWeek: "per week",
-    obAmbitious: "That's very ambitious — a longer time frame is easier to keep up.",
+    obAmbitious: "That's very ambitious. A longer time frame is easier to keep up.",
     obAiScanTitle: "Track accurately anywhere with our AI",
     obAiScanSub: "Take a quick photo to log restaurant or takeaway meals and stay on track, whether you cook or eat out.",
     obAiScan2Title: "Good choice! You're on the fast track.",
@@ -835,7 +840,7 @@ const STR = {
     stepsTitle: "Steps",
     stepsBurned: "burned",
     stepsConnect: "Connect Health Connect",
-    stepsUnavailable: "Health Connect isn't available on this device — enter your steps manually.",
+    stepsUnavailable: "Health Connect isn't available on this device. Enter your steps manually.",
     stepsManualPlaceholder: "Steps today",
     stepsSave: "Save",
     stepsGoalEdit: "Set step goal",
@@ -844,15 +849,15 @@ const STR = {
     goalLabel: "Goal",
     photoScanBtn: "Scan meal with AI photo",
     photoTitle: "AI photo scan",
-    photoHint: "Take a photo of your meal — the AI estimates calories and macros.",
+    photoHint: "Take a photo of your meal. The AI estimates calories and macros.",
     photoTake: "Take photo",
-    photoWaking: "The server is waking up — this can take up to a minute the first time …",
+    photoWaking: "The server is waking up. This can take up to a minute the first time …",
     photoEditHint: "Tap the amounts to adjust them",
     photoDishName: "Name",
     photoRemoveItem: "Remove",
     photoAnalyzing: "Analyzing your meal …",
-    photoNoFood: "No food recognized — try another photo.",
-    photoEstimate: "AI estimate — can be off, please check before logging.",
+    photoNoFood: "No food recognized. Try another photo.",
+    photoEstimate: "AI estimate. Can be off, please check before logging.",
     photoAgain: "Try again",
     photoNotConfigured: "AI photo scan isn't set up yet (missing API key on the server).",
     minutesLabel: "Minutes",
@@ -861,7 +866,7 @@ const STR = {
     settingsTitle: "Settings",
     photoGallery: "Choose from gallery",
     recipeAskTitle: "Unsure about amounts? Ask the AI",
-    recipeAskHello: "Ask me anything about this recipe — how much milk, substitutions, portion sizes …",
+    recipeAskHello: "Ask me anything about this recipe. How much milk, substitutions, portion sizes …",
     exerciseBest: "Best",
     exerciseHistory: "Your entries",
     exerciseLogTitle: "Log an entry",
@@ -870,18 +875,18 @@ const STR = {
     settingsPrivacy: "Privacy",
     settingsSupport: "Ask the AI coach",
     privacyTitle: "Privacy",
-    privacySections: [{"h":"Your entries","p":"Profile, meals, workouts, weight, body measurements, notes, intake diary, photos and settings live on your device. If you sign in with an account, this data is also backed up to our server (linked to your account, transferred encrypted) so signing in on a new phone restores it; without an account nothing is uploaded. There is no advertising."},{"h":"Food search and barcode","p":"Search terms, barcodes and — if you pick one, or the app recognises it from your time zone and language — your country are passed through our server to USDA FoodData Central and Open Food Facts, so products from your country come first. The country also goes to the AI features (coach, recipes, weekly plan) so the suggestions fit your shopping."},{"h":"AI features","p":"Photo scan, coach, recipes, recipe import, weekly meal plan and potential preview go through our server to an AI service (Anthropic, USA). Only what you enter for it is sent: for the photo scan the downscaled photo, for the coach your question and — if the switch in settings is on — a summary of your data, for the meal plan your calorie targets, diet and dislikes, for the preview your goal, the time frame, body values and optionally your photo. If the operator has set up an image service (OpenAI or Google), your photo also goes there for the example picture. Our server stores none of it."},{"h":"Health data","p":"On request ASFIT reads steps, weight and workouts of the last days from Health Connect. The values stay on your device. You can revoke access in Health Connect at any time."},{"h":"Sharing","p":"When you share by link or code, the content is inside the link itself. It is not stored on our server; whoever has the link can read it."},{"h":"Server","p":"Our server briefly remembers your IP address to prevent abuse (requests per minute and per day). There are no trackers. The app loads the exercise photos from jsDelivr (a delivery network for open-source files); jsDelivr sees your IP address when it does."}],
+    privacySections: [{"h":"Your entries","p":"Profile, meals, workouts, weight, body measurements, notes, intake diary, photos and settings live on your device. If you sign in with an account, this data is also backed up to our server (linked to your account, transferred encrypted) so signing in on a new phone restores it; without an account nothing is uploaded. There is no advertising."},{"h":"Food search and barcode","p":"Search terms, barcodes and (if you pick one, or the app recognises it from your time zone and language) your country are passed through our server to USDA FoodData Central and Open Food Facts, so products from your country come first. The country also goes to the AI features (coach, recipes, weekly plan) so the suggestions fit your shopping."},{"h":"AI features","p":"Photo scan, coach, recipes, recipe import, weekly meal plan and potential preview go through our server to an AI service (Anthropic, USA). Only what you enter for it is sent: for the photo scan the downscaled photo, for the coach your question and (if the switch in settings is on) a summary of your data, for the meal plan your calorie targets, diet and dislikes, for the preview your goal, the time frame, body values and optionally your photo. If the operator has set up an image service (OpenAI or Google), your photo also goes there for the example picture. Our server stores none of it."},{"h":"Health data","p":"On request ASFIT reads steps, weight and workouts of the last days from Health Connect. The values stay on your device. You can revoke access in Health Connect at any time."},{"h":"Sharing","p":"When you share by link or code, the content is inside the link itself. It is not stored on our server; whoever has the link can read it."},{"h":"Server","p":"Our server briefly remembers your IP address to prevent abuse (requests per minute and per day). There are no trackers. The app loads the exercise photos from jsDelivr (a delivery network for open-source files); jsDelivr sees your IP address when it does."}],
     recordsTitle: "Records",
-    recordsCardSub: "Your highest achievements — take the challenge",
+    recordsCardSub: "Your highest achievements. Take the challenge",
     historyTitle: "History",
     weekScheduleTitle: "Weekly schedule",
-    weekScheduleSub: "For each weekday, pick what you train — or rest.",
+    weekScheduleSub: "For each weekday, pick what you train. Or rest.",
     weekRest: "Rest",
     trainHistAll: "Show all",
     setsLabel: "sets",
     setSingular: "set",
     streakCelebrateTitle: "days in a row!",
-    streakMsg3: "Three days in a row — the start of a habit.",
+    streakMsg3: "Three days in a row. The start of a habit.",
     streakMsg7: "A full week! That's a real habit now.",
     streakMsg14: "Two weeks without a gap. Impressive.",
     streakMsg30: "30 days! You've made this part of your life.",
@@ -890,15 +895,15 @@ const STR = {
     streakBadges: "Milestones",
     streakLeft: "days to go",
     streakReached: "Reached",
-    historyCardSub: "Calendar & streak — see what you tracked",
+    historyCardSub: "Calendar & streak. See what you tracked",
     streakDaysLabel: "day streak",
     streakBest: "Best streak",
     streakThisMonth: "This month",
     streakNone: "Log a meal today to start your streak",
     streakWeak: "Sprout is worn out – log something today and he gets strong again",
-    streakLostTitle: "Streak paused — let's go again",
-    streakLostMsg: "{n} days in a row — that counts, and nobody takes it away. One missed day a week is covered automatically; this time it was a bit more. No big deal: log something today and you're back in.",
-    streakFreezeInfo: "A rest day was bridged — your streak keeps going.",
+    streakLostTitle: "Streak paused. Let's go again",
+    streakLostMsg: "{n} days in a row. That counts, and nobody takes it away. One missed day a week is covered automatically; this time it was a bit more. No big deal: log something today and you're back in.",
+    streakFreezeInfo: "A rest day was bridged. Your streak keeps going.",
     streakLostCta: "Start again today",
     streakLostLater: "Later",
     streakKeep: "Log something today to keep your streak alive",
@@ -923,7 +928,7 @@ const STR = {
     recordReward: "My reward (optional)",
     recordCreate: "Create challenge",
     recordNewValue: "New result",
-    recordsEmpty: "No records yet — train or create a challenge.",
+    recordsEmpty: "No records yet. Train or create a challenge.",
     celebrateTitle: "New record!",
     celebrateSub: "You beat your best. Well done!",
     celebrateReward: "Your reward",
@@ -931,9 +936,9 @@ const STR = {
     exerciseMaxReps: "Most reps",
     exerciseChart: "Progress",
     cardioLongest: "Longest",
-    motivationTitle: "Not this time — keep going!",
+    motivationTitle: "Not this time. Keep going!",
     motivationClose: "I'll be back stronger",
-    motivations: ["No new record today, but you showed up. That counts more than perfect.","Plateaus are normal. Sleep, food and patience are what break them.","Every best result had weaker days before it. Try again tomorrow!","Small tweak: one more rep, a bit less rest, or a better night's sleep — progress has many forms."],
+    motivations: ["No new record today, but you showed up. That counts more than perfect.","Plateaus are normal. Sleep, food and patience are what break them.","Every best result had weaker days before it. Try again tomorrow!","Small tweak: one more rep, a bit less rest, or a better night's sleep. Progress has many forms."],
     recordRewardNow: "Reward for this record (optional)",
     recordBest: "Your best",
     recipesMine: "Mine",
@@ -943,7 +948,7 @@ const STR = {
     recipeAiGo: "Generate recipe",
     recipeAiBusy: "Cooking up a recipe …",
     recipeFormName: "Recipe name",
-    recipeIngredientsHint: "Ingredients — one per line",
+    recipeIngredientsHint: "Ingredients. One per line",
     recipeSave: "Save recipe",
     recipeDelete: "Delete recipe",
     recipeCancel: "Cancel",
@@ -951,7 +956,7 @@ const STR = {
     recipeImageRemove: "Remove image",
     myMealsButton: "My meals & snacks",
     myMealsTitle: "My meals",
-    myMealsHint: "Save what you eat often — then add it with one tap.",
+    myMealsHint: "Save what you eat often. Then add it with one tap.",
     myMealName: "Name",
     myMealSave: "Save",
     myMealsEmpty: "Nothing saved yet.",
@@ -970,7 +975,7 @@ const STR = {
     cheatIn: "in",
     cheatDays: "days",
     cheatPast: "Past",
-    cheatTip: "Enjoy it guilt-free — one cheat doesn't undo your progress.",
+    cheatTip: "Enjoy it guilt-free. One cheat doesn't undo your progress.",
     cheatNext: "Next",
     myMealsPick: "Add to:",
     backupTitle: "Back up my data",
@@ -980,7 +985,7 @@ const STR = {
     backupImport: "Restore from file",
     backupImported: "Data restored",
     backupBad: "This file is not a valid ASFIT backup.",
-    backupCopyFailed: "Couldn't copy — try \"Save as file\" instead.",
+    backupCopyFailed: "Couldn't copy. Try \"Save as file\" instead.",
     setDisplay: "Display",
     setAppearance: "Brightness",
     setLight: "Light",
@@ -1186,7 +1191,7 @@ const STR = {
     chalTitle: "Weekly challenge",
     chalGoal: "Together this week: {tr} workouts + {d} tracked days",
     chalShare: "Share my challenge status",
-    chalIntro: "Send your status and import your friend’s code — then you both see where you stand.",
+    chalIntro: "Send your status and import your friend’s code. Then you both see where you stand.",
     chalStale: "Status from an earlier week",
     shareFrom: "{n} shares with you",
     sharePlanReplace: "This replaces your current training plan.",
@@ -1201,20 +1206,20 @@ const STR = {
     shareRecipeBtn: "Share recipe",
     friendsTitle: "Friends & duel",
     friendsCardSub: "Share plans and compare the week with friends",
-    friendsIntro: "Compare your week with a friend — no account needed, just a code.",
+    friendsIntro: "Compare your week with a friend. No account needed, just a code.",
     friendsHowTitle: "How it works",
     friendsHow1: "Tap \"Send duel\" and send the code to your friend (e.g. WhatsApp).",
-    friendsHow2: "Your friend pastes the code in their app — and sends their own code back.",
-    friendsHow3: "Paste their code below. Done — you both see the duel.",
+    friendsHow2: "Your friend pastes the code in their app. And sends their own code back.",
+    friendsHow3: "Paste their code below. Done. You both see the duel.",
     friendsPendingTitle: "Duel sent",
-    friendsPendingBody: "Waiting for your friend's reply code — paste it below and your duel appears here.",
-    friendsAccepted: "accepted your duel — you both see it now! 🎉",
-    coachPlanSaved: "Plan saved — you can find it in the Training tab.",
+    friendsPendingBody: "Waiting for your friend's reply code. Paste it below and your duel appears here.",
+    friendsAccepted: "accepted your duel. You both see it now! 🎉",
+    coachPlanSaved: "Plan saved. You can find it in the Training tab.",
     coachPlanShow: "Show plan in Training",
     phaseTargetShort: "target",
     syncConfirm: "This account already has data saved from another device. Load it onto this phone? (Cancel keeps this phone’s data and updates the account backup instead.)",
     friendsReplyTitle: "Send your stats back 🤝",
-    friendsReplyHint: "Your friend sees the duel only once you share your stats back — one tap:",
+    friendsReplyHint: "Your friend sees the duel only once you share your stats back. One tap:",
     premiumTitle: "ASFIT Premium",
     premiumSub: "Unlock all AI features",
     premiumFeatTitle: "What you get",
@@ -1229,19 +1234,19 @@ const STR = {
     premiumFeat9: "Weekly Auto-Review with next-week recommendations",
     wrAutoTitle: "Weekly Auto-Review",
     warTitle: "Your plan for next week",
-    warTrack: "Only {n}/7 days tracked — log at least 6 days so the analysis stays accurate.",
-    warTrain: "{n} workouts this week — aim for 3 next week, short ones count too.",
-    warTrainGood: "{n} workouts — strong week, keep the rhythm.",
-    warProtein: "Protein target hit on only {n}/7 days — plan one protein source per meal.",
-    warSteps: "Ø {n} steps — a 15-minute walk per day gets you past 8,000.",
+    warTrack: "Only {n}/7 days tracked. Log at least 6 days so the analysis stays accurate.",
+    warTrain: "{n} workouts this week. Aim for 3 next week, short ones count too.",
+    warTrainGood: "{n} workouts. Strong week, keep the rhythm.",
+    warProtein: "Protein target hit on only {n}/7 days. Plan one protein source per meal.",
+    warSteps: "Ø {n} steps. A 15-minute walk per day gets you past 8,000.",
     phaseTitle: "Phase manager",
     phaseWeeksLabel: "Duration (weeks)",
     phaseStart: "Start phase",
     phaseWeek: "Week {a} of {b}",
     phaseNow: "now",
     phasePlan: "plan",
-    phaseHintGood: "On track — keep going!",
-    phaseHintFaster: "Faster than planned — check that the pace is healthy (max. ~0.7 kg per week).",
+    phaseHintGood: "On track. Keep going!",
+    phaseHintFaster: "Faster than planned. Check that the pace is healthy (max. ~0.7 kg per week).",
     phaseHintSlower: "Progress is slower than planned: adjust ~150 kcal per day or add more steps.",
     phaseDone: "Phase complete 🎉 Start your next phase.",
     phaseEnd: "End phase",
@@ -1250,7 +1255,7 @@ const STR = {
     recSleepQ: "How long did you sleep last night?",
     recNoData: "Tell me how you slept and I'll calculate your score for today.",
     recH: "h",
-    recTrainHard: "Fully recovered — today is a great day for a hard workout.",
+    recTrainHard: "Fully recovered. Today is a great day for a hard workout.",
     recTrainMod: "Train moderately: focus on technique and medium weights.",
     recRest: "Recovery first: take a rest day or do light movement.",
     cheatPlanTitle: "Cheat-day balancing",
@@ -1259,7 +1264,7 @@ const STR = {
     cheatTipsTitle: "How to balance it",
     cheatTip1: "Keep protein high ({p} g even on the cheat day)",
     cheatTip2: "About {s} extra steps burn roughly half of it",
-    cheatTip3: "Train on your cheat day — the extra carbs fill your muscles' stores",
+    cheatTip3: "Train on your cheat day. The extra carbs fill your muscles' stores",
     cheatNoDay: "Plan a cheat day above to see your balancing plan.",
     premiumFree: "Tracking, exercises, friends & duel stay free forever.",
     premiumMonthly: "Monthly",
@@ -1268,7 +1273,7 @@ const STR = {
     premiumPerYear: "/ year",
     premiumYearlyAs: "= CHF 4.15 / month",
     premiumSave: "Save 40%",
-    premiumTrialNote: "CHF 49.90 / year. Cancel anytime — full access right away.",
+    premiumTrialNote: "CHF 49.90 / year. Cancel anytime. Full access right away.",
     premiumToday: "Instant full access to everything",
     premiumFromDay4: "From day 4: {p}",
     premiumCancelAnytime: "Cancel anytime",
@@ -1280,18 +1285,18 @@ const STR = {
     applePayHint: "Secure payment through the App Store. Cancel anytime in your Apple subscriptions.",
     premiumAutoRenew: "Subscriptions renew automatically at the price shown unless cancelled at least 24 hours before the end of the current period. Payment is charged to your store account. Manage or cancel anytime in your account settings.",
     premiumRestore: "Restore purchases",
-    restoreDone: "Purchases restored — Premium is active.",
+    restoreDone: "Purchases restored. Premium is active.",
     restoreNone: "No active purchase found for this account.",
     restoreNeedsLogin: "Sign in first so we can link your purchase to your account.",
     premiumActive: "Your subscription",
     premiumTrialBadge: "Free trial",
     premiumRenews: "Renews on {d}",
-    premiumEnds: "Cancelled — active until {d}",
+    premiumEnds: "Cancelled. Active until {d}",
     premiumChangeTo: "Switch to {p}",
     premiumCancel: "Cancel subscription",
     premiumCancelNote: "You keep Premium until the end of the period you already paid.",
     premiumResume: "Undo cancellation",
-    premiumStoreHint: "On your phone the subscription runs through Google Play or the App Store — you can change or cancel it there at any time.",
+    premiumStoreHint: "On your phone the subscription runs through Google Play or the App Store. You can change or cancel it there at any time.",
     premiumManageStore: "Manage in store",
     authTitle: "Sign in",
     authRegister: "Create account",
@@ -1311,12 +1316,12 @@ const STR = {
     authTrialBadge: "Your body. Your plan. ASFIT Premium.",
     authBack: "Back",
     authBusy: "One moment …",
-    authErrTaken: "This email is already registered — sign in instead.",
+    authErrTaken: "This email is already registered. Sign in instead.",
     authErrWrong: "Email or password is incorrect.",
     authErrWeak: "The password needs at least 8 characters.",
     authErrEmail: "Please enter a valid email address.",
-    authErrServer: "Can't reach the server — try again in a moment.",
-    authErrMany: "Too many attempts — please wait a little.",
+    authErrServer: "Can't reach the server. Try again in a moment.",
+    authErrMany: "Too many attempts. Please wait a little.",
     authAccount: "Account",
     authLoggedInAs: "Signed in as",
     authLogout: "Sign out",
@@ -1325,7 +1330,7 @@ const STR = {
     authNotSignedIn: "Not signed in",
     billingPay: "Continue to payment (Visa, Apple Pay, Google Pay)",
     billingManage: "Manage payment method & card",
-    billingNeedLogin: "Sign in first — Premium is linked to your account.",
+    billingNeedLogin: "Sign in first. Premium is linked to your account.",
     friendsName: "Your name (how friends see you)",
     friendsNamePh: "e.g. Alex",
     friendsNameNeeded: "Enter your name first so your friend knows who is challenging them.",
@@ -1402,7 +1407,7 @@ const STR = {
     setNormal: "Normal",
     setLarge: "Large",
     setDangerTitle: "Delete all data",
-    setDangerText: "This removes every entry from this device. It cannot be undone — save a backup first.",
+    setDangerText: "This removes every entry from this device. It cannot be undone. Save a backup first.",
     setDangerConfirm: "Really delete ALL data on this device?",
     setVersion: "ASFIT version 1.0",
     connTitle: "Connections",
@@ -1418,10 +1423,10 @@ const STR = {
     connSteps: "Steps",
     connWeight: "Body weight",
     connWorkouts: "Workouts (last 14 days)",
-    connWebOnly: "Connecting only works in the installed app on your phone — not in the browser.",
+    connWebOnly: "Connecting only works in the installed app on your phone. Not in the browser.",
     connOthersTitle: "Garmin, Fitbit, Samsung Health, Google Fit, Strava, Withings, Oura …",
-    connOthersAndroid: "Turn on syncing with Health Connect inside these apps. ASFIT then reads their data from Health Connect — no extra login needed.",
-    connOthersIos: "Turn on syncing with Apple Health inside these apps. ASFIT then reads their data from Apple Health — no extra login needed.",
+    connOthersAndroid: "Turn on syncing with Health Connect inside these apps. ASFIT then reads their data from Health Connect. No extra login needed.",
+    connOthersIos: "Turn on syncing with Apple Health inside these apps. ASFIT then reads their data from Apple Health. No extra login needed.",
     connOthersWeb: "Turn on syncing with Health Connect (Android) or Apple Health (iPhone) inside these apps. ASFIT then reads their data from there.",
     connIosNote: "iPhone: Apple Health is supported in the code, but the iPhone app itself still has to be built and published (needs a Mac).",
     connUnavailable: "Health Connect is not available on this device. Install or update it from the Play Store.",
@@ -1525,7 +1530,7 @@ const STR = {
     remTrainBody: "Time for your workout 💪",
     setAskAi: "Ask the AI coach",
     setFaqTitle: "Frequently asked questions",
-    setFaq: [{"q":"How do I log food?","a":"Open the Nutrition tab and tap the search bar. Search for a food, scan a barcode or use the AI photo scan. Pick the amount and tap Add."},{"q":"How does the AI photo scan work?","a":"Take or choose a photo of your meal. The AI estimates ingredients, calories and macros. You can edit names and amounts before logging — it is an estimate and can be off."},{"q":"How are my calories calculated?","a":"From your age, height, weight and gender (Mifflin-St Jeor) times an activity factor, adjusted for your goal and target date. You can set your own goal under Settings → My goals."},{"q":"Where is my data stored?","a":"On your device. Use Settings → Backup & delete data to save a backup file, so nothing is lost if you reinstall the app."},{"q":"How do workouts work?","a":"Start a workout in the Training tab. It keeps running — even if you close the app — until you finish or discard it."},{"q":"What are records and challenges?","a":"Training → Records shows your best lifts automatically. You can also create your own challenge, like a 5 km run, and set a reward for beating it."},{"q":"Why is the first search or AI answer slow?","a":"The free server goes to sleep when unused and needs up to a minute to wake up. After that it is fast again."},{"q":"How do I connect a smartwatch or other health apps?","a":"Settings → Connections & health apps. Turn on syncing with Health Connect in your watch or fitness app, then connect ASFIT there."}],
+    setFaq: [{"q":"How do I log food?","a":"Open the Nutrition tab and tap the search bar. Search for a food, scan a barcode or use the AI photo scan. Pick the amount and tap Add."},{"q":"How does the AI photo scan work?","a":"Take or choose a photo of your meal. The AI estimates ingredients, calories and macros. You can edit names and amounts before logging. It is an estimate and can be off."},{"q":"How are my calories calculated?","a":"From your age, height, weight and gender (Mifflin-St Jeor) times an activity factor, adjusted for your goal and target date. You can set your own goal under Settings → My goals."},{"q":"Where is my data stored?","a":"On your device. Use Settings → Backup & delete data to save a backup file, so nothing is lost if you reinstall the app."},{"q":"How do workouts work?","a":"Start a workout in the Training tab. It keeps running. Even if you close the app. Until you finish or discard it."},{"q":"What are records and challenges?","a":"Training → Records shows your best lifts automatically. You can also create your own challenge, like a 5 km run, and set a reward for beating it."},{"q":"Why is the first search or AI answer slow?","a":"The free server goes to sleep when unused and needs up to a minute to wake up. After that it is fast again."},{"q":"How do I connect a smartwatch or other health apps?","a":"Settings → Connections & health apps. Turn on syncing with Health Connect in your watch or fitness app, then connect ASFIT there."}],
     setAboutVersion: "Version",
     setAboutData: "Data sources",
     setAboutDataText: "Nutrition data: USDA FoodData Central and Open Food Facts (© Open Food Facts contributors, ODbL).",
@@ -1551,7 +1556,7 @@ const STR = {
     foodCatDairy: "Dairy",
     foodCatDrink: "Drinks",
     foodCatDish: "Dishes",
-    noResults: "No food found — try a different search.",
+    noResults: "No food found. Try a different search.",
     searchLoading: "Searching …",
     searchTypeMore: "Type at least 2 characters.",
     serverError: "Can't reach the server. Check your internet connection and try again in a moment.",
@@ -1560,7 +1565,7 @@ const STR = {
     barcodeNotFound: "No product found for this barcode.",
     barcodeScanning: "Opening camera …",
     barcodeUnsupported: "This device has no camera for scanning.",
-    barcodeModuleInstalling: "Preparing the scanner — try again in a moment.",
+    barcodeModuleInstalling: "Preparing the scanner. Try again in a moment.",
     barcodeWebOnly: "Barcode scanning is only available in the installed ASFIT app (Android or iPhone).",
     barcodeWebPermissionDenied: "Camera access denied. Please allow camera access for this site in your browser settings.",
     barcodeWebUnsupported: "Your browser can't scan barcodes. Try updating it, or use the search instead.",
@@ -1586,7 +1591,7 @@ const STR = {
     pbDiff: "Different workout each day",
     pbEveryDay: "Every training day",
     pbDayNamePh: "Name (e.g. Push, Legs)",
-    pbNoEx: "No exercises yet — add some.",
+    pbNoEx: "No exercises yet. Add some.",
     pbPickDays: "Pick at least one day.",
     pbDefaultName: "My plan",
     pbOther: "Without a day",
@@ -1646,17 +1651,17 @@ const STR = {
     snacks: "Snacks",
     add: "Hinzufügen",
     searchPlaceholder: "Lebensmittel suchen",
-    searchWaking: "Der Server wacht auf — die erste Suche kann bis zu einer Minute dauern …",
+    searchWaking: "Der Server wacht auf. Die erste Suche kann bis zu einer Minute dauern …",
     searchMore: "Suche weitere Treffer …",
     searchShowingFor: "Ergebnisse für",
     barcodeManualPh: "Oder die Nummer unter dem Barcode eintippen",
     barcodeManualGo: "Suchen",
-    workoutNothingToSave: "Noch nichts eingetragen — Beenden schließt das Workout ohne Speichern ab.",
+    workoutNothingToSave: "Noch nichts eingetragen. Beenden schließt das Workout ohne Speichern ab.",
     workoutLongTitle: "Läuft dein Workout noch?",
     workoutLongText: "Dein Workout läuft seit",
     workoutLongEnd: "Workout beenden",
     workoutLongKeep: "Ich trainiere noch",
-    workoutLongBody: "Dein Workout läuft noch — vergiss nicht, es zu beenden.",
+    workoutLongBody: "Dein Workout läuft noch. Vergiss nicht, es zu beenden.",
     copyYesterday: "↺ Gestern",
     copyToToday: "→ Heute",
     copiedToast: "Zu heute hinzugefügt",
@@ -1675,7 +1680,7 @@ const STR = {
     wkSuggestShort: "Heute",
     restOff: "Aus",
     restSkip: "Überspringen",
-    restDone: "Pause vorbei — nächster Satz!",
+    restDone: "Pause vorbei. Nächster Satz!",
     lastTime: "Letztes Mal",
     restStart: "Pause starten",
     workoutPause: "Training pausieren",
@@ -1713,7 +1718,7 @@ const STR = {
     viewLibrary: "Übungsbibliothek",
     lastTime: "Letztes Mal",
     weightTrend: "Gewichtsverlauf",
-    strengthCurve: "Kraft — Bankdrücken",
+    strengthCurve: "Kraft. Bankdrücken",
     photoCompare: "Fotovergleich",
     ranges: ["4W", "3M", "1J", "Alle"],
     filters: ["Alle", "Training", "Ernährung", "Stimmung"],
@@ -1736,7 +1741,7 @@ const STR = {
     obGenderMale: "Männlich",
     obGenderDiverse: "Divers",
     obGoalTitle: "Was ist dein Ziel?",
-    obGoalSub: "Das legt dein Start-Kalorienziel fest — du kannst es jederzeit ändern.",
+    obGoalSub: "Das legt dein Start-Kalorienziel fest. Du kannst es jederzeit ändern.",
     obGoalCut: "Abnehmen",
     obGoalCutSub: "Kaloriendefizit, Kraft erhalten",
     obGoalMaintain: "Gewicht halten",
@@ -1746,7 +1751,7 @@ const STR = {
     obGoalBulk: "Muskeln aufbauen",
     obGoalBulkSub: "Kalorienüberschuss, Fokus auf Volumen",
     obGoalOther: "Etwas anderes",
-    obGoalOtherSub: "Noch nicht sicher — finden wir gemeinsam heraus",
+    obGoalOtherSub: "Noch nicht sicher. Finden wir gemeinsam heraus",
     obReasonTitle: "Warum möchtest du dieses Ziel erreichen?",
     obReasonConfidence: "Für mein Selbstbewusstsein",
     obReasonHealth: "Für meine Gesundheit",
@@ -1816,7 +1821,7 @@ const STR = {
     freeWorkout: "Freies Workout",
     freeWorkoutSub: "Wähle deine Übungen und trage dein Gewicht selbst ein.",
     yourExercises: "Deine Übungen",
-    noExercisesYet: "Noch keine Übungen — starte ein Workout.",
+    noExercisesYet: "Noch keine Übungen. Starte ein Workout.",
     bestLabel: "Bestwert",
     addSet: "Satz hinzufügen",
     trainRepeatLast: "Letztes Training wiederholen",
@@ -1934,10 +1939,10 @@ const STR = {
     fastAlarmWeb: "Im Browser und als iPhone-App klingelt es nur, solange ASFIT offen ist. Für einen Alarm bei geschlossener App speicherst du ihn im Kalender.",
     fastIcs: "Alarm im Kalender speichern",
     fastNotifEndTitle: "Fasten geschafft ✓",
-    fastNotifEndBody: "{a}:{b} sind um — du kannst jetzt essen.",
+    fastNotifEndBody: "{a}:{b} sind um. Du kannst jetzt essen.",
     fastNotifSoonTitle: "Gleich geschafft",
     fastNotifSoonBody: "In 1 Stunde ist dein Fasten ({a}:{b}) vorbei.",
-    fastBannerEnd: "Fasten geschafft — du kannst jetzt essen",
+    fastBannerEnd: "Fasten geschafft. Du kannst jetzt essen",
     fastBannerSoon: "In 1 Stunde ist dein Fasten vorbei",
     fastBannerOpen: "Öffnen",
     fastBannerClose: "Schließen",
@@ -1968,19 +1973,19 @@ const STR = {
     suggest_up: "letztes Mal alles geschafft: Gewicht erhöhen",
     suggest_reps: "gleiches Gewicht, eine Wiederholung mehr",
     suggest_hold: "Gewicht halten, Wiederholungen aufbauen",
-    suggest_deload: "3 Sessions ohne Fortschritt — eine leichtere Woche (~−10 %) und du kommst stärker zurück",
+    suggest_deload: "3 Sessions ohne Fortschritt. Eine leichtere Woche (~−10 %) und du kommst stärker zurück",
     checkinTitle: "Kurzer Check: Wie war dieses Workout?",
     checkinEasy: "Zu leicht",
     checkinRight: "Genau richtig",
     checkinHard: "Zu schwer",
-    checkinThanksEasy: "Alles klar — deine Vorschläge starten ab jetzt eine Stufe schwerer.",
-    checkinThanksRight: "Perfekt — wir bauen auf diesem Niveau weiter auf.",
-    checkinThanksHard: "Gut zu wissen — wir nehmen eine Gewichtsstufe raus. Sauber schlägt schwer.",
+    checkinThanksEasy: "Alles klar. Deine Vorschläge starten ab jetzt eine Stufe schwerer.",
+    checkinThanksRight: "Perfekt. Wir bauen auf diesem Niveau weiter auf.",
+    checkinThanksHard: "Gut zu wissen. Wir nehmen eine Gewichtsstufe raus. Sauber schlägt schwer.",
     firstGainTitle: "Erster Kraftzuwachs! 💪",
-    firstGainMsg: "Du hast schon mehr bewegt als beim letzten Mal. Genau so sieht Fortschritt aus — bleib dran.",
+    firstGainMsg: "Du hast schon mehr bewegt als beim letzten Mal. Genau so sieht Fortschritt aus. Bleib dran.",
     shareAsImage: "Als Bild teilen",
     wrShareTracked: "Getrackte Tage",
-    varietyHint: "Die machst du seit Wochen — Lust auf Abwechslung? Probier:",
+    varietyHint: "Die machst du seit Wochen. Lust auf Abwechslung? Probier:",
     suggestBody: "eine Wiederholung mehr als dein schwächster Satz",
     suggestUse: "übernehmen",
     toolMealplan: "Wochenplan",
@@ -2169,18 +2174,18 @@ const STR = {
     obTargetDateTitle: "Bis wann möchtest du dein Ziel erreichen?",
     obTargetDateSub: "Mit dem Datum berechnen wir ein realistisches tägliches Kalorienziel.",
     obPerWeek: "pro Woche",
-    obAmbitious: "Das ist sehr ehrgeizig — mit mehr Zeit hältst du es leichter durch.",
+    obAmbitious: "Das ist sehr ehrgeizig. Mit mehr Zeit hältst du es leichter durch.",
     obAiScanTitle: "Überall genau tracken mit unserer KI",
-    obAiScanSub: "Mach schnell ein Foto, um Gerichte im Restaurant oder vom Lieferdienst zu erfassen — egal, ob du kochst oder unterwegs bist.",
+    obAiScanSub: "Mach schnell ein Foto, um Gerichte im Restaurant oder vom Lieferdienst zu erfassen. Egal, ob du kochst oder unterwegs bist.",
     obAiScan2Title: "Gute Wahl! Du bist auf der Überholspur.",
-    obAiScan2Sub: "Mit KI bekommst du sofort Nährwertinfos — so bleibst du leichter auf Kurs und siehst Ergebnisse.",
+    obAiScan2Sub: "Mit KI bekommst du sofort Nährwertinfos. So bleibst du leichter auf Kurs und siehst Ergebnisse.",
     obStepsTitle: "Wie viele Schritte am Tag?",
     obStepsSub: "Ein Tagesziel für Schritte, zusätzlich zum Training. Du kannst das jederzeit in den Einstellungen ändern.",
     obStepsSkip: "Später festlegen",
     stepsTitle: "Schritte",
     stepsBurned: "verbrannt",
     stepsConnect: "Mit Health Connect verbinden",
-    stepsUnavailable: "Health Connect ist auf diesem Gerät nicht verfügbar — trage deine Schritte manuell ein.",
+    stepsUnavailable: "Health Connect ist auf diesem Gerät nicht verfügbar. Trage deine Schritte manuell ein.",
     stepsManualPlaceholder: "Schritte heute",
     stepsSave: "Speichern",
     stepsGoalEdit: "Schritteziel festlegen",
@@ -2189,15 +2194,15 @@ const STR = {
     goalLabel: "Ziel",
     photoScanBtn: "Essen per KI-Foto scannen",
     photoTitle: "KI-Foto-Scan",
-    photoHint: "Mach ein Foto von deiner Mahlzeit — die KI schätzt Kalorien und Makros.",
+    photoHint: "Mach ein Foto von deiner Mahlzeit. Die KI schätzt Kalorien und Makros.",
     photoTake: "Foto aufnehmen",
-    photoWaking: "Der Server wacht gerade auf — beim ersten Mal kann das bis zu einer Minute dauern …",
+    photoWaking: "Der Server wacht gerade auf. Beim ersten Mal kann das bis zu einer Minute dauern …",
     photoEditHint: "Tippe auf die Mengen, um sie anzupassen",
     photoDishName: "Name",
     photoRemoveItem: "Entfernen",
     photoAnalyzing: "Mahlzeit wird analysiert …",
-    photoNoFood: "Kein Essen erkannt — versuch ein anderes Foto.",
-    photoEstimate: "KI-Schätzung — kann abweichen, bitte vor dem Loggen prüfen.",
+    photoNoFood: "Kein Essen erkannt. Versuch ein anderes Foto.",
+    photoEstimate: "KI-Schätzung. Kann abweichen, bitte vor dem Loggen prüfen.",
     photoAgain: "Nochmal",
     photoNotConfigured: "Der KI-Foto-Scan ist noch nicht eingerichtet (API-Schlüssel auf dem Server fehlt).",
     minutesLabel: "Minuten",
@@ -2206,7 +2211,7 @@ const STR = {
     settingsTitle: "Einstellungen",
     photoGallery: "Aus Galerie wählen",
     recipeAskTitle: "Unsicher bei Mengen? Frag die KI",
-    recipeAskHello: "Frag mich alles zu diesem Rezept — wie viel Milch, Alternativen, Portionsgrößen …",
+    recipeAskHello: "Frag mich alles zu diesem Rezept. Wie viel Milch, Alternativen, Portionsgrößen …",
     exerciseBest: "Bestwert",
     exerciseHistory: "Deine Einträge",
     exerciseLogTitle: "Eintrag speichern",
@@ -2215,18 +2220,18 @@ const STR = {
     settingsPrivacy: "Datenschutz",
     settingsSupport: "KI-Coach fragen",
     privacyTitle: "Datenschutz",
-    privacySections: [{"h":"Deine Eingaben","p":"Profil, Mahlzeiten, Workouts, Gewicht, Körpermaße, Notizen, Einnahme-Tagebuch, Fotos und Einstellungen liegen auf deinem Gerät. Meldest du dich mit einem Konto an, werden sie zusätzlich deinem Konto zugeordnet auf unserem Server gesichert (verschlüsselt übertragen), damit sie beim Anmelden auf einem neuen Handy wieder da sind; ohne Konto wird nichts hochgeladen. Es gibt keine Werbung."},{"h":"Lebensmittelsuche und Barcode","p":"Suchbegriffe, Barcodes und — wenn du eins wählst oder die App es aus Zeitzone und Sprache erkennt — dein Land werden über unseren Server an USDA FoodData Central und Open Food Facts weitergeleitet, damit Produkte aus deinem Land zuerst kommen. Das Land geht auch an die KI-Funktionen (Coach, Rezepte, Wochenplan), damit die Vorschläge zu deinem Einkauf passen."},{"h":"KI-Funktionen","p":"Foto-Scan, Coach, Rezepte, Rezept-Import, Wochenplan und Potenzial-Prognose laufen über unseren Server zu einem KI-Dienst (Anthropic, USA). Gesendet wird nur, was du dafür eingibst: beim Foto-Scan das verkleinerte Foto, beim Coach deine Frage und — wenn der Schalter in den Einstellungen an ist — eine Zusammenfassung deiner Daten, beim Wochenplan deine Kalorienziele, Ernährungsform und Abneigungen, bei der Prognose dein Ziel, der Zeitraum, Körperwerte und optional dein Foto. Hat der Betreiber einen Bilddienst eingerichtet (OpenAI oder Google), geht dein Foto für das Beispielbild auch dorthin. Unser Server speichert nichts davon."},{"h":"Gesundheitsdaten","p":"Auf Wunsch liest ASFIT Schritte, Gewicht und Workouts der letzten Tage aus Health Connect. Die Werte bleiben auf deinem Gerät. Du kannst den Zugriff jederzeit in Health Connect widerrufen."},{"h":"Teilen","p":"Beim Teilen per Link oder Code steckt der Inhalt im Link selbst. Er wird nicht auf unserem Server gespeichert; wer den Link hat, kann ihn lesen."},{"h":"Server","p":"Unser Server merkt sich kurz deine IP-Adresse, um Missbrauch zu verhindern (Anfragen pro Minute und Tag). Es gibt keine Tracker. Die Übungsfotos lädt die App von jsDelivr (ein Auslieferungsnetz für Open-Source-Dateien); dabei sieht jsDelivr deine IP-Adresse."}],
+    privacySections: [{"h":"Deine Eingaben","p":"Profil, Mahlzeiten, Workouts, Gewicht, Körpermaße, Notizen, Einnahme-Tagebuch, Fotos und Einstellungen liegen auf deinem Gerät. Meldest du dich mit einem Konto an, werden sie zusätzlich deinem Konto zugeordnet auf unserem Server gesichert (verschlüsselt übertragen), damit sie beim Anmelden auf einem neuen Handy wieder da sind; ohne Konto wird nichts hochgeladen. Es gibt keine Werbung."},{"h":"Lebensmittelsuche und Barcode","p":"Suchbegriffe, Barcodes und (wenn du eins wählst oder die App es aus Zeitzone und Sprache erkennt) dein Land werden über unseren Server an USDA FoodData Central und Open Food Facts weitergeleitet, damit Produkte aus deinem Land zuerst kommen. Das Land geht auch an die KI-Funktionen (Coach, Rezepte, Wochenplan), damit die Vorschläge zu deinem Einkauf passen."},{"h":"KI-Funktionen","p":"Foto-Scan, Coach, Rezepte, Rezept-Import, Wochenplan und Potenzial-Prognose laufen über unseren Server zu einem KI-Dienst (Anthropic, USA). Gesendet wird nur, was du dafür eingibst: beim Foto-Scan das verkleinerte Foto, beim Coach deine Frage und (wenn der Schalter in den Einstellungen an ist) eine Zusammenfassung deiner Daten, beim Wochenplan deine Kalorienziele, Ernährungsform und Abneigungen, bei der Prognose dein Ziel, der Zeitraum, Körperwerte und optional dein Foto. Hat der Betreiber einen Bilddienst eingerichtet (OpenAI oder Google), geht dein Foto für das Beispielbild auch dorthin. Unser Server speichert nichts davon."},{"h":"Gesundheitsdaten","p":"Auf Wunsch liest ASFIT Schritte, Gewicht und Workouts der letzten Tage aus Health Connect. Die Werte bleiben auf deinem Gerät. Du kannst den Zugriff jederzeit in Health Connect widerrufen."},{"h":"Teilen","p":"Beim Teilen per Link oder Code steckt der Inhalt im Link selbst. Er wird nicht auf unserem Server gespeichert; wer den Link hat, kann ihn lesen."},{"h":"Server","p":"Unser Server merkt sich kurz deine IP-Adresse, um Missbrauch zu verhindern (Anfragen pro Minute und Tag). Es gibt keine Tracker. Die Übungsfotos lädt die App von jsDelivr (ein Auslieferungsnetz für Open-Source-Dateien); dabei sieht jsDelivr deine IP-Adresse."}],
     recordsTitle: "Rekorde",
-    recordsCardSub: "Deine höchsten Leistungen — nimm die Herausforderung an",
+    recordsCardSub: "Deine höchsten Leistungen. Nimm die Herausforderung an",
     historyTitle: "Verlauf",
     weekScheduleTitle: "Wochenplan",
-    weekScheduleSub: "Wähle für jeden Wochentag, was du trainierst — oder Pause.",
+    weekScheduleSub: "Wähle für jeden Wochentag, was du trainierst. Oder Pause.",
     weekRest: "Pause",
     trainHistAll: "Alle anzeigen",
     setsLabel: "Sätze",
     setSingular: "Satz",
     streakCelebrateTitle: "Tage in Folge!",
-    streakMsg3: "Drei Tage am Stück — der Anfang einer Gewohnheit.",
+    streakMsg3: "Drei Tage am Stück. Der Anfang einer Gewohnheit.",
     streakMsg7: "Eine ganze Woche! Das ist jetzt eine echte Gewohnheit.",
     streakMsg14: "Zwei Wochen ohne Lücke. Stark.",
     streakMsg30: "30 Tage! Das gehört jetzt zu deinem Leben.",
@@ -2235,15 +2240,15 @@ const STR = {
     streakBadges: "Meilensteine",
     streakLeft: "Tage noch",
     streakReached: "Erreicht",
-    historyCardSub: "Kalender & Serie — sieh, was du getrackt hast",
+    historyCardSub: "Kalender & Serie. Sieh, was du getrackt hast",
     streakDaysLabel: "Tage in Folge",
     streakBest: "Beste Serie",
     streakThisMonth: "Diesen Monat",
     streakNone: "Trage heute eine Mahlzeit ein, um deine Serie zu starten",
     streakWeak: "Sprout ist erschöpft – trag heute etwas ein, dann wird er wieder stark",
-    streakLostTitle: "Serie pausiert — weiter geht's",
-    streakLostMsg: "{n} Tage am Stück — das zählt, und das nimmt dir niemand. Ein verpasster Tag pro Woche ist automatisch abgedeckt; diesmal war es etwas mehr. Halb so wild: Trag heute etwas ein und du bist wieder dabei.",
-    streakFreezeInfo: "Ein Ruhetag wurde überbrückt — deine Serie läuft weiter.",
+    streakLostTitle: "Serie pausiert. Weiter geht's",
+    streakLostMsg: "{n} Tage am Stück. Das zählt, und das nimmt dir niemand. Ein verpasster Tag pro Woche ist automatisch abgedeckt; diesmal war es etwas mehr. Halb so wild: Trag heute etwas ein und du bist wieder dabei.",
+    streakFreezeInfo: "Ein Ruhetag wurde überbrückt. Deine Serie läuft weiter.",
     streakLostCta: "Heute neu starten",
     streakLostLater: "Später",
     streakKeep: "Trage heute etwas ein, damit deine Serie weiterläuft",
@@ -2268,7 +2273,7 @@ const STR = {
     recordReward: "Meine Belohnung (optional)",
     recordCreate: "Herausforderung anlegen",
     recordNewValue: "Neues Ergebnis",
-    recordsEmpty: "Noch keine Rekorde — trainiere oder lege eine Herausforderung an.",
+    recordsEmpty: "Noch keine Rekorde. Trainiere oder lege eine Herausforderung an.",
     celebrateTitle: "Neuer Rekord!",
     celebrateSub: "Du hast deine Bestleistung geknackt. Stark!",
     celebrateReward: "Deine Belohnung",
@@ -2276,9 +2281,9 @@ const STR = {
     exerciseMaxReps: "Meiste Wdh.",
     exerciseChart: "Fortschritt",
     cardioLongest: "Längste",
-    motivationTitle: "Diesmal nicht — bleib dran!",
+    motivationTitle: "Diesmal nicht. Bleib dran!",
     motivationClose: "Ich komme stärker zurück",
-    motivations: ["Heute kein neuer Rekord, aber du warst da. Das zählt mehr als perfekt.","Plateaus gehören dazu. Schlaf, Essen und Geduld holen dich raus.","Jede Bestleistung hatte vorher schwächere Tage. Morgen neuer Versuch!","Kleiner Tipp: eine Wiederholung mehr, etwas kürzere Pause oder eine bessere Nacht — Fortschritt hat viele Formen."],
+    motivations: ["Heute kein neuer Rekord, aber du warst da. Das zählt mehr als perfekt.","Plateaus gehören dazu. Schlaf, Essen und Geduld holen dich raus.","Jede Bestleistung hatte vorher schwächere Tage. Morgen neuer Versuch!","Kleiner Tipp: eine Wiederholung mehr, etwas kürzere Pause oder eine bessere Nacht. Fortschritt hat viele Formen."],
     recordRewardNow: "Belohnung für diesen Rekord (optional)",
     recordBest: "Dein Bestwert",
     recipesMine: "Meine",
@@ -2288,7 +2293,7 @@ const STR = {
     recipeAiGo: "Rezept erstellen",
     recipeAiBusy: "Rezept wird erstellt …",
     recipeFormName: "Rezeptname",
-    recipeIngredientsHint: "Zutaten — eine pro Zeile",
+    recipeIngredientsHint: "Zutaten. Eine pro Zeile",
     recipeSave: "Rezept speichern",
     recipeDelete: "Rezept löschen",
     recipeCancel: "Abbrechen",
@@ -2296,7 +2301,7 @@ const STR = {
     recipeImageRemove: "Bild entfernen",
     myMealsButton: "Meine Gerichte & Snacks",
     myMealsTitle: "Meine Gerichte",
-    myMealsHint: "Speichere, was du oft isst — dann fügst du es mit einem Tipp hinzu.",
+    myMealsHint: "Speichere, was du oft isst. Dann fügst du es mit einem Tipp hinzu.",
     myMealName: "Name",
     myMealSave: "Speichern",
     myMealsEmpty: "Noch nichts gespeichert.",
@@ -2315,7 +2320,7 @@ const STR = {
     cheatIn: "in",
     cheatDays: "Tagen",
     cheatPast: "Vorbei",
-    cheatTip: "Genieß es ohne schlechtes Gewissen — ein Cheat macht deinen Fortschritt nicht kaputt.",
+    cheatTip: "Genieß es ohne schlechtes Gewissen. Ein Cheat macht deinen Fortschritt nicht kaputt.",
     cheatNext: "Nächster",
     myMealsPick: "Hinzufügen zu:",
     backupTitle: "Meine Daten sichern",
@@ -2325,7 +2330,7 @@ const STR = {
     backupImport: "Aus Datei wiederherstellen",
     backupImported: "Daten wiederhergestellt",
     backupBad: "Diese Datei ist keine gültige ASFIT-Sicherung.",
-    backupCopyFailed: "Kopieren fehlgeschlagen — nutze stattdessen „Als Datei speichern“.",
+    backupCopyFailed: "Kopieren fehlgeschlagen. Nutze stattdessen „Als Datei speichern“.",
     setDisplay: "Darstellung",
     setAppearance: "Helligkeit",
     setLight: "Hell",
@@ -2531,7 +2536,7 @@ const STR = {
     chalTitle: "Wochen-Challenge",
     chalGoal: "Gemeinsam diese Woche: {tr} Workouts + {d} getrackte Tage",
     chalShare: "Meinen Challenge-Stand teilen",
-    chalIntro: "Schick deinen Stand und importiere den Code deines Freundes — dann seht ihr beide, wo ihr steht.",
+    chalIntro: "Schick deinen Stand und importiere den Code deines Freundes. Dann seht ihr beide, wo ihr steht.",
     chalStale: "Stand aus einer früheren Woche",
     shareFrom: "{n} teilt mit dir",
     sharePlanReplace: "Ersetzt deinen aktuellen Trainingsplan.",
@@ -2546,20 +2551,20 @@ const STR = {
     shareRecipeBtn: "Rezept teilen",
     friendsTitle: "Freunde & Duell",
     friendsCardSub: "Teile Pläne und vergleiche die Woche mit Freunden",
-    friendsIntro: "Vergleiche deine Woche mit einem Freund — ohne Konto, nur mit einem Code.",
+    friendsIntro: "Vergleiche deine Woche mit einem Freund. Ohne Konto, nur mit einem Code.",
     friendsHowTitle: "So funktioniert's",
     friendsHow1: "Tippe auf „Duell senden“ und schick den Code deinem Freund (z. B. per WhatsApp).",
-    friendsHow2: "Dein Freund fügt den Code in seiner App ein — und schickt dir seinen Code zurück.",
-    friendsHow3: "Füge seinen Code unten ein. Fertig — ihr seht beide das Duell.",
+    friendsHow2: "Dein Freund fügt den Code in seiner App ein. Und schickt dir seinen Code zurück.",
+    friendsHow3: "Füge seinen Code unten ein. Fertig. Ihr seht beide das Duell.",
     friendsPendingTitle: "Duell gesendet",
-    friendsPendingBody: "Warte auf den Antwort-Code deines Freundes — füge ihn unten ein, dann erscheint euer Duell hier.",
-    friendsAccepted: "hat dein Duell angenommen — ihr seht es jetzt beide! 🎉",
-    coachPlanSaved: "Plan gespeichert — du findest ihn im Training-Tab.",
+    friendsPendingBody: "Warte auf den Antwort-Code deines Freundes. Füge ihn unten ein, dann erscheint euer Duell hier.",
+    friendsAccepted: "hat dein Duell angenommen. Ihr seht es jetzt beide! 🎉",
+    coachPlanSaved: "Plan gespeichert. Du findest ihn im Training-Tab.",
     coachPlanShow: "Plan im Training ansehen",
     phaseTargetShort: "Ziel",
     syncConfirm: "Für dieses Konto gibt es schon gesicherte Daten von einem anderen Gerät. Auf dieses Handy laden? (Abbrechen behält die Daten dieses Handys und aktualisiert stattdessen die Konto-Sicherung.)",
     friendsReplyTitle: "Schick deinen Stand zurück 🤝",
-    friendsReplyHint: "Dein Freund sieht das Duell erst, wenn du deinen Stand zurückschickst — ein Tipp genügt:",
+    friendsReplyHint: "Dein Freund sieht das Duell erst, wenn du deinen Stand zurückschickst. Ein Tipp genügt:",
     premiumTitle: "ASFIT Premium",
     premiumSub: "Alle KI-Funktionen freischalten",
     premiumFeatTitle: "Das bekommst du",
@@ -2574,19 +2579,19 @@ const STR = {
     premiumFeat9: "Weekly Auto-Review mit Empfehlungen für die nächste Woche",
     wrAutoTitle: "Weekly Auto-Review",
     warTitle: "Dein Plan für nächste Woche",
-    warTrack: "Nur {n}/7 Tage getrackt — trage mindestens 6 Tage ein, damit die Analyse stimmt.",
-    warTrain: "{n} Trainings diese Woche — nimm dir 3 vor, auch kurze zählen.",
-    warTrainGood: "{n} Trainings — starke Woche, halte den Rhythmus.",
-    warProtein: "Proteinziel nur an {n}/7 Tagen erreicht — plane eine Proteinquelle pro Mahlzeit.",
-    warSteps: "Ø {n} Schritte — ein 15-Minuten-Spaziergang pro Tag bringt dich über 8'000.",
+    warTrack: "Nur {n}/7 Tage getrackt. Trage mindestens 6 Tage ein, damit die Analyse stimmt.",
+    warTrain: "{n} Trainings diese Woche. Nimm dir 3 vor, auch kurze zählen.",
+    warTrainGood: "{n} Trainings. Starke Woche, halte den Rhythmus.",
+    warProtein: "Proteinziel nur an {n}/7 Tagen erreicht. Plane eine Proteinquelle pro Mahlzeit.",
+    warSteps: "Ø {n} Schritte. Ein 15-Minuten-Spaziergang pro Tag bringt dich über 8'000.",
     phaseTitle: "Phasen-Manager",
     phaseWeeksLabel: "Dauer (Wochen)",
     phaseStart: "Phase starten",
     phaseWeek: "Woche {a} von {b}",
     phaseNow: "aktuell",
     phasePlan: "Plan",
-    phaseHintGood: "Auf Kurs — weiter so!",
-    phaseHintFaster: "Schneller als geplant — prüfe, ob das Tempo gesund ist (max. ~0,7 kg pro Woche).",
+    phaseHintGood: "Auf Kurs. Weiter so!",
+    phaseHintFaster: "Schneller als geplant. Prüfe, ob das Tempo gesund ist (max. ~0,7 kg pro Woche).",
     phaseHintSlower: "Fortschritt langsamer als geplant: passe ~150 kcal pro Tag an oder erhöhe deine Schritte.",
     phaseDone: "Phase abgeschlossen 🎉 Starte deine nächste Phase.",
     phaseEnd: "Phase beenden",
@@ -2595,7 +2600,7 @@ const STR = {
     recSleepQ: "Wie lange hast du letzte Nacht geschlafen?",
     recNoData: "Sag mir, wie du geschlafen hast, dann berechne ich deinen Wert für heute.",
     recH: "Std.",
-    recTrainHard: "Voll erholt — heute ist ein starker Trainingstag.",
+    recTrainHard: "Voll erholt. Heute ist ein starker Trainingstag.",
     recTrainMod: "Moderat trainieren: Technik und mittlere Gewichte.",
     recRest: "Erholung zuerst: Ruhetag oder lockere Bewegung.",
     cheatPlanTitle: "Cheat-Day ausgleichen",
@@ -2604,7 +2609,7 @@ const STR = {
     cheatTipsTitle: "So gleichst du aus",
     cheatTip1: "Protein hoch halten ({p} g auch am Cheat-Day)",
     cheatTip2: "Rund {s} Extra-Schritte verbrennen etwa die Hälfte",
-    cheatTip3: "Trainiere am Cheat-Day — die Extra-Kohlenhydrate füllen deine Speicher",
+    cheatTip3: "Trainiere am Cheat-Day. Die Extra-Kohlenhydrate füllen deine Speicher",
     cheatNoDay: "Plane oben einen Cheat-Day, um deinen Ausgleichsplan zu sehen.",
     premiumFree: "Tracking, Übungen, Freunde & Duell bleiben für immer kostenlos.",
     premiumMonthly: "Monatlich",
@@ -2613,7 +2618,7 @@ const STR = {
     premiumPerYear: "/ Jahr",
     premiumYearlyAs: "= CHF 4.15 / Monat",
     premiumSave: "40 % sparen",
-    premiumTrialNote: "CHF 49.90 / Jahr. Jederzeit kündbar — voller Zugriff ab sofort.",
+    premiumTrialNote: "CHF 49.90 / Jahr. Jederzeit kündbar. Voller Zugriff ab sofort.",
     premiumToday: "Sofort voller Zugriff auf alles",
     premiumFromDay4: "Ab dem 4. Tag: {p}",
     premiumCancelAnytime: "Jederzeit kündbar",
@@ -2625,18 +2630,18 @@ const STR = {
     applePayHint: "Sichere Zahlung über den App Store. Kündigen jederzeit in deinen Apple-Abos.",
     premiumAutoRenew: "Abos verlängern sich automatisch zum angezeigten Preis, sofern sie nicht mindestens 24 Stunden vor Ende der laufenden Periode gekündigt werden. Die Zahlung erfolgt über dein Store-Konto. Verwalten oder kündigen jederzeit in den Kontoeinstellungen.",
     premiumRestore: "Käufe wiederherstellen",
-    restoreDone: "Käufe wiederhergestellt — Premium ist aktiv.",
+    restoreDone: "Käufe wiederhergestellt. Premium ist aktiv.",
     restoreNone: "Für dieses Konto wurde kein aktiver Kauf gefunden.",
     restoreNeedsLogin: "Melde dich zuerst an, damit wir deinen Kauf mit deinem Konto verknüpfen können.",
     premiumActive: "Dein Abo",
     premiumTrialBadge: "Kostenlose Testphase",
     premiumRenews: "Verlängert sich am {d}",
-    premiumEnds: "Gekündigt — läuft noch bis {d}",
+    premiumEnds: "Gekündigt. Läuft noch bis {d}",
     premiumChangeTo: "Wechseln zu {p}",
     premiumCancel: "Abo kündigen",
     premiumCancelNote: "Premium bleibt bis zum Ende des bereits bezahlten Zeitraums aktiv.",
     premiumResume: "Kündigung zurücknehmen",
-    premiumStoreHint: "Auf dem Handy läuft das Abo über Google Play bzw. den App Store — dort kannst du es jederzeit ändern oder kündigen.",
+    premiumStoreHint: "Auf dem Handy läuft das Abo über Google Play bzw. den App Store. Dort kannst du es jederzeit ändern oder kündigen.",
     premiumManageStore: "Im Store verwalten",
     authTitle: "Anmelden",
     authRegister: "Konto erstellen",
@@ -2656,12 +2661,12 @@ const STR = {
     authTrialBadge: "Dein Körper. Dein Plan. ASFIT Premium.",
     authBack: "Zurück",
     authBusy: "Einen Moment …",
-    authErrTaken: "Diese E-Mail ist schon registriert — melde dich an.",
+    authErrTaken: "Diese E-Mail ist schon registriert. Melde dich an.",
     authErrWrong: "E-Mail oder Passwort stimmt nicht.",
     authErrWeak: "Das Passwort braucht mindestens 8 Zeichen.",
     authErrEmail: "Bitte eine gültige E-Mail-Adresse eingeben.",
-    authErrServer: "Server nicht erreichbar — versuch es gleich nochmal.",
-    authErrMany: "Zu viele Versuche — warte kurz.",
+    authErrServer: "Server nicht erreichbar. Versuch es gleich nochmal.",
+    authErrMany: "Zu viele Versuche. Warte kurz.",
     authAccount: "Konto",
     authLoggedInAs: "Angemeldet als",
     authLogout: "Abmelden",
@@ -2670,7 +2675,7 @@ const STR = {
     authNotSignedIn: "Nicht angemeldet",
     billingPay: "Weiter zur Zahlung (Visa, Apple Pay, Google Pay)",
     billingManage: "Zahlungsmittel & Karte verwalten",
-    billingNeedLogin: "Melde dich zuerst an — Premium hängt an deinem Konto.",
+    billingNeedLogin: "Melde dich zuerst an. Premium hängt an deinem Konto.",
     friendsName: "Dein Name (so sehen dich Freunde)",
     friendsNamePh: "z. B. Alex",
     friendsNameNeeded: "Gib zuerst deinen Namen ein, damit dein Freund weiss, wer ihn herausfordert.",
@@ -2747,7 +2752,7 @@ const STR = {
     setNormal: "Normal",
     setLarge: "Groß",
     setDangerTitle: "Alle Daten löschen",
-    setDangerText: "Entfernt alle Einträge von diesem Gerät. Das kann nicht rückgängig gemacht werden — sichere vorher ein Backup.",
+    setDangerText: "Entfernt alle Einträge von diesem Gerät. Das kann nicht rückgängig gemacht werden. Sichere vorher ein Backup.",
     setDangerConfirm: "Wirklich ALLE Daten auf diesem Gerät löschen?",
     setVersion: "ASFIT Version 1.0",
     connTitle: "Verbindungen",
@@ -2763,10 +2768,10 @@ const STR = {
     connSteps: "Schritte",
     connWeight: "Körpergewicht",
     connWorkouts: "Workouts (letzte 14 Tage)",
-    connWebOnly: "Verbinden funktioniert nur in der installierten App auf dem Handy — nicht im Browser.",
+    connWebOnly: "Verbinden funktioniert nur in der installierten App auf dem Handy. Nicht im Browser.",
     connOthersTitle: "Garmin, Fitbit, Samsung Health, Google Fit, Strava, Withings, Oura …",
-    connOthersAndroid: "Schalte in diesen Apps die Synchronisierung mit Health Connect ein. ASFIT liest ihre Daten dann aus Health Connect — ohne extra Login.",
-    connOthersIos: "Schalte in diesen Apps die Synchronisierung mit Apple Health ein. ASFIT liest ihre Daten dann aus Apple Health — ohne extra Login.",
+    connOthersAndroid: "Schalte in diesen Apps die Synchronisierung mit Health Connect ein. ASFIT liest ihre Daten dann aus Health Connect. Ohne extra Login.",
+    connOthersIos: "Schalte in diesen Apps die Synchronisierung mit Apple Health ein. ASFIT liest ihre Daten dann aus Apple Health. Ohne extra Login.",
     connOthersWeb: "Schalte in diesen Apps die Synchronisierung mit Health Connect (Android) oder Apple Health (iPhone) ein. ASFIT liest die Daten dann von dort.",
     connIosNote: "iPhone: Apple Health ist im Code vorbereitet, aber die iPhone-App selbst muss noch gebaut und veröffentlicht werden (dafür braucht man einen Mac).",
     connUnavailable: "Health Connect ist auf diesem Gerät nicht verfügbar. Installiere oder aktualisiere es im Play Store.",
@@ -2870,7 +2875,7 @@ const STR = {
     remTrainBody: "Zeit fürs Training 💪",
     setAskAi: "KI-Coach fragen",
     setFaqTitle: "Häufige Fragen",
-    setFaq: [{"q":"Wie logge ich Essen?","a":"Öffne den Tab Ernährung und tippe auf die Suchleiste. Suche ein Lebensmittel, scanne einen Barcode oder nutze den KI-Foto-Scan. Menge wählen und auf Hinzufügen tippen."},{"q":"Wie funktioniert der KI-Foto-Scan?","a":"Mach ein Foto deiner Mahlzeit oder wähle eins aus. Die KI schätzt Zutaten, Kalorien und Makros. Namen und Mengen kannst du vor dem Loggen ändern — es ist eine Schätzung und kann abweichen."},{"q":"Wie werden meine Kalorien berechnet?","a":"Aus Alter, Größe, Gewicht und Geschlecht (Mifflin-St Jeor) mal einem Aktivitätsfaktor, angepasst an dein Ziel und Zieldatum. Ein eigenes Ziel legst du unter Einstellungen → Meine Ziele fest."},{"q":"Wo werden meine Daten gespeichert?","a":"Auf deinem Gerät. Unter Einstellungen → Daten sichern & löschen speicherst du eine Sicherungsdatei, damit nichts verloren geht, wenn du die App neu installierst."},{"q":"Wie funktionieren Workouts?","a":"Starte ein Workout im Tab Training. Es läuft weiter — auch wenn du die App schließt — bis du es beendest oder verwirfst."},{"q":"Was sind Rekorde und Herausforderungen?","a":"Unter Training → Rekorde siehst du deine Bestleistungen automatisch. Du kannst auch eigene Herausforderungen anlegen, wie einen 5-km-Lauf, und eine Belohnung festlegen."},{"q":"Warum dauert die erste Suche oder KI-Antwort lange?","a":"Der kostenlose Server schläft, wenn ihn niemand nutzt, und braucht bis zu einer Minute zum Aufwachen. Danach ist er wieder schnell."},{"q":"Wie verbinde ich meine Smartwatch oder andere Gesundheits-Apps?","a":"Einstellungen → Verbindungen & Gesundheits-Apps. Schalte in deiner Uhr- oder Fitness-App die Synchronisierung mit Health Connect ein und verbinde dann ASFIT dort."}],
+    setFaq: [{"q":"Wie logge ich Essen?","a":"Öffne den Tab Ernährung und tippe auf die Suchleiste. Suche ein Lebensmittel, scanne einen Barcode oder nutze den KI-Foto-Scan. Menge wählen und auf Hinzufügen tippen."},{"q":"Wie funktioniert der KI-Foto-Scan?","a":"Mach ein Foto deiner Mahlzeit oder wähle eins aus. Die KI schätzt Zutaten, Kalorien und Makros. Namen und Mengen kannst du vor dem Loggen ändern. Es ist eine Schätzung und kann abweichen."},{"q":"Wie werden meine Kalorien berechnet?","a":"Aus Alter, Größe, Gewicht und Geschlecht (Mifflin-St Jeor) mal einem Aktivitätsfaktor, angepasst an dein Ziel und Zieldatum. Ein eigenes Ziel legst du unter Einstellungen → Meine Ziele fest."},{"q":"Wo werden meine Daten gespeichert?","a":"Auf deinem Gerät. Unter Einstellungen → Daten sichern & löschen speicherst du eine Sicherungsdatei, damit nichts verloren geht, wenn du die App neu installierst."},{"q":"Wie funktionieren Workouts?","a":"Starte ein Workout im Tab Training. Es läuft weiter. Auch wenn du die App schließt. Bis du es beendest oder verwirfst."},{"q":"Was sind Rekorde und Herausforderungen?","a":"Unter Training → Rekorde siehst du deine Bestleistungen automatisch. Du kannst auch eigene Herausforderungen anlegen, wie einen 5-km-Lauf, und eine Belohnung festlegen."},{"q":"Warum dauert die erste Suche oder KI-Antwort lange?","a":"Der kostenlose Server schläft, wenn ihn niemand nutzt, und braucht bis zu einer Minute zum Aufwachen. Danach ist er wieder schnell."},{"q":"Wie verbinde ich meine Smartwatch oder andere Gesundheits-Apps?","a":"Einstellungen → Verbindungen & Gesundheits-Apps. Schalte in deiner Uhr- oder Fitness-App die Synchronisierung mit Health Connect ein und verbinde dann ASFIT dort."}],
     setAboutVersion: "Version",
     setAboutData: "Datenquellen",
     setAboutDataText: "Nährwerte: USDA FoodData Central und Open Food Facts (© Open-Food-Facts-Mitwirkende, ODbL).",
@@ -2896,7 +2901,7 @@ const STR = {
     foodCatDairy: "Milchprodukte",
     foodCatDrink: "Getränke",
     foodCatDish: "Gerichte",
-    noResults: "Kein Lebensmittel gefunden — andere Suche versuchen.",
+    noResults: "Kein Lebensmittel gefunden. Andere Suche versuchen.",
     searchLoading: "Suche läuft …",
     searchTypeMore: "Mindestens 2 Zeichen eingeben.",
     serverError: "Server nicht erreichbar. Prüfe deine Internetverbindung und versuch es gleich nochmal.",
@@ -2905,7 +2910,7 @@ const STR = {
     barcodeNotFound: "Kein Produkt zu diesem Barcode gefunden.",
     barcodeScanning: "Kamera wird geöffnet …",
     barcodeUnsupported: "Dieses Gerät hat keine Kamera zum Scannen.",
-    barcodeModuleInstalling: "Scanner wird vorbereitet — gleich nochmal versuchen.",
+    barcodeModuleInstalling: "Scanner wird vorbereitet. Gleich nochmal versuchen.",
     barcodeWebOnly: "Barcode-Scan gibt es nur in der installierten ASFIT-App (Android oder iPhone).",
     barcodeWebPermissionDenied: "Kein Kamerazugriff. Erlaube der Seite den Kamerazugriff in deinen Browser-Einstellungen.",
     barcodeWebUnsupported: "Dein Browser kann keine Barcodes scannen. Aktualisiere ihn oder nutze stattdessen die Suche.",
@@ -3328,7 +3333,7 @@ function scale(per100, grams) {
 function MicroLine({ t, v, mb = 16 }) {
   const parts = v ? [["fiber", v.fiber], ["sugar", v.sugar], ["salt", v.salt]].filter(([, x]) => x != null) : [];
   if (!parts.length) return null;
-  return <div style={{ fontFamily: "Inter, sans-serif", fontSize: 12, color: COLORS.dim, marginBottom: mb, lineHeight: 1.5 }}>{parts.map(([k, x]) => t[k] + " " + x + " g").join(" · ")}</div>;
+  return <div style={{ fontFamily: "var(--f-text)", fontSize: 12, color: COLORS.dim, marginBottom: mb, lineHeight: 1.5 }}>{parts.map(([k, x]) => t[k] + " " + x + " g").join(" · ")}</div>;
 }
 
 // Simple standard macro split (30% protein / 40% carbs / 30% fat) derived
@@ -3420,8 +3425,8 @@ function MacroBar({ label, value, target, color }) {
   return (
     <div style={{ marginBottom: 14 }}>
       <div style={{ display: "flex", justifyContent: "space-between", gap: 8, marginBottom: 6 }}>
-        <span style={{ fontSize: 13, color: COLORS.dim, fontFamily: "Inter, sans-serif", minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{label}</span>
-        <span style={{ fontSize: 13, color: COLORS.text, fontFamily: "Sora, sans-serif", fontWeight: 600, whiteSpace: "nowrap", flexShrink: 0 }}>
+        <span style={{ fontSize: 13, color: COLORS.dim, fontFamily: "var(--f-text)", minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{label}</span>
+        <span style={{ fontSize: 13, color: COLORS.text, fontFamily: "var(--f-display)", fontWeight: 600, whiteSpace: "nowrap", flexShrink: 0 }}>
           {Math.round(value)}
           <span style={{ color: COLORS.dim, fontWeight: 400 }}> / {target}g</span>
         </span>
@@ -3435,7 +3440,7 @@ function MacroBar({ label, value, target, color }) {
 
 function Card({ children, style, onClick }) {
   return (
-    <div onClick={onClick} style={{ background: COLORS.surface, border: `1px solid ${COLORS.border}`, borderRadius: 18, padding: 16, ...style }}>
+    <div onClick={onClick} style={{ background: COLORS.surface, border: `1px solid ${COLORS.border}`, borderRadius: 16, padding: 16, ...style }}>
       {children}
     </div>
   );
@@ -3471,7 +3476,7 @@ function Stepper({ value, onChange, step = 1, suffix = "" }) {
       >
         <Minus size={14} color={COLORS.text} />
       </div>
-      <span style={{ fontFamily: "Sora, sans-serif", fontSize: 16, fontWeight: 700, color: COLORS.text, minWidth: 52, textAlign: "center" }}>
+      <span style={{ fontFamily: "var(--f-display)", fontSize: 16, fontWeight: 700, color: COLORS.text, minWidth: 52, textAlign: "center" }}>
         {value}
         {suffix}
       </span>
@@ -3493,7 +3498,7 @@ function TextField({ value, onChange, placeholder, type = "text" }) {
       placeholder={placeholder}
       type={type === "number" ? "text" : type}
       inputMode={type === "number" ? "decimal" : undefined}
-      style={{ width: "100%", background: COLORS.raised, border: `1px solid ${COLORS.border}`, borderRadius: 12, padding: "12px 14px", color: COLORS.text, fontFamily: "Inter, sans-serif", fontSize: 14, outline: "none" }}
+      style={{ width: "100%", background: COLORS.raised, border: `1px solid ${COLORS.border}`, borderRadius: 12, padding: "12px 14px", color: COLORS.text, fontFamily: "var(--f-text)", fontSize: 14, outline: "none" }}
     />
   );
 }
@@ -3510,20 +3515,19 @@ function TopBar({ title, lang, setLang, onBack, onSettings, accent = null, onPro
             <ChevronLeft size={22} color={COLORS.text} />
           </div>
         )}
-        {accent && <span data-section-dot style={{ width: 10, height: 10, borderRadius: "50%", background: accent, flexShrink: 0 }} />}
-        <h1 style={{ fontFamily: "Sora, sans-serif", fontSize: 21, fontWeight: 700, color: COLORS.text, margin: 0, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{title}</h1>
+        <h1 style={{ fontFamily: "var(--f-display)", fontSize: onBack ? 20 : 30, fontWeight: 700, letterSpacing: onBack ? -0.3 : -0.6, color: COLORS.text, margin: 0, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{title}</h1>
       </div>
       <div style={{ display: "flex", alignItems: "center", gap: 8, flexShrink: 0 }}>
         {onSettings && (
-          <div onClick={onSettings} style={{ width: 32, height: 32, borderRadius: 10, background: COLORS.surface, border: `1px solid ${COLORS.border}`, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}>
-            <SettingsIcon size={15} color={COLORS.dim} />
+          <div onClick={onSettings} aria-label="Settings" style={{ width: 34, height: 34, borderRadius: 999, background: COLORS.raised, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}>
+            <SettingsIcon size={17} color={COLORS.text} strokeWidth={1.8} />
           </div>
         )}
         {onProfile && (
           <div data-topbar-profile onClick={onProfile} style={{ position: "relative", cursor: "pointer", flexShrink: 0 }}>
             <Avatar avatar={pub && pub.avatar} name={(pub && pub.username) || profileName} size={34} />
             {alertCount > 0 && (
-              <span data-topbar-alert title={String(alertCount)} style={{ position: "absolute", top: -4, right: -4, minWidth: 16, height: 16, borderRadius: 9, background: "#E5484D", border: `2px solid ${COLORS.bg}`, color: "#fff", fontFamily: "Sora, sans-serif", fontSize: 10.5, fontWeight: 800, display: "flex", alignItems: "center", justifyContent: "center", padding: "0 2px", lineHeight: 1 }}>
+              <span data-topbar-alert title={String(alertCount)} style={{ position: "absolute", top: -4, right: -4, minWidth: 16, height: 16, borderRadius: 9, background: "#E5484D", border: `2px solid ${COLORS.bg}`, color: "#fff", fontFamily: "var(--f-display)", fontSize: 10.5, fontWeight: 800, display: "flex", alignItems: "center", justifyContent: "center", padding: "0 2px", lineHeight: 1 }}>
                 {alertCount > 9 ? "9+" : alertCount}
               </span>
             )}
@@ -3536,7 +3540,7 @@ function TopBar({ title, lang, setLang, onBack, onSettings, accent = null, onPro
 
 function Chip({ label, active, onClick }) {
   return (
-    <div onClick={onClick} style={{ padding: "7px 14px", borderRadius: 999, fontFamily: "Sora, sans-serif", fontSize: 12.5, fontWeight: 600, cursor: "pointer", background: active ? COLORS.gold : COLORS.surface, color: active ? COLORS.bg : COLORS.dim, border: `1px solid ${active ? COLORS.gold : COLORS.border}`, whiteSpace: "nowrap" }}>
+    <div onClick={onClick} style={{ padding: "7px 14px", borderRadius: 999, fontFamily: "var(--f-text)", fontSize: 13, fontWeight: 600, cursor: "pointer", background: active ? COLORS.text : COLORS.raised, color: active ? COLORS.bg : COLORS.text, border: "none", whiteSpace: "nowrap" }}>
       {label}
     </div>
   );
@@ -3546,9 +3550,9 @@ function Chip({ label, active, onClick }) {
 function SectionLabel({ children, action, onAction }) {
   return (
     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", margin: "22px 2px 10px" }}>
-      <span style={{ fontFamily: "Sora, sans-serif", fontSize: 11.5, fontWeight: 700, letterSpacing: 1, textTransform: "uppercase", color: COLORS.dim }}>{children}</span>
+      <span style={{ fontFamily: "var(--f-display)", fontSize: 17, fontWeight: 700, letterSpacing: -0.2, color: COLORS.text }}>{children}</span>
       {action && (
-        <span onClick={onAction} style={{ fontFamily: "Sora, sans-serif", fontSize: 12, fontWeight: 600, color: COLORS.gold, cursor: "pointer" }}>
+        <span onClick={onAction} style={{ fontFamily: "var(--f-display)", fontSize: 12, fontWeight: 600, color: COLORS.gold, cursor: "pointer" }}>
           {action}
         </span>
       )}
@@ -3562,7 +3566,7 @@ function QuickAction({ icon: Icon, label, onClick }) {
       <div style={{ width: 38, height: 38, borderRadius: 12, background: COLORS.goldSoft, display: "flex", alignItems: "center", justifyContent: "center" }}>
         <Icon size={19} color={COLORS.gold} />
       </div>
-      <span style={{ fontFamily: "Sora, sans-serif", fontSize: 11.5, fontWeight: 600, color: COLORS.text, whiteSpace: "nowrap" }}>{label}</span>
+      <span style={{ fontFamily: "var(--f-display)", fontSize: 11.5, fontWeight: 600, color: COLORS.text, whiteSpace: "nowrap" }}>{label}</span>
     </div>
   );
 }
@@ -3572,11 +3576,11 @@ function QuickAction({ icon: Icon, label, onClick }) {
 function AiScanIllustration({ t, kcal, carbs, fat, protein }) {
   const bubble = (label, value, unit, pos) => (
     <div style={{ position: "absolute", ...pos, background: COLORS.bg, border: `2px solid ${COLORS.gold}`, borderRadius: 14, padding: "6px 12px", textAlign: "center", boxShadow: "0 4px 14px rgba(0,0,0,0.08)" }}>
-      <div style={{ fontFamily: "Sora, sans-serif", fontSize: 15, fontWeight: 700, color: COLORS.text }}>
+      <div style={{ fontFamily: "var(--f-display)", fontSize: 15, fontWeight: 700, color: COLORS.text }}>
         {value}
         {unit}
       </div>
-      <div style={{ fontFamily: "Inter, sans-serif", fontSize: 10.5, color: COLORS.dim }}>{label}</div>
+      <div style={{ fontFamily: "var(--f-text)", fontSize: 10.5, color: COLORS.dim }}>{label}</div>
     </div>
   );
   return (
@@ -3686,7 +3690,7 @@ function AuthScreen({ t, compact = false, onDone, onSkip = null }) {
     setBusy(false);
   };
 
-  const input = { ...numInputStyle, width: "100%", boxSizing: "border-box", marginBottom: 10, fontFamily: "Inter, sans-serif" };
+  const input = { ...numInputStyle, width: "100%", boxSizing: "border-box", marginBottom: 10, fontFamily: "var(--f-text)" };
 
   // Welcome: Logo + Slogan, "Konto erstellen" / "Anmelden", prominenter Trial-Hinweis
   if (mode === "welcome") {
@@ -3694,29 +3698,29 @@ function AuthScreen({ t, compact = false, onDone, onSkip = null }) {
       <div data-auth-welcome style={{ display: "flex", flexDirection: "column", height: "100%", padding: "0 24px 32px", justifyContent: "center" }}>
         <div style={{ textAlign: "center", marginBottom: 28 }}>
           <img src="/icon-192.png" alt="ASFIT" style={{ width: 92, height: 92, borderRadius: 26, display: "block", margin: "0 auto 20px", boxShadow: "0 12px 32px rgba(0,0,0,0.35)" }} />
-          <h1 style={{ fontFamily: "Sora, sans-serif", fontSize: 30, fontWeight: 800, color: COLORS.text, margin: 0, letterSpacing: 1 }}>ASFIT</h1>
-          <p style={{ fontFamily: "Inter, sans-serif", fontSize: 14, color: COLORS.dim, margin: "10px 0 0", lineHeight: 1.5 }}>{t.authSlogan}</p>
+          <h1 style={{ fontFamily: "var(--f-display)", fontSize: 30, fontWeight: 800, color: COLORS.text, margin: 0, letterSpacing: 1 }}>ASFIT</h1>
+          <p style={{ fontFamily: "var(--f-text)", fontSize: 14, color: COLORS.dim, margin: "10px 0 0", lineHeight: 1.5 }}>{t.authSlogan}</p>
         </div>
         <div data-auth-trial style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 8, background: COLORS.goldSoft, border: "1px solid " + COLORS.gold, borderRadius: 999, padding: "10px 16px", margin: "0 auto 24px", maxWidth: 320 }}>
           <Star size={14} color={COLORS.gold} />
-          <span style={{ fontFamily: "Sora, sans-serif", fontSize: 13, fontWeight: 700, color: COLORS.gold }}>{t.authTrialBadge}</span>
+          <span style={{ fontFamily: "var(--f-display)", fontSize: 13, fontWeight: 700, color: COLORS.gold }}>{t.authTrialBadge}</span>
         </div>
         <button
           data-auth-go-register
           onClick={() => setMode("register")}
-          style={{ width: "100%", background: COLORS.gold, color: COLORS.bg, border: "none", borderRadius: 16, padding: "16px", fontFamily: "Sora, sans-serif", fontWeight: 700, fontSize: 15.5, cursor: "pointer" }}
+          style={{ width: "100%", background: COLORS.gold, color: COLORS.bg, border: "none", borderRadius: 16, padding: "16px", fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 15.5, cursor: "pointer" }}
         >
           {t.authRegister}
         </button>
         <button
           data-auth-go-login
           onClick={() => setMode("login")}
-          style={{ width: "100%", background: "transparent", color: COLORS.text, border: "1.5px solid " + COLORS.border, borderRadius: 16, padding: "15px", fontFamily: "Sora, sans-serif", fontWeight: 700, fontSize: 15, cursor: "pointer", marginTop: 12 }}
+          style={{ width: "100%", background: "transparent", color: COLORS.text, border: "1.5px solid " + COLORS.border, borderRadius: 16, padding: "15px", fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 15, cursor: "pointer", marginTop: 12 }}
         >
           {t.authTitle}
         </button>
         {cfg.enabled === false && onSkip && (
-          <div data-auth-skip onClick={onSkip} style={{ fontFamily: "Inter, sans-serif", fontSize: 12.5, color: COLORS.dim, textAlign: "center", marginTop: 20, cursor: "pointer" }}>
+          <div data-auth-skip onClick={onSkip} style={{ fontFamily: "var(--f-text)", fontSize: 12.5, color: COLORS.dim, textAlign: "center", marginTop: 20, cursor: "pointer" }}>
             {t.authSkip}
           </div>
         )}
@@ -3729,8 +3733,8 @@ function AuthScreen({ t, compact = false, onDone, onSkip = null }) {
       {!compact && (
         <div style={{ textAlign: "center", marginBottom: 20 }}>
           <img src="/icon-192.png" alt="ASFIT" style={{ width: 72, height: 72, borderRadius: 20, display: "block", margin: "0 auto 18px" }} />
-          <h2 style={{ fontFamily: "Sora, sans-serif", fontSize: 21, fontWeight: 700, color: COLORS.text, margin: 0 }}>{mode === "register" ? t.authRegister : t.authTitle}</h2>
-          <p style={{ fontFamily: "Inter, sans-serif", fontSize: 12.5, color: COLORS.dim, margin: "8px 0 0", lineHeight: 1.5 }}>{t.authSub}</p>
+          <h2 style={{ fontFamily: "var(--f-display)", fontSize: 21, fontWeight: 700, color: COLORS.text, margin: 0 }}>{mode === "register" ? t.authRegister : t.authTitle}</h2>
+          <p style={{ fontFamily: "var(--f-text)", fontSize: 12.5, color: COLORS.dim, margin: "8px 0 0", lineHeight: 1.5 }}>{t.authSub}</p>
         </div>
       )}
 
@@ -3739,7 +3743,7 @@ function AuthScreen({ t, compact = false, onDone, onSkip = null }) {
       {(cfg.google || cfg.apple) && (
         <div style={{ display: "flex", alignItems: "center", gap: 10, margin: "6px 0 12px" }}>
           <div style={{ flex: 1, height: 1, background: COLORS.border }} />
-          <span style={{ fontFamily: "Inter, sans-serif", fontSize: 11.5, color: COLORS.dim }}>{t.authOr}</span>
+          <span style={{ fontFamily: "var(--f-text)", fontSize: 11.5, color: COLORS.dim }}>{t.authOr}</span>
           <div style={{ flex: 1, height: 1, background: COLORS.border }} />
         </div>
       )}
@@ -3747,12 +3751,12 @@ function AuthScreen({ t, compact = false, onDone, onSkip = null }) {
       {mode === "register" && <input data-auth-name value={name} onChange={(e) => setName(e.target.value.slice(0, 60))} placeholder={t.authName} autoComplete="name" style={input} />}
       <input data-auth-email type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder={t.authEmail} autoComplete="email" inputMode="email" style={input} />
       <input data-auth-password type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder={t.authPassword} autoComplete={mode === "register" ? "new-password" : "current-password"} style={input} />
-      {err && <div data-auth-error style={{ fontFamily: "Inter, sans-serif", fontSize: 12.5, color: COLORS.coral, marginBottom: 10 }}>{err}</div>}
+      {err && <div data-auth-error style={{ fontFamily: "var(--f-text)", fontSize: 12.5, color: COLORS.coral, marginBottom: 10 }}>{err}</div>}
       <button
         data-auth-submit
         onClick={submit}
         disabled={busy}
-        style={{ width: "100%", background: COLORS.gold, color: COLORS.bg, border: "none", borderRadius: 14, padding: "15px 16px", fontFamily: "Sora, sans-serif", fontWeight: 700, fontSize: 15, cursor: "pointer", opacity: busy ? 0.6 : 1 }}
+        style={{ width: "100%", background: COLORS.gold, color: COLORS.bg, border: "none", borderRadius: 14, padding: "15px 16px", fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 15, cursor: "pointer", opacity: busy ? 0.6 : 1 }}
       >
         {busy ? t.authBusy : mode === "register" ? t.authRegisterBtn : t.authLoginBtn}
       </button>
@@ -3762,12 +3766,12 @@ function AuthScreen({ t, compact = false, onDone, onSkip = null }) {
           setMode(mode === "register" ? "login" : "register");
           setErr(null);
         }}
-        style={{ fontFamily: "Sora, sans-serif", fontSize: 13, fontWeight: 600, color: COLORS.gold, textAlign: "center", marginTop: 14, cursor: "pointer" }}
+        style={{ fontFamily: "var(--f-display)", fontSize: 13, fontWeight: 600, color: COLORS.gold, textAlign: "center", marginTop: 14, cursor: "pointer" }}
       >
         {mode === "register" ? t.authSwitchToLogin : t.authSwitchToRegister}
       </div>
       {!compact && (
-        <div data-auth-back onClick={() => { setMode("welcome"); setErr(null); }} style={{ fontFamily: "Inter, sans-serif", fontSize: 12.5, color: COLORS.dim, textAlign: "center", marginTop: 18, cursor: "pointer" }}>
+        <div data-auth-back onClick={() => { setMode("welcome"); setErr(null); }} style={{ fontFamily: "var(--f-text)", fontSize: 12.5, color: COLORS.dim, textAlign: "center", marginTop: 18, cursor: "pointer" }}>
           ← {t.authBack}
         </div>
       )}
@@ -3850,17 +3854,17 @@ function Onboarding({ t, lang, setLang, onFinish, country = null, onPickCountry 
       <div style={{ display: "flex", flexDirection: "column", height: "100%", padding: "0 24px 28px", justifyContent: "center" }}>
         <div style={{ textAlign: "center", marginBottom: 30 }}>
           <img src="/icon-192.png" alt="ASFIT" style={{ width: 84, height: 84, borderRadius: 24, display: "block", margin: "0 auto 26px" }} />
-          <h2 style={{ fontFamily: "Sora, sans-serif", fontSize: 20, fontWeight: 700, color: COLORS.text, margin: 0 }}>Where do you live?</h2>
-          <p style={{ fontFamily: "Inter, sans-serif", fontSize: 12.5, color: COLORS.dim, margin: "8px 0 0" }}>Food suggestions and restaurants adapt to your country.</p>
+          <h2 style={{ fontFamily: "var(--f-display)", fontSize: 20, fontWeight: 700, color: COLORS.text, margin: 0 }}>Where do you live?</h2>
+          <p style={{ fontFamily: "var(--f-text)", fontSize: 12.5, color: COLORS.dim, margin: "8px 0 0" }}>Food suggestions and restaurants adapt to your country.</p>
         </div>
         {/* Land gleich beim Start wählbar (für Lebensmittel-Datenbank & Vorschläge); vorbelegt mit dem erkannten Land */}
         <div style={{ marginTop: 16 }}>
-          <div style={{ fontFamily: "Inter, sans-serif", fontSize: 12.5, color: COLORS.dim, marginBottom: 6, textAlign: "center" }}>Country</div>
+          <div style={{ fontFamily: "var(--f-text)", fontSize: 12.5, color: COLORS.dim, marginBottom: 6, textAlign: "center" }}>Country</div>
           <select
             data-ob-country
             value={country || ""}
             onChange={(e) => onPickCountry(e.target.value || null)}
-            style={{ width: "100%", boxSizing: "border-box", padding: "14px 12px", borderRadius: 14, border: `1.5px solid ${COLORS.border}`, background: COLORS.surface, color: COLORS.text, fontFamily: "Sora, sans-serif", fontSize: 14, fontWeight: 600, textAlign: "center", textAlignLast: "center", appearance: "none", cursor: "pointer" }}
+            style={{ width: "100%", boxSizing: "border-box", padding: "14px 12px", borderRadius: 14, border: `1.5px solid ${COLORS.border}`, background: COLORS.surface, color: COLORS.text, fontFamily: "var(--f-display)", fontSize: 14, fontWeight: 600, textAlign: "center", textAlignLast: "center", appearance: "none", cursor: "pointer" }}
           >
             {allCountries(lang).map((c) => (
               <option key={c.code} value={c.code}>
@@ -3872,7 +3876,7 @@ function Onboarding({ t, lang, setLang, onFinish, country = null, onPickCountry 
         <div
           data-ob-lang-continue
           onClick={() => setLangChosen(true)}
-          style={{ marginTop: 22, padding: 16, borderRadius: 16, cursor: "pointer", textAlign: "center", background: COLORS.gold, color: COLORS.bg, fontFamily: "Sora, sans-serif", fontSize: 15, fontWeight: 700 }}
+          style={{ marginTop: 22, padding: 16, borderRadius: 16, cursor: "pointer", textAlign: "center", background: COLORS.gold, color: COLORS.bg, fontFamily: "var(--f-display)", fontSize: 15, fontWeight: 700 }}
         >
           Continue
         </div>
@@ -3930,7 +3934,7 @@ function Onboarding({ t, lang, setLang, onFinish, country = null, onPickCountry 
           data-ob-lang-switch
           value={lang}
           onChange={(e) => setLang(e.target.value)}
-          style={{ background: COLORS.surface, border: `1px solid ${COLORS.border}`, borderRadius: 999, padding: "6px 12px", fontSize: 11.5, fontWeight: 600, fontFamily: "Sora, sans-serif", color: COLORS.text, appearance: "none", cursor: "pointer" }}
+          style={{ background: COLORS.surface, border: `1px solid ${COLORS.border}`, borderRadius: 999, padding: "6px 12px", fontSize: 11.5, fontWeight: 600, fontFamily: "var(--f-display)", color: COLORS.text, appearance: "none", cursor: "pointer" }}
         >
           {LANG_LIST.map((l) => (
             <option key={l.code} value={l.code}>
@@ -3952,28 +3956,28 @@ function Onboarding({ t, lang, setLang, onFinish, country = null, onPickCountry 
         {step === 0 && (
           <div style={{ textAlign: "center" }}>
             <img src="/icon-192.png" alt="ASFIT" style={{ width: 84, height: 84, borderRadius: 24, display: "block", margin: "0 auto 26px" }} />
-            <h2 style={{ fontFamily: "Sora, sans-serif", fontSize: 26, fontWeight: 700, color: COLORS.text, margin: "0 0 10px" }}>{t.obWelcomeTitle}</h2>
-            <p style={{ fontFamily: "Inter, sans-serif", fontSize: 14.5, color: COLORS.dim, margin: 0 }}>{t.obWelcomeSub}</p>
-            <p data-ob-legal style={{ fontFamily: "Inter, sans-serif", fontSize: 12, color: COLORS.dim, margin: "26px 0 0", lineHeight: 1.55 }}>
+            <h2 style={{ fontFamily: "var(--f-display)", fontSize: 26, fontWeight: 700, color: COLORS.text, margin: "0 0 10px" }}>{t.obWelcomeTitle}</h2>
+            <p style={{ fontFamily: "var(--f-text)", fontSize: 14.5, color: COLORS.dim, margin: 0 }}>{t.obWelcomeSub}</p>
+            <p data-ob-legal style={{ fontFamily: "var(--f-text)", fontSize: 12, color: COLORS.dim, margin: "26px 0 0", lineHeight: 1.55 }}>
               {t.obLegalPre.replace("{b}", t.obStart)}{" "}
               <span data-ob-terms onClick={() => setLegal("terms")} style={{ color: COLORS.gold, fontWeight: 600, cursor: "pointer" }}>{t.obLegalTerms}</span> {t.obLegalAnd}{" "}
               <span data-ob-privacy onClick={() => setLegal("privacy")} style={{ color: COLORS.gold, fontWeight: 600, cursor: "pointer" }}>{t.obLegalPrivacy}</span>.
             </p>
-            <p data-ob-medical style={{ fontFamily: "Inter, sans-serif", fontSize: 12, color: COLORS.dim, margin: "10px 0 0", lineHeight: 1.55 }}>{t.obMedical}</p>
+            <p data-ob-medical style={{ fontFamily: "var(--f-text)", fontSize: 12, color: COLORS.dim, margin: "10px 0 0", lineHeight: 1.55 }}>{t.obMedical}</p>
           </div>
         )}
 
         {step === 1 && (
           <div>
-            <h2 style={{ fontFamily: "Sora, sans-serif", fontSize: 22, fontWeight: 700, color: COLORS.text, margin: "0 0 6px" }}>{t.obGenderTitle}</h2>
-            <p style={{ fontFamily: "Inter, sans-serif", fontSize: 13.5, color: COLORS.dim, margin: "0 0 22px" }}>{t.obGenderSub}</p>
+            <h2 style={{ fontFamily: "var(--f-display)", fontSize: 22, fontWeight: 700, color: COLORS.text, margin: "0 0 6px" }}>{t.obGenderTitle}</h2>
+            <p style={{ fontFamily: "var(--f-text)", fontSize: 13.5, color: COLORS.dim, margin: "0 0 22px" }}>{t.obGenderSub}</p>
             {[
               { key: "female", title: t.obGenderFemale },
               { key: "male", title: t.obGenderMale },
               { key: "diverse", title: t.obGenderDiverse },
             ].map(({ key, title }) => (
               <div key={key} onClick={() => { setGender(key); applyTheme(key); }} style={{ padding: 18, borderRadius: 16, marginBottom: 12, cursor: "pointer", textAlign: "center", background: gender === key ? COLORS.goldSoft : COLORS.surface, border: `1.5px solid ${gender === key ? COLORS.gold : COLORS.border}` }}>
-                <div style={{ fontFamily: "Sora, sans-serif", fontSize: 14.5, fontWeight: 600, color: COLORS.text }}>{title}</div>
+                <div style={{ fontFamily: "var(--f-display)", fontSize: 14.5, fontWeight: 600, color: COLORS.text }}>{title}</div>
               </div>
             ))}
           </div>
@@ -3981,8 +3985,8 @@ function Onboarding({ t, lang, setLang, onFinish, country = null, onPickCountry 
 
         {step === 2 && (
           <div>
-            <h2 style={{ fontFamily: "Sora, sans-serif", fontSize: 22, fontWeight: 700, color: COLORS.text, margin: "0 0 6px" }}>{soc(lang).pickColor}</h2>
-            <p style={{ fontFamily: "Inter, sans-serif", fontSize: 13.5, color: COLORS.dim, margin: "0 0 22px", lineHeight: 1.5 }}>{soc(lang).pickColorSub}</p>
+            <h2 style={{ fontFamily: "var(--f-display)", fontSize: 22, fontWeight: 700, color: COLORS.text, margin: "0 0 6px" }}>{soc(lang).pickColor}</h2>
+            <p style={{ fontFamily: "var(--f-text)", fontSize: 13.5, color: COLORS.dim, margin: "0 0 22px", lineHeight: 1.5 }}>{soc(lang).pickColorSub}</p>
             <AccentPicker
               lang={lang}
               value={accent}
@@ -3999,8 +4003,8 @@ function Onboarding({ t, lang, setLang, onFinish, country = null, onPickCountry 
 
         {step === 3 && (
           <div>
-            <h2 style={{ fontFamily: "Sora, sans-serif", fontSize: 22, fontWeight: 700, color: COLORS.text, margin: "0 0 6px" }}>{t.obGoalTitle}</h2>
-            <p style={{ fontFamily: "Inter, sans-serif", fontSize: 13.5, color: COLORS.dim, margin: "0 0 22px" }}>{t.obGoalSub}</p>
+            <h2 style={{ fontFamily: "var(--f-display)", fontSize: 22, fontWeight: 700, color: COLORS.text, margin: "0 0 6px" }}>{t.obGoalTitle}</h2>
+            <p style={{ fontFamily: "var(--f-text)", fontSize: 13.5, color: COLORS.dim, margin: "0 0 22px" }}>{t.obGoalSub}</p>
             {[
               { key: "cut", icon: TrendingDown, title: t.obGoalCut, sub: t.obGoalCutSub },
               { key: "maintain", icon: Equal, title: t.obGoalMaintain, sub: t.obGoalMaintainSub },
@@ -4013,8 +4017,8 @@ function Onboarding({ t, lang, setLang, onFinish, country = null, onPickCountry 
                   <Icon size={19} color={goal === key ? COLORS.gold : COLORS.dim} />
                 </div>
                 <div>
-                  <div style={{ fontFamily: "Sora, sans-serif", fontSize: 14.5, fontWeight: 600, color: COLORS.text }}>{title}</div>
-                  <div style={{ fontFamily: "Inter, sans-serif", fontSize: 12, color: COLORS.dim, marginTop: 2 }}>{sub}</div>
+                  <div style={{ fontFamily: "var(--f-display)", fontSize: 14.5, fontWeight: 600, color: COLORS.text }}>{title}</div>
+                  <div style={{ fontFamily: "var(--f-text)", fontSize: 12, color: COLORS.dim, marginTop: 2 }}>{sub}</div>
                 </div>
               </div>
             ))}
@@ -4023,10 +4027,10 @@ function Onboarding({ t, lang, setLang, onFinish, country = null, onPickCountry 
 
         {step === 7 && (
           <div>
-            <h2 style={{ fontFamily: "Sora, sans-serif", fontSize: 22, fontWeight: 700, color: COLORS.text, margin: "0 0 6px" }}>{t.obStatsTitle}</h2>
-            <p style={{ fontFamily: "Inter, sans-serif", fontSize: 13.5, color: COLORS.dim, margin: "0 0 22px" }}>{t.obStatsSub}</p>
+            <h2 style={{ fontFamily: "var(--f-display)", fontSize: 22, fontWeight: 700, color: COLORS.text, margin: "0 0 6px" }}>{t.obStatsTitle}</h2>
+            <p style={{ fontFamily: "var(--f-text)", fontSize: 13.5, color: COLORS.dim, margin: "0 0 22px" }}>{t.obStatsSub}</p>
             <div style={{ marginBottom: 14 }}>
-              <div style={{ fontFamily: "Inter, sans-serif", fontSize: 12.5, color: COLORS.dim, marginBottom: 6 }}>{t.obNameLabel}</div>
+              <div style={{ fontFamily: "var(--f-text)", fontSize: 12.5, color: COLORS.dim, marginBottom: 6 }}>{t.obNameLabel}</div>
               <TextField value={name} onChange={setName} placeholder={t.obNamePlaceholder} />
             </div>
             {[
@@ -4035,13 +4039,13 @@ function Onboarding({ t, lang, setLang, onFinish, country = null, onPickCountry 
               { label: t.obTarget, val: target, set: setTarget },
             ].map((f, i) => (
               <div key={i} style={{ marginBottom: 14 }}>
-                <div style={{ fontFamily: "Inter, sans-serif", fontSize: 12.5, color: COLORS.dim, marginBottom: 6 }}>{f.label}</div>
+                <div style={{ fontFamily: "var(--f-text)", fontSize: 12.5, color: COLORS.dim, marginBottom: 6 }}>{f.label}</div>
                 <TextField value={f.val} onChange={f.set} type="number" />
               </div>
             ))}
             {/* Geburtsjahr reicht für die Kalorienrechnung — der volle Geburtstag ist nicht nötig */}
             <div style={{ marginBottom: 14 }}>
-              <div style={{ fontFamily: "Inter, sans-serif", fontSize: 12.5, color: COLORS.dim, marginBottom: 6 }}>{t.obYear}</div>
+              <div style={{ fontFamily: "var(--f-text)", fontSize: 12.5, color: COLORS.dim, marginBottom: 6 }}>{t.obYear}</div>
               <select data-ob-year value={birth.y} onChange={(e) => setBirth((bth) => ({ ...bth, y: e.target.value }))} style={{ ...numInputStyle, width: "100%", boxSizing: "border-box", padding: "12px 10px" }}>
                 {Array.from({ length: 90 }, (_, i) => new Date().getFullYear() - 10 - i).map((v) => (
                   <option key={v} value={v}>
@@ -4050,9 +4054,9 @@ function Onboarding({ t, lang, setLang, onFinish, country = null, onPickCountry 
                 ))}
               </select>
             </div>
-            {tooYoung && <div data-ob-too-young style={{ fontFamily: "Inter, sans-serif", fontSize: 13, color: COLORS.coral, margin: "0 0 10px", lineHeight: 1.5 }}>{t.obTooYoung}</div>}
+            {tooYoung && <div data-ob-too-young style={{ fontFamily: "var(--f-text)", fontSize: 13, color: COLORS.coral, margin: "0 0 10px", lineHeight: 1.5 }}>{t.obTooYoung}</div>}
             {statsOutOfRange && (
-              <div data-ob-stats-range style={{ fontFamily: "Inter, sans-serif", fontSize: 12.5, color: COLORS.coral, marginTop: 2 }}>{t.obStatsRange}</div>
+              <div data-ob-stats-range style={{ fontFamily: "var(--f-text)", fontSize: 12.5, color: COLORS.coral, marginTop: 2 }}>{t.obStatsRange}</div>
             )}
           </div>
         )}
@@ -4062,9 +4066,9 @@ function Onboarding({ t, lang, setLang, onFinish, country = null, onPickCountry 
             <div style={{ width: 64, height: 64, borderRadius: "50%", background: COLORS.goldSoft, margin: "0 auto 20px", display: "flex", alignItems: "center", justifyContent: "center" }}>
               <Check size={28} color={COLORS.gold} />
             </div>
-            <h2 style={{ fontFamily: "Sora, sans-serif", fontSize: 22, fontWeight: 700, color: COLORS.text, margin: "0 0 8px" }}>{t.obConfirmTitle}</h2>
-            <p style={{ fontFamily: "Inter, sans-serif", fontSize: 13.5, color: COLORS.dim, margin: "0 0 16px" }}>{t.obConfirmSub}</p>
-            <div style={{ fontFamily: "Sora, sans-serif", fontSize: 42, fontWeight: 700, color: COLORS.gold }}>
+            <h2 style={{ fontFamily: "var(--f-display)", fontSize: 22, fontWeight: 700, color: COLORS.text, margin: "0 0 8px" }}>{t.obConfirmTitle}</h2>
+            <p style={{ fontFamily: "var(--f-text)", fontSize: 13.5, color: COLORS.dim, margin: "0 0 16px" }}>{t.obConfirmSub}</p>
+            <div style={{ fontFamily: "var(--f-display)", fontSize: 42, fontWeight: 700, color: COLORS.gold }}>
               {kcalGoal}
               <span style={{ fontSize: 15, color: COLORS.dim, fontWeight: 500 }}> kcal</span>
             </div>
@@ -4074,7 +4078,7 @@ function Onboarding({ t, lang, setLang, onFinish, country = null, onPickCountry 
 
       <div style={{ display: "flex", gap: 10 }}>
         {step > 0 && (
-          <button onClick={() => setStep(FLOW[flowIdx - 1])} style={{ flex: "0 0 auto", background: "transparent", border: `1px solid ${COLORS.border}`, color: COLORS.dim, borderRadius: 14, padding: "14px 18px", fontFamily: "Sora, sans-serif", fontWeight: 600, fontSize: 14, cursor: "pointer" }}>
+          <button onClick={() => setStep(FLOW[flowIdx - 1])} style={{ flex: "0 0 auto", background: "transparent", border: `1px solid ${COLORS.border}`, color: COLORS.dim, borderRadius: 14, padding: "14px 18px", fontFamily: "var(--f-display)", fontWeight: 600, fontSize: 14, cursor: "pointer" }}>
             {t.back}
           </button>
         )}
@@ -4116,7 +4120,7 @@ function Onboarding({ t, lang, setLang, onFinish, country = null, onPickCountry 
             border: "none",
             borderRadius: 14,
             padding: "14px 18px",
-            fontFamily: "Sora, sans-serif",
+            fontFamily: "var(--f-display)",
             fontWeight: 700,
             fontSize: 14.5,
             cursor: canContinue ? "pointer" : "default",
@@ -4127,7 +4131,7 @@ function Onboarding({ t, lang, setLang, onFinish, country = null, onPickCountry 
       </div>
       {/* "Später einrichten": jeder Zwischenschritt ist überspringbar (Standardwerte) */}
       {[1, 2, 3, 7, 14].includes(step) && (
-        <div data-ob-skip onClick={skipStep} style={{ textAlign: "center", marginTop: 14, fontFamily: "Sora, sans-serif", fontSize: 12.5, fontWeight: 600, color: COLORS.dim, cursor: "pointer" }}>
+        <div data-ob-skip onClick={skipStep} style={{ textAlign: "center", marginTop: 14, fontFamily: "var(--f-display)", fontSize: 12.5, fontWeight: 600, color: COLORS.dim, cursor: "pointer" }}>
           {t.obStepsSkip}
         </div>
       )}
@@ -4137,7 +4141,7 @@ function Onboarding({ t, lang, setLang, onFinish, country = null, onPickCountry 
             <div data-ob-legal-close onClick={() => setLegal(null)} style={{ cursor: "pointer", display: "flex" }}>
               <X size={20} color={COLORS.text} />
             </div>
-            <div style={{ fontFamily: "Sora, sans-serif", fontSize: 16, fontWeight: 700, color: COLORS.text }}>{legal === "terms" ? t.setTermsRow : t.settingsPrivacy}</div>
+            <div style={{ fontFamily: "var(--f-display)", fontSize: 16, fontWeight: 700, color: COLORS.text }}>{legal === "terms" ? t.setTermsRow : t.settingsPrivacy}</div>
           </div>
           <div style={{ flex: 1, minHeight: 0 }}>
             <LegalPageScreen src={legal === "terms" ? "/terms.html#en" : "/privacypolicy.html#en"} />
@@ -4158,15 +4162,15 @@ function WaterCard({ t, waterMl, goalMl, lastMl, onAdd, onUndo, onSaveGoal }) {
   const [goalInput, setGoalInput] = useState("");
   const customVal = parseInt(custom, 10);
   const customOk = customVal > 0 && customVal <= 5000;
-  const chip = { flex: 1, background: COLORS.raised, color: COLORS.text, border: `1px solid ${COLORS.border}`, borderRadius: 12, padding: "9px 4px", fontFamily: "Sora, sans-serif", fontWeight: 600, fontSize: 12.5, cursor: "pointer" };
+  const chip = { flex: 1, background: COLORS.raised, color: COLORS.text, border: `1px solid ${COLORS.border}`, borderRadius: 12, padding: "9px 4px", fontFamily: "var(--f-display)", fontWeight: 600, fontSize: 12.5, cursor: "pointer" };
   return (
     <Card style={{ marginBottom: 12 }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
           <GlassWater size={17} color={COLORS.teal} />
-          <span style={{ fontFamily: "Sora, sans-serif", fontSize: 15, fontWeight: 600, color: COLORS.text }}>{t.waterTitle}</span>
+          <span style={{ fontFamily: "var(--f-display)", fontSize: 15, fontWeight: 600, color: COLORS.text }}>{t.waterTitle}</span>
         </div>
-        <span style={{ fontFamily: "Sora, sans-serif", fontSize: 13, fontWeight: 600, color: COLORS.text, whiteSpace: "nowrap" }}>
+        <span style={{ fontFamily: "var(--f-display)", fontSize: 13, fontWeight: 600, color: COLORS.text, whiteSpace: "nowrap" }}>
           {(waterMl / 1000).toFixed(2).replace(/\.?0+$/, "")}
           <span onClick={() => { setGoalInput(String(goalMl)); setEditingGoal(!editingGoal); }} style={{ color: COLORS.teal, fontWeight: 600, cursor: "pointer", textDecoration: "underline dotted" }}> / {(goalMl / 1000).toFixed(2).replace(/\.?0+$/, "")} L</span>
         </span>
@@ -4179,7 +4183,7 @@ function WaterCard({ t, waterMl, goalMl, lastMl, onAdd, onUndo, onSaveGoal }) {
               const v = parseInt(goalInput, 10);
               if (v >= 500 && v <= 10000) { onSaveGoal(v); setEditingGoal(false); }
             }}
-            style={{ background: COLORS.teal, color: COLORS.bg, border: "none", borderRadius: 10, padding: "0 16px", fontFamily: "Sora, sans-serif", fontWeight: 700, fontSize: 13, cursor: "pointer" }}
+            style={{ background: COLORS.teal, color: COLORS.bg, border: "none", borderRadius: 10, padding: "0 16px", fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 13, cursor: "pointer" }}
           >
             {t.waterSave}
           </button>
@@ -4194,11 +4198,11 @@ function WaterCard({ t, waterMl, goalMl, lastMl, onAdd, onUndo, onSaveGoal }) {
         ))}
       </div>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-        <span data-water-custom onClick={() => setShowCustom((v) => !v)} style={{ fontFamily: "Inter, sans-serif", fontSize: 12.5, fontWeight: 600, color: COLORS.teal, cursor: "pointer" }}>
+        <span data-water-custom onClick={() => setShowCustom((v) => !v)} style={{ fontFamily: "var(--f-text)", fontSize: 12.5, fontWeight: 600, color: COLORS.teal, cursor: "pointer" }}>
           + {t.waterCustomLink}
         </span>
         {waterMl > 0 && (
-          <span onClick={onUndo} style={{ fontFamily: "Inter, sans-serif", fontSize: 12, color: COLORS.dim, cursor: "pointer", textDecoration: "underline" }}>
+          <span onClick={onUndo} style={{ fontFamily: "var(--f-text)", fontSize: 12, color: COLORS.dim, cursor: "pointer", textDecoration: "underline" }}>
             {t.waterUndo}{lastMl ? " (−" + lastMl + " ml)" : ""}
           </span>
         )}
@@ -4217,7 +4221,7 @@ function WaterCard({ t, waterMl, goalMl, lastMl, onAdd, onUndo, onSaveGoal }) {
           <button
             onClick={() => { if (customOk) { onAdd(customVal); setCustom(""); } }}
             disabled={!customOk}
-            style={{ background: customOk ? COLORS.teal : COLORS.raised, color: customOk ? COLORS.bg : COLORS.dim, border: "none", borderRadius: 12, padding: "0 16px", fontFamily: "Sora, sans-serif", fontWeight: 700, fontSize: 13, cursor: customOk ? "pointer" : "default", whiteSpace: "nowrap" }}
+            style={{ background: customOk ? COLORS.teal : COLORS.raised, color: customOk ? COLORS.bg : COLORS.dim, border: "none", borderRadius: 12, padding: "0 16px", fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 13, cursor: customOk ? "pointer" : "default", whiteSpace: "nowrap" }}
           >
             {t.waterAddBtn}
           </button>
@@ -4248,8 +4252,8 @@ function WeeklyReviewCard({ t, review, mode = "home", onApply, onDone, premium =
   const text = raw.replace("{n}", Math.abs(s.delta || 0)).replace("{w}", w === null ? "" : f1(Math.abs(w))).replace("{a}", review.avgKcal).replace("{g}", review.kcalGoal);
   const stat = (v, l) => (
     <div style={{ flex: 1, minWidth: 0, background: COLORS.raised, borderRadius: 12, padding: "9px 4px", textAlign: "center" }}>
-      <div style={{ fontFamily: "Sora, sans-serif", fontSize: 14, fontWeight: 700, color: COLORS.text, whiteSpace: "nowrap" }}>{v}</div>
-      <div style={{ fontFamily: "Inter, sans-serif", fontSize: 10.5, color: COLORS.dim, marginTop: 1 }}>{l}</div>
+      <div style={{ fontFamily: "var(--f-display)", fontSize: 14, fontWeight: 700, color: COLORS.text, whiteSpace: "nowrap" }}>{v}</div>
+      <div style={{ fontFamily: "var(--f-text)", fontSize: 10.5, color: COLORS.dim, marginTop: 1 }}>{l}</div>
     </div>
   );
   const shareImage = async () => {
@@ -4275,9 +4279,9 @@ function WeeklyReviewCard({ t, review, mode = "home", onApply, onDone, premium =
     <div data-weekly-review>
       <Card style={{ marginBottom: 12 }}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 10 }}>
-          <div style={{ fontFamily: "Sora, sans-serif", fontSize: 11.5, fontWeight: 700, letterSpacing: 0.6, textTransform: "uppercase", color: COLORS.gold }}>{t.wrTitle}</div>
+          <div style={{ fontFamily: "var(--f-display)", fontSize: 13, fontWeight: 600, color: COLORS.gold }}>{t.wrTitle}</div>
           {s.type !== "needData" && (
-            <span data-wr-share onClick={shareImage} style={{ display: "inline-flex", alignItems: "center", gap: 4, fontFamily: "Sora, sans-serif", fontSize: 11.5, fontWeight: 600, color: COLORS.gold, cursor: "pointer" }}>
+            <span data-wr-share onClick={shareImage} style={{ display: "inline-flex", alignItems: "center", gap: 4, fontFamily: "var(--f-display)", fontSize: 11.5, fontWeight: 600, color: COLORS.gold, cursor: "pointer" }}>
               <Share2 size={13} /> {t.shareAsImage}
             </span>
           )}
@@ -4290,7 +4294,7 @@ function WeeklyReviewCard({ t, review, mode = "home", onApply, onDone, premium =
             {stat(w === null ? "–" : (w > 0 ? "+" : w < 0 ? "−" : "") + f1(Math.abs(w)), t.wrWeightWeek)}
           </div>
         )}
-        <div data-wr-text style={{ fontFamily: "Inter, sans-serif", fontSize: 13.5, color: COLORS.text, lineHeight: 1.5 }}>{text}</div>
+        <div data-wr-text style={{ fontFamily: "var(--f-text)", fontSize: 13.5, color: COLORS.text, lineHeight: 1.5 }}>{text}</div>
         {/* Weekly Auto-Review (Premium): persönliche Empfehlungen für die nächste Woche */}
         {s.type !== "needData" &&
           (premium ? (
@@ -4301,12 +4305,12 @@ function WeeklyReviewCard({ t, review, mode = "home", onApply, onDone, premium =
                 <div data-wr-auto style={{ marginTop: 12, background: COLORS.raised, borderRadius: 12, padding: "11px 12px" }}>
                   <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 7 }}>
                     <Star size={12} color={COLORS.gold} />
-                    <span style={{ fontFamily: "Sora, sans-serif", fontSize: 11.5, fontWeight: 700, letterSpacing: 0.5, textTransform: "uppercase", color: COLORS.dim }}>{t.warTitle}</span>
+                    <span style={{ fontFamily: "var(--f-display)", fontSize: 13, fontWeight: 600, color: COLORS.dim }}>{t.warTitle}</span>
                   </div>
                   {recs.map((r, i) => (
                     <div key={i} style={{ display: "flex", gap: 8, alignItems: "flex-start", marginBottom: i < recs.length - 1 ? 6 : 0 }}>
-                      <span style={{ color: COLORS.gold, fontFamily: "Sora, sans-serif", fontWeight: 700, fontSize: 12.5 }}>•</span>
-                      <span style={{ fontFamily: "Inter, sans-serif", fontSize: 12.5, color: COLORS.text, lineHeight: 1.45 }}>{r}</span>
+                      <span style={{ color: COLORS.gold, fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 12.5 }}>•</span>
+                      <span style={{ fontFamily: "var(--f-text)", fontSize: 12.5, color: COLORS.text, lineHeight: 1.45 }}>{r}</span>
                     </div>
                   ))}
                 </div>
@@ -4318,12 +4322,12 @@ function WeeklyReviewCard({ t, review, mode = "home", onApply, onDone, premium =
             </div>
           ))}
         {s.delta !== 0 && onApply && (
-          <button data-wr-apply onClick={() => onApply(s.delta)} style={{ width: "100%", marginTop: 12, background: COLORS.gold, color: COLORS.bg, border: "none", borderRadius: 12, padding: "11px 14px", fontFamily: "Sora, sans-serif", fontWeight: 700, fontSize: 13.5, cursor: "pointer" }}>
+          <button data-wr-apply onClick={() => onApply(s.delta)} style={{ width: "100%", marginTop: 12, background: COLORS.gold, color: COLORS.bg, border: "none", borderRadius: 12, padding: "11px 14px", fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 13.5, cursor: "pointer" }}>
             {t.wrApply.replace("{n}", sign(s.delta))}
           </button>
         )}
         {mode === "home" && onDone && (
-          <div data-wr-done onClick={onDone} style={{ marginTop: 12, textAlign: "center", fontFamily: "Sora, sans-serif", fontSize: 12.5, fontWeight: 600, color: COLORS.dim, cursor: "pointer" }}>
+          <div data-wr-done onClick={onDone} style={{ marginTop: 12, textAlign: "center", fontFamily: "var(--f-display)", fontSize: 12.5, fontWeight: 600, color: COLORS.dim, cursor: "pointer" }}>
             {s.delta !== 0 ? t.wrKeep : t.wrGotIt}
           </div>
         )}
@@ -4363,9 +4367,9 @@ function MeasuresCard({ t, lang, measures, onAdd, onDelete, rangeDays }) {
     <div data-measures>
       <Card style={{ marginBottom: 16 }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 10 }}>
-          <span style={{ fontFamily: "Sora, sans-serif", fontSize: 15, fontWeight: 600, color: COLORS.text }}>{t.measuresTitle}</span>
+          <span style={{ fontFamily: "var(--f-display)", fontSize: 15, fontWeight: 600, color: COLORS.text }}>{t.measuresTitle}</span>
           {latest && (
-            <span style={{ fontFamily: "Sora, sans-serif", fontSize: 18, fontWeight: 700, color: COLORS.coral }}>
+            <span style={{ fontFamily: "var(--f-display)", fontSize: 18, fontWeight: 700, color: COLORS.coral }}>
               {fmt(latest.value)} <span style={{ fontSize: 12, color: COLORS.dim, fontWeight: 400 }}>{kind.unit}</span>
             </span>
           )}
@@ -4377,17 +4381,17 @@ function MeasuresCard({ t, lang, measures, onAdd, onDelete, rangeDays }) {
         </div>
         <div style={{ display: "flex", gap: 8, marginBottom: 12 }}>
           <input data-measure-input type="text" inputMode="decimal" value={val} onChange={(e) => setVal(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") save(); }} placeholder={t.measuresPh + " (" + kind.unit + ")"} style={{ ...numInputStyle, flex: 1, minWidth: 0 }} />
-          <button data-measure-save onClick={save} style={{ background: COLORS.gold, color: COLORS.bg, border: "none", borderRadius: 10, padding: "0 16px", fontFamily: "Sora, sans-serif", fontWeight: 700, fontSize: 13.5, cursor: "pointer" }}>
+          <button data-measure-save onClick={save} style={{ background: COLORS.gold, color: COLORS.bg, border: "none", borderRadius: 10, padding: "0 16px", fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 13.5, cursor: "pointer" }}>
             {t.saveWeight}
           </button>
         </div>
         {shown.length >= 2 ? (
           <LineChart points={shown.map((m) => m.value)} color={COLORS.coral} unit={kind.unit} />
         ) : (
-          <div style={{ fontFamily: "Inter, sans-serif", fontSize: 12.5, color: COLORS.dim }}>{t.measuresNeedMore}</div>
+          <div style={{ fontFamily: "var(--f-text)", fontSize: 12.5, color: COLORS.dim }}>{t.measuresNeedMore}</div>
         )}
         {delta !== null && (
-          <div data-measure-delta style={{ marginTop: 10, fontFamily: "Sora, sans-serif", fontSize: 13, fontWeight: 600, color: delta === 0 ? COLORS.dim : COLORS.teal }}>
+          <div data-measure-delta style={{ marginTop: 10, fontFamily: "var(--f-display)", fontSize: 13, fontWeight: 600, color: delta === 0 ? COLORS.dim : COLORS.teal }}>
             {delta > 0 ? "+" : delta < 0 ? "−" : ""}{fmt(Math.abs(delta))} {kind.unit} {t.measuresSince}
           </div>
         )}
@@ -4395,9 +4399,9 @@ function MeasuresCard({ t, lang, measures, onAdd, onDelete, rangeDays }) {
           <div style={{ marginTop: 12, maxHeight: 170, overflowY: "auto", borderTop: "1px solid " + COLORS.border }}>
             {[...all].reverse().map((m, i) => (
               <div key={m.dateISO + i} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "9px 2px", borderBottom: "1px solid " + COLORS.border }}>
-                <span style={{ fontFamily: "Inter, sans-serif", fontSize: 13, color: COLORS.dim }}>{fmtDate(m.dateISO)}</span>
+                <span style={{ fontFamily: "var(--f-text)", fontSize: 13, color: COLORS.dim }}>{fmtDate(m.dateISO)}</span>
                 <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                  <span style={{ fontFamily: "Sora, sans-serif", fontSize: 14, fontWeight: 700, color: COLORS.text }}>{fmt(m.value)} {kind.unit}</span>
+                  <span style={{ fontFamily: "var(--f-display)", fontSize: 14, fontWeight: 700, color: COLORS.text }}>{fmt(m.value)} {kind.unit}</span>
                   <div onClick={() => onDelete(m.dateISO, m.key)} style={{ cursor: "pointer", padding: 4 }}>
                     <X size={14} color={COLORS.dim} />
                   </div>
@@ -4493,7 +4497,7 @@ function FastingScreen({ t, lang }) {
   const stop = () => setFast((f) => (f.active ? { ...f, active: null, history: [{ start: f.active.start, end: Date.now(), hours: f.active.hours }, ...f.history].slice(0, 60) } : f));
   const week = fast.history.filter((h) => Date.now() - h.end <= 7 * 86400000);
   const wk = week.filter((h) => h.end - h.start >= h.hours * 3600000 - 60000).length;
-  const small = { fontFamily: "Inter, sans-serif", fontSize: 12.5, color: COLORS.dim, lineHeight: 1.5 };
+  const small = { fontFamily: "var(--f-text)", fontSize: 12.5, color: COLORS.dim, lineHeight: 1.5 };
   const dur = (ms) => Math.floor(ms / 3600000) + " h " + String(Math.floor((ms % 3600000) / 60000)).padStart(2, "0") + " min";
   return (
     <div style={{ padding: "0 20px 28px" }}>
@@ -4507,12 +4511,12 @@ function FastingScreen({ t, lang }) {
           <div style={{ textAlign: "center" }}>
             {a ? (
               <>
-                <div data-fast-main style={{ fontFamily: "Sora, sans-serif", fontSize: reached ? 20 : 34, fontWeight: 700, color: COLORS.text, lineHeight: 1.1 }}>{reached ? "✓ " + t.fastReached : fastHm(targetMs - elapsed)}</div>
+                <div data-fast-main style={{ fontFamily: "var(--f-display)", fontSize: reached ? 20 : 34, fontWeight: 700, color: COLORS.text, lineHeight: 1.1 }}>{reached ? "✓ " + t.fastReached : fastHm(targetMs - elapsed)}</div>
                 <div style={{ ...small, marginTop: 6 }}>{reached ? t.fastEatNow : t.fastLeft}</div>
               </>
             ) : (
               <>
-                <div style={{ fontFamily: "Sora, sans-serif", fontSize: 34, fontWeight: 700, color: COLORS.text, lineHeight: 1.1 }}>{hours}:{24 - hours}</div>
+                <div style={{ fontFamily: "var(--f-display)", fontSize: 34, fontWeight: 700, color: COLORS.text, lineHeight: 1.1 }}>{hours}:{24 - hours}</div>
                 <div style={{ ...small, marginTop: 6 }}>{n2(t.fastPlanText, hours, 24 - hours)}</div>
               </>
             )}
@@ -4524,7 +4528,7 @@ function FastingScreen({ t, lang }) {
           <div data-fast-info style={{ textAlign: "center", ...small, marginBottom: 16 }}>
             {t.fastSince.replace("{t}", dur(elapsed))} · {t.fastEndsAt.replace("{t}", fastClock(a.start + targetMs, lang))}
           </div>
-          <button data-fast-stop onClick={stop} style={{ width: "100%", background: reached ? COLORS.gold : COLORS.raised, color: reached ? COLORS.bg : COLORS.text, border: "1px solid " + (reached ? COLORS.gold : COLORS.border), borderRadius: 14, padding: "14px 16px", fontFamily: "Sora, sans-serif", fontWeight: 700, fontSize: 14.5, cursor: "pointer" }}>
+          <button data-fast-stop onClick={stop} style={{ width: "100%", background: reached ? COLORS.gold : COLORS.raised, color: reached ? COLORS.bg : COLORS.text, border: "1px solid " + (reached ? COLORS.gold : COLORS.border), borderRadius: 14, padding: "14px 16px", fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 14.5, cursor: "pointer" }}>
             {t.fastStop}
           </button>
         </>
@@ -4536,7 +4540,7 @@ function FastingScreen({ t, lang }) {
               <Chip key={h} label={h === 0 ? t.fastNow : h + " h"} active={ago === h} onClick={() => setAgo(h)} />
             ))}
           </div>
-          <button data-fast-start onClick={start} style={{ width: "100%", background: COLORS.gold, color: COLORS.bg, border: "none", borderRadius: 14, padding: "14px 16px", fontFamily: "Sora, sans-serif", fontWeight: 700, fontSize: 14.5, cursor: "pointer" }}>
+          <button data-fast-start onClick={start} style={{ width: "100%", background: COLORS.gold, color: COLORS.bg, border: "none", borderRadius: 14, padding: "14px 16px", fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 14.5, cursor: "pointer" }}>
             {t.fastStart}
           </button>
         </>
@@ -4544,16 +4548,16 @@ function FastingScreen({ t, lang }) {
 
       <div data-fast-alarm style={{ marginTop: 18 }}>
         <Card>
-          <div style={{ fontFamily: "Sora, sans-serif", fontSize: 14, fontWeight: 600, color: COLORS.text, marginBottom: 12 }}>{t.fastAlarmTitle}</div>
+          <div style={{ fontFamily: "var(--f-display)", fontSize: 14, fontWeight: 600, color: COLORS.text, marginBottom: 12 }}>{t.fastAlarmTitle}</div>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, marginBottom: 10 }}>
-            <span style={{ fontFamily: "Inter, sans-serif", fontSize: 13.5, color: COLORS.text }}>{t.fastAlarmEnd}</span>
+            <span style={{ fontFamily: "var(--f-text)", fontSize: 13.5, color: COLORS.text }}>{t.fastAlarmEnd}</span>
             <div data-fast-alarm-end style={{ display: "flex", gap: 6 }}>
               <Chip label={t.optOn} active={alarm.end} onClick={() => setAlarm({ end: true })} />
               <Chip label={t.seasonOff} active={!alarm.end} onClick={() => setAlarm({ end: false })} />
             </div>
           </div>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, marginBottom: 12 }}>
-            <span style={{ fontFamily: "Inter, sans-serif", fontSize: 13.5, color: COLORS.text }}>{t.fastAlarmSoon}</span>
+            <span style={{ fontFamily: "var(--f-text)", fontSize: 13.5, color: COLORS.text }}>{t.fastAlarmSoon}</span>
             <div data-fast-alarm-soon style={{ display: "flex", gap: 6 }}>
               <Chip label={t.optOn} active={alarm.soon} onClick={() => setAlarm({ soon: true })} />
               <Chip label={t.seasonOff} active={!alarm.soon} onClick={() => setAlarm({ soon: false })} />
@@ -4561,7 +4565,7 @@ function FastingScreen({ t, lang }) {
           </div>
           <div style={{ ...small, fontSize: 11.5 }}>{IS_NATIVE_APP ? t.fastAlarmNative : t.fastAlarmWeb}</div>
           {!IS_NATIVE_APP && a && (alarm.end || alarm.soon) && (
-            <div data-fast-ics onClick={saveIcs} style={{ marginTop: 10, fontFamily: "Sora, sans-serif", fontSize: 13, fontWeight: 600, color: COLORS.gold, cursor: "pointer" }}>
+            <div data-fast-ics onClick={saveIcs} style={{ marginTop: 10, fontFamily: "var(--f-display)", fontSize: 13, fontWeight: 600, color: COLORS.gold, cursor: "pointer" }}>
               {t.fastIcs}
             </div>
           )}
@@ -4579,8 +4583,8 @@ function FastingScreen({ t, lang }) {
               const ok = h.end - h.start >= h.hours * 3600000 - 60000;
               return (
                 <div key={h.start} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "11px 12px", borderBottom: i < arr.length - 1 ? "1px solid " + COLORS.border : "none" }}>
-                  <span style={{ fontFamily: "Inter, sans-serif", fontSize: 13, color: COLORS.dim }}>{new Date(h.start).toLocaleDateString(localeOf(lang), { weekday: "short", day: "numeric", month: "short" })}</span>
-                  <span style={{ fontFamily: "Sora, sans-serif", fontSize: 13.5, fontWeight: 700, color: ok ? COLORS.teal : COLORS.text }}>{dur(h.end - h.start)} {ok ? "✓" : ""}</span>
+                  <span style={{ fontFamily: "var(--f-text)", fontSize: 13, color: COLORS.dim }}>{new Date(h.start).toLocaleDateString(localeOf(lang), { weekday: "short", day: "numeric", month: "short" })}</span>
+                  <span style={{ fontFamily: "var(--f-display)", fontSize: 13.5, fontWeight: 700, color: ok ? COLORS.teal : COLORS.text }}>{dur(h.end - h.start)} {ok ? "✓" : ""}</span>
                 </div>
               );
             })}
@@ -4613,8 +4617,8 @@ function FastHomeCard({ t, onOpen }) {
         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
           <Timer size={22} color={COLORS.text} strokeWidth={1.8} />
           <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={{ fontFamily: "Sora, sans-serif", fontSize: 14, fontWeight: 700, color: COLORS.text }}>{t.fastTitle} · {a.hours}:{24 - a.hours}</div>
-            <div style={{ fontFamily: "Inter, sans-serif", fontSize: 12.5, color: reached ? COLORS.teal : COLORS.dim, marginTop: 2 }}>{reached ? t.fastHomeReached : t.fastHomeLeft.replace("{t}", fastHm(targetMs - elapsed))}</div>
+            <div style={{ fontFamily: "var(--f-display)", fontSize: 14, fontWeight: 700, color: COLORS.text }}>{t.fastTitle} · {a.hours}:{24 - a.hours}</div>
+            <div style={{ fontFamily: "var(--f-text)", fontSize: 12.5, color: reached ? COLORS.teal : COLORS.dim, marginTop: 2 }}>{reached ? t.fastHomeReached : t.fastHomeLeft.replace("{t}", fastHm(targetMs - elapsed))}</div>
           </div>
           <ChevronLeft size={16} color={COLORS.dim} style={{ transform: "rotate(180deg)", flexShrink: 0 }} />
         </div>
@@ -4671,7 +4675,7 @@ function FastWatcher({ t, lang, offset = 0, onOpen }) {
   }, [lang]);
   if (!due) return null;
   return (
-    <div data-fast-banner={due} style={{ position: "fixed", top: "calc(env(safe-area-inset-top) + " + (8 + offset) + "px)", left: 12, right: 12, maxWidth: 366, margin: "0 auto", background: due === "end" ? COLORS.teal : COLORS.gold, color: COLORS.bg, borderRadius: 12, padding: "9px 10px 9px 14px", display: "flex", alignItems: "center", gap: 10, fontFamily: "Sora, sans-serif", fontSize: 13, fontWeight: 600, boxShadow: "0 10px 24px rgba(0,0,0,0.3)", zIndex: 1190 }}>
+    <div data-fast-banner={due} style={{ position: "fixed", top: "calc(env(safe-area-inset-top) + " + (8 + offset) + "px)", left: 12, right: 12, maxWidth: 366, margin: "0 auto", background: due === "end" ? COLORS.teal : COLORS.gold, color: COLORS.bg, borderRadius: 12, padding: "9px 10px 9px 14px", display: "flex", alignItems: "center", gap: 10, fontFamily: "var(--f-display)", fontSize: 13, fontWeight: 600, boxShadow: "0 10px 24px rgba(0,0,0,0.3)", zIndex: 1190 }}>
       <span style={{ flex: 1 }}>{due === "end" ? t.fastBannerEnd : t.fastBannerSoon}</span>
       <span data-fast-banner-open onClick={() => { setDue(null); onOpen(); }} style={{ cursor: "pointer", background: COLORS.bg, color: COLORS.text, borderRadius: 8, padding: "6px 12px", fontSize: 12 }}>
         {t.fastBannerOpen}
@@ -4696,7 +4700,7 @@ function MealPlanScreen({ t, lang, targets, onAddToMeal }) {
   const [dayIdx, setDayIdx] = useState(0);
   const [open, setOpen] = useState(null);
   const [added, setAdded] = useState({});
-  const small = { fontFamily: "Inter, sans-serif", fontSize: 12.5, color: COLORS.dim, lineHeight: 1.5 };
+  const small = { fontFamily: "var(--f-text)", fontSize: 12.5, color: COLORS.dim, lineHeight: 1.5 };
   const locale = localeOf(lang);
   const slotLabel = { breakfast: t.breakfast, lunch: t.lunch, dinner: t.dinner, snacks: t.snacks };
 
@@ -4751,8 +4755,8 @@ function MealPlanScreen({ t, lang, targets, onAddToMeal }) {
       <div data-mealplan-form style={{ padding: "0 20px 28px" }}>
         <div style={{ ...small, marginBottom: 6 }}>{t.mpIntro}</div>
         <Card style={{ marginTop: 12, padding: "12px 14px" }}>
-          <div style={{ fontFamily: "Sora, sans-serif", fontSize: 12, fontWeight: 700, letterSpacing: 0.6, textTransform: "uppercase", color: COLORS.gold, marginBottom: 6 }}>{t.mpYourTargets}</div>
-          <div style={{ fontFamily: "Sora, sans-serif", fontSize: 15, fontWeight: 700, color: COLORS.text }}>{targets.kcal} kcal</div>
+          <div style={{ fontFamily: "var(--f-display)", fontSize: 13, fontWeight: 600, color: COLORS.gold, marginBottom: 6 }}>{t.mpYourTargets}</div>
+          <div style={{ fontFamily: "var(--f-display)", fontSize: 15, fontWeight: 700, color: COLORS.text }}>{targets.kcal} kcal</div>
           <div style={small}>{t.protein} {targets.protein} g · {t.carbs} {targets.carbs} g · {t.fat} {targets.fat} g</div>
         </Card>
         {chipRow(t.mpDays, [3, 5, 7].map((n) => [n, t.mpDaysN.replace("{n}", n)]), form.days, (v) => setForm((f) => ({ ...f, days: v })))}
@@ -4760,11 +4764,11 @@ function MealPlanScreen({ t, lang, targets, onAddToMeal }) {
         {chipRow(t.mpDiet, MP_DIETS.map((d) => [d, t["mpDiet_" + d]]), form.diet, (v) => setForm((f) => ({ ...f, diet: v })))}
         <div style={{ ...small, margin: "16px 0 6px" }}>{t.mpDislikes}</div>
         <input data-mp-dislikes value={form.dislikes} onChange={(e) => setForm((f) => ({ ...f, dislikes: e.target.value.slice(0, 200) }))} placeholder={t.mpDislikesPh} style={{ ...numInputStyle, width: "100%", boxSizing: "border-box" }} />
-        <button data-mp-go onClick={create} disabled={busy} style={{ width: "100%", marginTop: 22, background: busy ? COLORS.raised : COLORS.gold, color: busy ? COLORS.dim : COLORS.bg, border: "none", borderRadius: 14, padding: "14px 16px", fontFamily: "Sora, sans-serif", fontWeight: 700, fontSize: 14.5, cursor: busy ? "default" : "pointer" }}>
+        <button data-mp-go onClick={create} disabled={busy} style={{ width: "100%", marginTop: 22, background: busy ? COLORS.raised : COLORS.gold, color: busy ? COLORS.dim : COLORS.bg, border: "none", borderRadius: 14, padding: "14px 16px", fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 14.5, cursor: busy ? "default" : "pointer" }}>
           {busy ? t.mpBusyShort : t.mpGo}
         </button>
         {busy && <div data-mp-busy style={{ ...small, marginTop: 10, textAlign: "center" }}>{t.mpBusy}</div>}
-        {msg && <div data-mp-msg style={{ marginTop: 12, fontFamily: "Inter, sans-serif", fontSize: 13, color: COLORS.coral, lineHeight: 1.45 }}>{msg}</div>}
+        {msg && <div data-mp-msg style={{ marginTop: 12, fontFamily: "var(--f-text)", fontSize: 13, color: COLORS.coral, lineHeight: 1.45 }}>{msg}</div>}
         <div style={{ ...small, fontSize: 11.5, marginTop: 20 }}>{t.mpNote}</div>
       </div>
     );
@@ -4793,7 +4797,7 @@ function MealPlanScreen({ t, lang, targets, onAddToMeal }) {
     <div data-mealplan style={{ padding: "0 20px 28px" }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
         <div style={{ ...small }}>{t.mpTarget.replace("{k}", tg.kcal)} · {plan.days.length} {t.mpDaysWord}</div>
-        <span data-mp-redo onClick={() => { setPlan(null); setMsg(null); }} style={{ fontFamily: "Sora, sans-serif", fontSize: 12.5, fontWeight: 600, color: COLORS.gold, cursor: "pointer" }}>↻ {t.mpRedo}</span>
+        <span data-mp-redo onClick={() => { setPlan(null); setMsg(null); }} style={{ fontFamily: "var(--f-display)", fontSize: 12.5, fontWeight: 600, color: COLORS.gold, cursor: "pointer" }}>↻ {t.mpRedo}</span>
       </div>
       <div style={{ display: "flex", gap: 8, marginBottom: 14 }}>
         <Chip label={t.mpTabPlan} active={view === "plan"} onClick={() => setView("plan")} />
@@ -4808,8 +4812,8 @@ function MealPlanScreen({ t, lang, targets, onAddToMeal }) {
             ))}
           </div>
           <div data-mp-total style={{ display: "flex", justifyContent: "space-between", alignItems: "center", background: COLORS.raised, borderRadius: 14, padding: "11px 14px", marginBottom: 12 }}>
-            <span style={{ fontFamily: "Sora, sans-serif", fontSize: 13, fontWeight: 600, color: COLORS.dim }}>{t.mpDayTotal}</span>
-            <span style={{ fontFamily: "Sora, sans-serif", fontSize: 13.5, fontWeight: 700, color: COLORS.text }}>{day.total.kcal} kcal · {day.total.protein} g {t.protein}</span>
+            <span style={{ fontFamily: "var(--f-display)", fontSize: 13, fontWeight: 600, color: COLORS.dim }}>{t.mpDayTotal}</span>
+            <span style={{ fontFamily: "var(--f-display)", fontSize: 13.5, fontWeight: 700, color: COLORS.text }}>{day.total.kcal} kcal · {day.total.protein} g {t.protein}</span>
           </div>
           <div style={{ marginBottom: 10 }}><ReportAi key={plan.createdAt} t={t} lang={lang} kind="mealplan" content={plan.days.map((d) => d.meals.map((m) => m.name).join(", ")).join("\n")} /></div>
           {day.meals.map((m, mi) => {
@@ -4817,25 +4821,25 @@ function MealPlanScreen({ t, lang, targets, onAddToMeal }) {
             return (
               <Card key={k} style={{ marginBottom: 10, padding: "12px 14px" }}>
                 <div data-mp-meal onClick={() => setOpen(open === k ? null : k)} style={{ cursor: "pointer" }}>
-                  <div style={{ fontFamily: "Sora, sans-serif", fontSize: 10.5, fontWeight: 700, letterSpacing: 0.7, textTransform: "uppercase", color: COLORS.gold }}>{slotLabel[m.slot]}</div>
-                  <div style={{ fontFamily: "Sora, sans-serif", fontSize: 14, fontWeight: 600, color: COLORS.text, marginTop: 3 }}>{m.name}</div>
+                  <div style={{ fontFamily: "var(--f-display)", fontSize: 13, fontWeight: 600, color: COLORS.gold }}>{slotLabel[m.slot]}</div>
+                  <div style={{ fontFamily: "var(--f-display)", fontSize: 14, fontWeight: 600, color: COLORS.text, marginTop: 3 }}>{m.name}</div>
                   <div style={{ ...small, marginTop: 3 }}>{m.kcal} kcal · {m.protein} g {t.protein} · {m.carbs} g {t.carbs} · {m.fat} g {t.fat}</div>
                 </div>
                 {open === k && (
                   <div data-mp-ingredients style={{ marginTop: 10, paddingTop: 10, borderTop: "1px solid " + COLORS.border }}>
                     <div style={{ ...small, fontWeight: 600, marginBottom: 4 }}>{t.mpIngredients}</div>
                     {m.ingredients.map((x) => (
-                      <div key={x} style={{ fontFamily: "Inter, sans-serif", fontSize: 13, color: COLORS.text, padding: "2px 0" }}>• {x}</div>
+                      <div key={x} style={{ fontFamily: "var(--f-text)", fontSize: 13, color: COLORS.text, padding: "2px 0" }}>• {x}</div>
                     ))}
                   </div>
                 )}
-                <div data-mp-add onClick={() => !added[k] && addMeal(dayIdx, mi, m)} style={{ marginTop: 10, fontFamily: "Sora, sans-serif", fontSize: 12.5, fontWeight: 600, color: added[k] ? COLORS.teal : COLORS.gold, cursor: added[k] ? "default" : "pointer" }}>
+                <div data-mp-add onClick={() => !added[k] && addMeal(dayIdx, mi, m)} style={{ marginTop: 10, fontFamily: "var(--f-display)", fontSize: 12.5, fontWeight: 600, color: added[k] ? COLORS.teal : COLORS.gold, cursor: added[k] ? "default" : "pointer" }}>
                   {added[k] ? "✓ " + t.mpAdded : "＋ " + t.mpAdd}
                 </div>
               </Card>
             );
           })}
-          <button data-mp-addday onClick={() => day.meals.forEach((m, mi) => { if (!added[dayIdx + "-" + mi]) addMeal(dayIdx, mi, m); })} style={{ width: "100%", background: COLORS.raised, color: COLORS.gold, border: "1px solid " + COLORS.border, borderRadius: 12, padding: "11px 14px", fontFamily: "Sora, sans-serif", fontWeight: 700, fontSize: 13, cursor: "pointer", marginTop: 4 }}>
+          <button data-mp-addday onClick={() => day.meals.forEach((m, mi) => { if (!added[dayIdx + "-" + mi]) addMeal(dayIdx, mi, m); })} style={{ width: "100%", background: COLORS.raised, color: COLORS.gold, border: "1px solid " + COLORS.border, borderRadius: 12, padding: "11px 14px", fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 13, cursor: "pointer", marginTop: 4 }}>
             {t.mpAddDay}
           </button>
         </>
@@ -4843,14 +4847,14 @@ function MealPlanScreen({ t, lang, targets, onAddToMeal }) {
         <>
           {plan.shopping.map((g) => (
             <div key={g.group} style={{ marginBottom: 14 }}>
-              <div style={{ fontFamily: "Sora, sans-serif", fontSize: 12, fontWeight: 700, letterSpacing: 0.6, textTransform: "uppercase", color: COLORS.dim, margin: "0 2px 6px" }}>{g.group}</div>
+              <div style={{ fontFamily: "var(--f-display)", fontSize: 13, fontWeight: 600, color: COLORS.dim, margin: "0 2px 6px" }}>{g.group}</div>
               <Card style={{ padding: 4 }}>
                 {g.items.map((it, i) => {
                   const k = g.group + "|" + it;
                   return (
                     <div key={k} data-mp-item onClick={() => toggle(k)} style={{ display: "flex", alignItems: "center", gap: 12, padding: "11px 12px", borderBottom: i < g.items.length - 1 ? "1px solid " + COLORS.border : "none", cursor: "pointer" }}>
                       <span style={{ width: 20, height: 20, borderRadius: 6, border: "1.5px solid " + (checked[k] ? COLORS.gold : COLORS.border), background: checked[k] ? COLORS.gold : "transparent", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>{checked[k] && <Check size={13} color={COLORS.bg} />}</span>
-                      <span style={{ fontFamily: "Inter, sans-serif", fontSize: 14, color: checked[k] ? COLORS.dim : COLORS.text, textDecoration: checked[k] ? "line-through" : "none" }}>{it}</span>
+                      <span style={{ fontFamily: "var(--f-text)", fontSize: 14, color: checked[k] ? COLORS.dim : COLORS.text, textDecoration: checked[k] ? "line-through" : "none" }}>{it}</span>
                     </div>
                   );
                 })}
@@ -4858,8 +4862,8 @@ function MealPlanScreen({ t, lang, targets, onAddToMeal }) {
             </div>
           ))}
           <div style={{ display: "flex", gap: 8, marginTop: 4 }}>
-            <button data-mp-share onClick={shareList} style={{ flex: 1, background: COLORS.gold, color: COLORS.bg, border: "none", borderRadius: 12, padding: "11px 14px", fontFamily: "Sora, sans-serif", fontWeight: 700, fontSize: 13, cursor: "pointer" }}>{t.mpShopShare}</button>
-            <button data-mp-reset onClick={() => setPlan((p) => ({ ...p, checked: {} }))} style={{ background: COLORS.raised, color: COLORS.dim, border: "1px solid " + COLORS.border, borderRadius: 12, padding: "11px 14px", fontFamily: "Sora, sans-serif", fontWeight: 600, fontSize: 13, cursor: "pointer" }}>{t.mpShopReset}</button>
+            <button data-mp-share onClick={shareList} style={{ flex: 1, background: COLORS.gold, color: COLORS.bg, border: "none", borderRadius: 12, padding: "11px 14px", fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 13, cursor: "pointer" }}>{t.mpShopShare}</button>
+            <button data-mp-reset onClick={() => setPlan((p) => ({ ...p, checked: {} }))} style={{ background: COLORS.raised, color: COLORS.dim, border: "1px solid " + COLORS.border, borderRadius: 12, padding: "11px 14px", fontFamily: "var(--f-display)", fontWeight: 600, fontSize: 13, cursor: "pointer" }}>{t.mpShopReset}</button>
           </div>
           {msg && <div style={{ ...small, marginTop: 10, color: COLORS.gold }}>{msg}</div>}
         </>
@@ -4873,8 +4877,8 @@ function MealPlanScreen({ t, lang, targets, onAddToMeal }) {
 function BackupReminder({ t, onOpen }) {
   return (
     <Card onClick={onOpen} style={{ marginBottom: 12, cursor: "pointer", border: "1px solid " + COLORS.gold, background: COLORS.goldSoft }}>
-      <div style={{ fontFamily: "Sora, sans-serif", fontSize: 14, fontWeight: 700, color: COLORS.text }}>{t.backupDueTitle}</div>
-      <div style={{ fontFamily: "Inter, sans-serif", fontSize: 12.5, color: COLORS.dim, marginTop: 3, lineHeight: 1.45 }}>{t.backupDueText}</div>
+      <div style={{ fontFamily: "var(--f-display)", fontSize: 14, fontWeight: 700, color: COLORS.text }}>{t.backupDueTitle}</div>
+      <div style={{ fontFamily: "var(--f-text)", fontSize: 12.5, color: COLORS.dim, marginTop: 3, lineHeight: 1.45 }}>{t.backupDueText}</div>
     </Card>
   );
 }
@@ -4892,13 +4896,13 @@ function TodayOpen({ t, lang, cfg, info, hideIntake, onGo, onSettings }) {
     <div data-today-open>
       <Card style={{ marginBottom: 12 }}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 8 }}>
-          <div style={{ fontFamily: "Sora, sans-serif", fontSize: 14, fontWeight: 700, color: COLORS.text }}>{t.todayOpenTitle}</div>
-          <span onClick={onSettings} style={{ fontFamily: "Sora, sans-serif", fontSize: 12, fontWeight: 600, color: COLORS.gold, cursor: "pointer" }}>{t.todayOpenSettings}</span>
+          <div style={{ fontFamily: "var(--f-display)", fontSize: 14, fontWeight: 700, color: COLORS.text }}>{t.todayOpenTitle}</div>
+          <span onClick={onSettings} style={{ fontFamily: "var(--f-display)", fontSize: 12, fontWeight: 600, color: COLORS.gold, cursor: "pointer" }}>{t.todayOpenSettings}</span>
         </div>
         {items.map((x) => (
           <div key={x.key} data-today-item={x.key} onClick={() => onGo(x.go)} style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 0", cursor: "pointer", borderTop: "1px solid " + COLORS.border }}>
             <span style={{ width: 8, height: 8, borderRadius: "50%", background: x.key === "missed" || x.key === "streak" ? COLORS.coral : COLORS.gold, flexShrink: 0 }} />
-            <span style={{ flex: 1, fontFamily: "Inter, sans-serif", fontSize: 13.5, color: COLORS.text, lineHeight: 1.4 }}>{x.text}</span>
+            <span style={{ flex: 1, fontFamily: "var(--f-text)", fontSize: 13.5, color: COLORS.text, lineHeight: 1.4 }}>{x.text}</span>
             <ChevronLeft size={15} color={COLORS.dim} style={{ transform: "rotate(180deg)", flexShrink: 0 }} />
           </div>
         ))}
@@ -4943,8 +4947,8 @@ function HomeScreen({ trainingActive = false, planLabel = "", t, profile, meals,
         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
           <Pill size={22} color={COLORS.text} strokeWidth={1.8} />
           <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={{ fontFamily: "Sora, sans-serif", fontSize: 14, fontWeight: 700, color: COLORS.text }}>{t.intakeTitle}</div>
-            <div style={{ fontFamily: "Inter, sans-serif", fontSize: 12.5, color: COLORS.dim, marginTop: 2 }}>{intakeCount > 0 ? t.intakeHomeSubSome : t.intakeHomeSubNone}</div>
+            <div style={{ fontFamily: "var(--f-display)", fontSize: 14, fontWeight: 700, color: COLORS.text }}>{t.intakeTitle}</div>
+            <div style={{ fontFamily: "var(--f-text)", fontSize: 12.5, color: COLORS.dim, marginTop: 2 }}>{intakeCount > 0 ? t.intakeHomeSubSome : t.intakeHomeSubNone}</div>
           </div>
           <ChevronLeft size={16} color={COLORS.dim} style={{ transform: "rotate(180deg)", flexShrink: 0 }} />
         </div>
@@ -4957,10 +4961,10 @@ function HomeScreen({ trainingActive = false, planLabel = "", t, profile, meals,
       <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 18 }}>
         {profile.avatarUrl ? <img src={profile.avatarUrl} alt="" style={{ width: 42, height: 42, borderRadius: "50%", objectFit: "cover", flexShrink: 0 }} /> : null}
         <div style={{ minWidth: 0 }}>
-          <div style={{ fontFamily: "Sora, sans-serif", fontSize: 20, fontWeight: 700, color: COLORS.text, lineHeight: 1.2 }}>
+          <div style={{ fontFamily: "var(--f-display)", fontSize: 20, fontWeight: 700, color: COLORS.text, lineHeight: 1.2 }}>
             {hour < 11 ? t.greetingPrefix : hour < 17 ? t.greetingDay : t.greetingEvening}{profile.name ? ", " + profile.name : ""}
           </div>
-          <div style={{ fontFamily: "Inter, sans-serif", fontSize: 12.5, color: COLORS.dim, marginTop: 3, textTransform: "capitalize" }}>
+          <div style={{ fontFamily: "var(--f-text)", fontSize: 12.5, color: COLORS.dim, marginTop: 3, textTransform: "capitalize" }}>
             {dateLabel}
             {sKey && <span data-season-chip style={{ textTransform: "none" }}> · {t["season_" + sKey]}</span>}
           </div>
@@ -4972,8 +4976,8 @@ function HomeScreen({ trainingActive = false, planLabel = "", t, profile, meals,
         <div style={{ display: "flex", alignItems: "center", gap: typeof window !== "undefined" && window.innerWidth < 360 ? 10 : 16 }}>
           <Ring pct={kcalGoal ? (kcalEaten / (kcalGoal + kcalBurned)) * 100 : 0} size={typeof window !== "undefined" && window.innerWidth < 360 ? 104 : 132} stroke={typeof window !== "undefined" && window.innerWidth < 360 ? 9 : 11}>
             <div style={{ textAlign: "center" }}>
-              <div style={{ fontFamily: "Sora, sans-serif", fontSize: 22, fontWeight: 700, color: COLORS.text, lineHeight: 1 }}>{Math.max(kcalGoal + kcalBurned - kcalEaten, 0)}</div>
-              <div style={{ fontFamily: "Inter, sans-serif", fontSize: 10, color: COLORS.dim, marginTop: 4 }}>kcal {t.kcalLeft}</div>
+              <div style={{ fontFamily: "var(--f-display)", fontSize: 22, fontWeight: 700, color: COLORS.text, lineHeight: 1 }}>{Math.max(kcalGoal + kcalBurned - kcalEaten, 0)}</div>
+              <div style={{ fontFamily: "var(--f-text)", fontSize: 10, color: COLORS.dim, marginTop: 4 }}>kcal {t.kcalLeft}</div>
             </div>
           </Ring>
           <div style={{ flex: 1, minWidth: 0 }}>
@@ -4982,21 +4986,21 @@ function HomeScreen({ trainingActive = false, planLabel = "", t, profile, meals,
             <MacroBar label={t.fat} value={fatEaten} target={profile.macroTargets.fat} color={COLORS.coral} />
           </div>
         </div>
-        <div style={{ display: "flex", justifyContent: "space-around", marginTop: 6, paddingTop: 12, borderTop: "1px solid " + COLORS.border, fontFamily: "Inter, sans-serif", fontSize: 12, color: COLORS.dim }}>
+        <div style={{ display: "flex", justifyContent: "space-around", marginTop: 6, paddingTop: 12, borderTop: "1px solid " + COLORS.border, fontFamily: "var(--f-text)", fontSize: 12, color: COLORS.dim }}>
           {[
             [t.eatenLabel, kcalEaten],
             [t.burnedLabel, kcalBurned],
             [t.goalLabel, kcalGoal],
           ].map(([label, val]) => (
             <div key={label} style={{ textAlign: "center" }}>
-              <div style={{ fontFamily: "Sora, sans-serif", fontSize: 15, fontWeight: 700, color: COLORS.text }}>{val}</div>
+              <div style={{ fontFamily: "var(--f-display)", fontSize: 15, fontWeight: 700, color: COLORS.text }}>{val}</div>
               {label}
             </div>
           ))}
         </div>
         {/* Protein prominent: der eine Makro-Wert, der fuers Ziel am meisten zaehlt */}
         {profile.macroTargets.protein > 0 && proteinEaten < profile.macroTargets.protein && (
-          <div data-protein-left style={{ marginTop: 12, display: "flex", alignItems: "center", justifyContent: "center", gap: 8, background: "color-mix(in srgb, var(--c-teal) 12%, transparent)", border: "1px solid " + COLORS.teal, borderRadius: 12, padding: "9px 12px", fontFamily: "Sora, sans-serif", fontSize: 13.5, fontWeight: 700, color: COLORS.teal }}>
+          <div data-protein-left style={{ marginTop: 12, display: "flex", alignItems: "center", justifyContent: "center", gap: 8, background: "color-mix(in srgb, var(--c-teal) 12%, transparent)", border: "1px solid " + COLORS.teal, borderRadius: 12, padding: "9px 12px", fontFamily: "var(--f-display)", fontSize: 13.5, fontWeight: 700, color: COLORS.teal }}>
             {t.proteinLeft.replace("{n}", Math.round(profile.macroTargets.protein - proteinEaten))}
           </div>
         )}
@@ -5012,11 +5016,11 @@ function HomeScreen({ trainingActive = false, planLabel = "", t, profile, meals,
         return (
           <Card data-week-summary style={{ marginBottom: 12, padding: "12px 16px" }}>
             <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-              <span style={{ fontFamily: "Sora, sans-serif", fontSize: 12.5, fontWeight: 700, color: COLORS.dim, textTransform: "uppercase", letterSpacing: 0.6 }}>{t.weekSummaryTitle}</span>
+              <span style={{ fontFamily: "var(--f-display)", fontSize: 13, fontWeight: 600, color: COLORS.dim, }}>{t.weekSummaryTitle}</span>
               <span style={{ flex: 1 }} />
-              <span style={{ fontFamily: "Sora, sans-serif", fontSize: 13.5, fontWeight: 700, color: COLORS.text }}>{weekWorkouts}× {t.duelTrainings}</span>
+              <span style={{ fontFamily: "var(--f-display)", fontSize: 13.5, fontWeight: 700, color: COLORS.text }}>{weekWorkouts}× {t.duelTrainings}</span>
               {weekDelta !== null && (
-                <span style={{ fontFamily: "Sora, sans-serif", fontSize: 13.5, fontWeight: 700, color: COLORS.teal }}>
+                <span style={{ fontFamily: "var(--f-display)", fontSize: 13.5, fontWeight: 700, color: COLORS.teal }}>
                   {weekDelta > 0 ? "+" : ""}{dec(weekDelta)} kg
                 </span>
               )}
@@ -5032,8 +5036,8 @@ function HomeScreen({ trainingActive = false, planLabel = "", t, profile, meals,
       {weeklyCard && <WeeklyReviewCard t={t} review={weeklyCard} mode="home" onApply={onReviewApply} onDone={onReviewDone} premium={premium} onUpsell={onUpsell} />}
       {intakeDue.length > 0 && (
         <Card onClick={onOpenIntake} style={{ marginBottom: 12, cursor: "pointer", border: "1px solid " + COLORS.gold, background: COLORS.goldSoft }}>
-          <div style={{ fontFamily: "Sora, sans-serif", fontSize: 14, fontWeight: 700, color: COLORS.text }}>{t.intakeCardTitle}</div>
-          <div style={{ fontFamily: "Inter, sans-serif", fontSize: 12.5, color: COLORS.dim, marginTop: 3, lineHeight: 1.45 }}>
+          <div style={{ fontFamily: "var(--f-display)", fontSize: 14, fontWeight: 700, color: COLORS.text }}>{t.intakeCardTitle}</div>
+          <div style={{ fontFamily: "var(--f-text)", fontSize: 12.5, color: COLORS.dim, marginTop: 3, lineHeight: 1.45 }}>
             {intakeDue.map((x) => x.name + (x.diff < 0 ? " (" + t.intakeOverdue.replace("{n}", -x.diff) + ")" : "")).join(" · ")}
           </div>
         </Card>
@@ -5042,8 +5046,8 @@ function HomeScreen({ trainingActive = false, planLabel = "", t, profile, meals,
       <div data-start-hero onClick={() => onQuick("startworkout")} style={{ display: "flex", alignItems: "center", gap: 14, background: COLORS.gold, color: COLORS.bg, borderRadius: 18, padding: "16px 18px", marginBottom: 12, cursor: "pointer" }}>
         <Dumbbell size={26} />
         <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ fontFamily: "Sora, sans-serif", fontSize: 16.5, fontWeight: 700 }}>{trainingActive ? t.startHeroResume : t.startHeroTitle}</div>
-          <div style={{ fontFamily: "Inter, sans-serif", fontSize: 12.5, opacity: 0.8, marginTop: 2 }}>{planLabel || t.startHeroFree}</div>
+          <div style={{ fontFamily: "var(--f-display)", fontSize: 16.5, fontWeight: 700 }}>{trainingActive ? t.startHeroResume : t.startHeroTitle}</div>
+          <div style={{ fontFamily: "var(--f-text)", fontSize: 12.5, opacity: 0.8, marginTop: 2 }}>{planLabel || t.startHeroFree}</div>
         </div>
         <Play size={22} />
       </div>
@@ -5065,9 +5069,9 @@ function HomeScreen({ trainingActive = false, planLabel = "", t, profile, meals,
             <div style={{ display: "flex", gap: 14, alignItems: "center" }}>
               {(potential.after || potential.before) && <img src={potential.after || potential.before} alt="" style={{ width: 64, height: 86, objectFit: "cover", borderRadius: 12, flexShrink: 0 }} />}
               <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ fontFamily: "Sora, sans-serif", fontSize: 11.5, fontWeight: 700, letterSpacing: 0.6, textTransform: "uppercase", color: COLORS.gold }}>{t.potHomeTitle.replace("{n}", potential.months)}</div>
-                <div style={{ fontFamily: "Inter, sans-serif", fontSize: 13.5, color: COLORS.text, marginTop: 4, lineHeight: 1.4, display: "-webkit-box", WebkitLineClamp: 3, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{potential.goalText}</div>
-                {potential.projected && potential.projected.weightKg != null && <div style={{ fontFamily: "Inter, sans-serif", fontSize: 12, color: COLORS.teal, marginTop: 4 }}>{profile.weight} → {potential.projected.weightKg} kg</div>}
+                <div style={{ fontFamily: "var(--f-display)", fontSize: 13, fontWeight: 600, color: COLORS.gold }}>{t.potHomeTitle.replace("{n}", potential.months)}</div>
+                <div style={{ fontFamily: "var(--f-text)", fontSize: 13.5, color: COLORS.text, marginTop: 4, lineHeight: 1.4, display: "-webkit-box", WebkitLineClamp: 3, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{potential.goalText}</div>
+                {potential.projected && potential.projected.weightKg != null && <div style={{ fontFamily: "var(--f-text)", fontSize: 12, color: COLORS.teal, marginTop: 4 }}>{profile.weight} → {potential.projected.weightKg} kg</div>}
               </div>
               <ChevronLeft size={16} color={COLORS.dim} style={{ transform: "rotate(180deg)", flexShrink: 0 }} />
             </div>
@@ -5076,20 +5080,20 @@ function HomeScreen({ trainingActive = false, planLabel = "", t, profile, meals,
       )}
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, marginBottom: 12 }}>
         <Card>
-          <div style={{ fontFamily: "Inter, sans-serif", fontSize: 12, color: COLORS.dim }}>{t.lastWorkout}</div>
+          <div style={{ fontFamily: "var(--f-text)", fontSize: 12, color: COLORS.dim }}>{t.lastWorkout}</div>
           {lastWorkout ? (
             <>
-              <div style={{ fontFamily: "Sora, sans-serif", fontSize: 16, fontWeight: 600, color: COLORS.text, marginTop: 2 }}>{formatDuration(lastWorkout.durationSec)}</div>
-              <div style={{ fontFamily: "Inter, sans-serif", fontSize: 12, color: COLORS.dim, marginTop: 2 }}>{lastWorkout.volumeKg > 0 ? `${Math.round(lastWorkout.volumeKg)} kg` : `${lastWorkout.burnedKcal || 0} kcal`}</div>
+              <div style={{ fontFamily: "var(--f-display)", fontSize: 16, fontWeight: 600, color: COLORS.text, marginTop: 2 }}>{formatDuration(lastWorkout.durationSec)}</div>
+              <div style={{ fontFamily: "var(--f-text)", fontSize: 12, color: COLORS.dim, marginTop: 2 }}>{lastWorkout.volumeKg > 0 ? `${Math.round(lastWorkout.volumeKg)} kg` : `${lastWorkout.burnedKcal || 0} kcal`}</div>
             </>
           ) : (
-            <div style={{ fontFamily: "Inter, sans-serif", fontSize: 13, color: COLORS.dim, marginTop: 2 }}>{t.noWorkoutsYet}</div>
+            <div style={{ fontFamily: "var(--f-text)", fontSize: 13, color: COLORS.dim, marginTop: 2 }}>{t.noWorkoutsYet}</div>
           )}
         </Card>
         <Card>
-          <div style={{ fontFamily: "Inter, sans-serif", fontSize: 12, color: COLORS.dim }}>{t.currentWeight}</div>
-          <div style={{ fontFamily: "Sora, sans-serif", fontSize: 16, fontWeight: 600, color: COLORS.text, marginTop: 2 }}>{latestWeight ? `${latestWeight.kg} kg` : "–"}</div>
-          <div style={{ fontFamily: "Inter, sans-serif", fontSize: 12, color: COLORS.teal, marginTop: 2 }}>
+          <div style={{ fontFamily: "var(--f-text)", fontSize: 12, color: COLORS.dim }}>{t.currentWeight}</div>
+          <div style={{ fontFamily: "var(--f-display)", fontSize: 16, fontWeight: 600, color: COLORS.text, marginTop: 2 }}>{latestWeight ? `${latestWeight.kg} kg` : "–"}</div>
+          <div style={{ fontFamily: "var(--f-text)", fontSize: 12, color: COLORS.teal, marginTop: 2 }}>
             {weightLog.length > 1
               ? `${weightDelta > 0 ? "+" : ""}${weightDelta.toFixed(1)} kg${weeksBetween > 0 ? ` / ${weeksBetween} ${t.weeksLabel}` : ""}`
               : t.firstWeightEntry}
@@ -5098,8 +5102,8 @@ function HomeScreen({ trainingActive = false, planLabel = "", t, profile, meals,
       </div>
 
       <Card style={{ marginBottom: 12 }}>
-        <div style={{ fontFamily: "Inter, sans-serif", fontSize: 12, color: COLORS.dim, marginBottom: 6 }}>{t.todaysNote}</div>
-        <div style={{ fontFamily: "Inter, sans-serif", fontSize: 14, color: latestNote ? COLORS.text : COLORS.dim }}>{latestNote ? latestNote.text : t.noNoteToday}</div>
+        <div style={{ fontFamily: "var(--f-text)", fontSize: 12, color: COLORS.dim, marginBottom: 6 }}>{t.todaysNote}</div>
+        <div style={{ fontFamily: "var(--f-text)", fontSize: 14, color: latestNote ? COLORS.text : COLORS.dim }}>{latestNote ? latestNote.text : t.noNoteToday}</div>
       </Card>
 
       {intakeRow && (
@@ -5175,7 +5179,7 @@ function NutritionScreen({ t, lang, meals, macroTargets, myMeals, cheats, histor
           <ChevronLeft size={17} color={COLORS.text} />
         </div>
         <div onClick={() => dateInputRef.current?.showPicker ? dateInputRef.current.showPicker() : dateInputRef.current?.click()} style={{ display: "flex", alignItems: "center", gap: 6, cursor: "pointer", position: "relative" }}>
-          <span style={{ fontFamily: "Sora, sans-serif", fontSize: 14.5, fontWeight: 700, color: COLORS.text, textTransform: "capitalize" }}>{dateLabel}</span>
+          <span style={{ fontFamily: "var(--f-display)", fontSize: 14.5, fontWeight: 700, color: COLORS.text, textTransform: "capitalize" }}>{dateLabel}</span>
           {!isToday && <span style={{ width: 6, height: 6, borderRadius: "50%", background: COLORS.gold, display: "inline-block" }} />}
           <input
             ref={dateInputRef}
@@ -5191,7 +5195,7 @@ function NutritionScreen({ t, lang, meals, macroTargets, myMeals, cheats, histor
         </div>
       </div>
 
-      {copied && <div style={{ textAlign: "center", marginBottom: 12, fontFamily: "Sora, sans-serif", fontSize: 12.5, fontWeight: 600, color: COLORS.gold }}>✓ {t.copiedToast}</div>}
+      {copied && <div style={{ textAlign: "center", marginBottom: 12, fontFamily: "var(--f-display)", fontSize: 12.5, fontWeight: 600, color: COLORS.gold }}>✓ {t.copiedToast}</div>}
       <Card style={{ marginBottom: 14 }}>
         {(() => {
           const eaten = Math.round(sumMeals(viewMeals, "kcal"));
@@ -5200,10 +5204,10 @@ function NutritionScreen({ t, lang, meals, macroTargets, myMeals, cheats, histor
             <div data-kcal-head style={{ marginBottom: 16 }}>
               <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 8 }}>
                 <div>
-                  <span style={{ fontFamily: "Sora, sans-serif", fontSize: 26, fontWeight: 700, color: COLORS.text }}>{eaten}</span>
-                  <span style={{ fontFamily: "Inter, sans-serif", fontSize: 13, color: COLORS.dim }}> {kcalGoal > 0 ? t.ofKcal.replace("{n}", kcalGoal) : "kcal"}</span>
+                  <span style={{ fontFamily: "var(--f-display)", fontSize: 26, fontWeight: 700, color: COLORS.text }}>{eaten}</span>
+                  <span style={{ fontFamily: "var(--f-text)", fontSize: 13, color: COLORS.dim }}> {kcalGoal > 0 ? t.ofKcal.replace("{n}", kcalGoal) : "kcal"}</span>
                 </div>
-                {kcalGoal > 0 && <span style={{ fontFamily: "Inter, sans-serif", fontSize: 12.5, fontWeight: 600, color: over ? COLORS.coral : COLORS.teal }}>{over ? t.kcalOverN.replace("{n}", eaten - kcalGoal) : t.kcalLeftN.replace("{n}", kcalGoal - eaten)}</span>}
+                {kcalGoal > 0 && <span style={{ fontFamily: "var(--f-text)", fontSize: 12.5, fontWeight: 600, color: over ? COLORS.coral : COLORS.teal }}>{over ? t.kcalOverN.replace("{n}", eaten - kcalGoal) : t.kcalLeftN.replace("{n}", kcalGoal - eaten)}</span>}
               </div>
               {kcalGoal > 0 && (
                 <div style={{ height: 6, borderRadius: 3, background: COLORS.raised, overflow: "hidden", marginTop: 8 }}>
@@ -5224,7 +5228,7 @@ function NutritionScreen({ t, lang, meals, macroTargets, myMeals, cheats, histor
           if (!(fiber > 0 || sugar > 0 || salt > 0)) return null;
           const r1 = (v) => Math.round(v * 10) / 10;
           return (
-            <div style={{ display: "flex", justifyContent: "space-between", gap: 8, marginTop: 12, paddingTop: 12, borderTop: "1px solid " + COLORS.border, fontFamily: "Inter, sans-serif", fontSize: 12.5, color: COLORS.dim }}>
+            <div style={{ display: "flex", justifyContent: "space-between", gap: 8, marginTop: 12, paddingTop: 12, borderTop: "1px solid " + COLORS.border, fontFamily: "var(--f-text)", fontSize: 12.5, color: COLORS.dim }}>
               <span>{t.fiber} <b style={{ color: COLORS.text }}>{r1(fiber)} g</b></span>
               <span>{t.sugar} <b style={{ color: COLORS.text }}>{r1(sugar)} g</b></span>
               <span>{t.salt} <b style={{ color: salt > 6 ? COLORS.coral : COLORS.text }}>{r1(salt)} g</b></span>
@@ -5237,7 +5241,7 @@ function NutritionScreen({ t, lang, meals, macroTargets, myMeals, cheats, histor
         <>
           <div onClick={() => onOpenFoodSearch("snacks")} style={{ display: "flex", alignItems: "center", gap: 10, background: COLORS.surface, border: `1px solid ${COLORS.border}`, borderRadius: 14, padding: "12px 14px", marginBottom: 14, cursor: "pointer" }}>
             <Search size={16} color={COLORS.dim} />
-            <span style={{ fontFamily: "Inter, sans-serif", fontSize: 13.5, color: COLORS.dim, flex: 1 }}>{t.searchPlaceholder}</span>
+            <span style={{ fontFamily: "var(--f-text)", fontSize: 13.5, color: COLORS.dim, flex: 1 }}>{t.searchPlaceholder}</span>
             <ScanLine size={17} color={COLORS.gold} />
           </div>
 
@@ -5246,8 +5250,8 @@ function NutritionScreen({ t, lang, meals, macroTargets, myMeals, cheats, histor
               <div key={x.k} {...(x.attr ? { [x.attr]: true } : {})} data-tool={x.k} onClick={x.onClick} style={{ flex: "0 0 auto", width: 96, minHeight: 92, boxSizing: "border-box", display: "flex", flexDirection: "column", alignItems: "flex-start", justifyContent: "space-between", gap: 6, padding: "11px 11px 10px", borderRadius: 16, background: x.active ? COLORS.goldSoft : COLORS.surface, border: "1px solid " + (x.active ? COLORS.gold : COLORS.border), cursor: "pointer" }}>
                 <x.icon size={22} color={x.active ? COLORS.gold : COLORS.text} strokeWidth={1.8} />
                 <div>
-                  <div style={{ fontFamily: "Sora, sans-serif", fontSize: 12, fontWeight: 700, color: COLORS.text, lineHeight: 1.2 }}>{x.label}</div>
-                  {x.sub && <div style={{ fontFamily: "Inter, sans-serif", fontSize: 10.5, color: COLORS.dim, marginTop: 2, lineHeight: 1.25 }}>{x.sub}</div>}
+                  <div style={{ fontFamily: "var(--f-display)", fontSize: 12, fontWeight: 700, color: COLORS.text, lineHeight: 1.2 }}>{x.label}</div>
+                  {x.sub && <div style={{ fontFamily: "var(--f-text)", fontSize: 10.5, color: COLORS.dim, marginTop: 2, lineHeight: 1.25 }}>{x.sub}</div>}
                 </div>
               </div>
             ))}
@@ -5257,7 +5261,7 @@ function NutritionScreen({ t, lang, meals, macroTargets, myMeals, cheats, histor
             <div data-link-import style={{ background: COLORS.surface, border: "1px solid " + COLORS.border, borderRadius: 14, padding: "12px 14px", marginBottom: 14 }}>
               <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
                 <Link2 size={16} color={COLORS.gold} />
-                <span style={{ fontFamily: "Sora, sans-serif", fontSize: 13.5, fontWeight: 600, color: COLORS.text }}>{t.importTitle}</span>
+                <span style={{ fontFamily: "var(--f-display)", fontSize: 13.5, fontWeight: 600, color: COLORS.text }}>{t.importTitle}</span>
               </div>
               <div style={{ display: "flex", gap: 8 }}>
                 <input
@@ -5268,16 +5272,16 @@ function NutritionScreen({ t, lang, meals, macroTargets, myMeals, cheats, histor
                   style={{ ...numInputStyle, flex: 1, minWidth: 0 }}
                 />
                 {!linkText.trim() && navigator.clipboard && navigator.clipboard.readText ? (
-                  <button onClick={() => navigator.clipboard.readText().then((x) => setLinkText(String(x || "").slice(0, 8000))).catch(() => {})} style={{ background: COLORS.raised, color: COLORS.gold, border: "1px solid " + COLORS.border, borderRadius: 10, padding: "0 12px", fontFamily: "Sora, sans-serif", fontWeight: 600, fontSize: 12.5, cursor: "pointer", whiteSpace: "nowrap" }}>
+                  <button onClick={() => navigator.clipboard.readText().then((x) => setLinkText(String(x || "").slice(0, 8000))).catch(() => {})} style={{ background: COLORS.raised, color: COLORS.gold, border: "1px solid " + COLORS.border, borderRadius: 10, padding: "0 12px", fontFamily: "var(--f-display)", fontWeight: 600, fontSize: 12.5, cursor: "pointer", whiteSpace: "nowrap" }}>
                     {t.importPaste}
                   </button>
                 ) : (
-                  <button disabled={!linkText.trim()} onClick={() => onImportText(linkText.trim())} style={{ background: linkText.trim() ? COLORS.gold : COLORS.raised, color: linkText.trim() ? COLORS.bg : COLORS.dim, border: "none", borderRadius: 10, padding: "0 14px", fontFamily: "Sora, sans-serif", fontWeight: 700, fontSize: 13, cursor: "pointer", whiteSpace: "nowrap" }}>
+                  <button disabled={!linkText.trim()} onClick={() => onImportText(linkText.trim())} style={{ background: linkText.trim() ? COLORS.gold : COLORS.raised, color: linkText.trim() ? COLORS.bg : COLORS.dim, border: "none", borderRadius: 10, padding: "0 14px", fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 13, cursor: "pointer", whiteSpace: "nowrap" }}>
                     {t.importGoShort}
                   </button>
                 )}
               </div>
-              <div style={{ fontFamily: "Inter, sans-serif", fontSize: 11.5, color: COLORS.dim, marginTop: 8, lineHeight: 1.4 }}>{t.nutriLinkHint}</div>
+              <div style={{ fontFamily: "var(--f-text)", fontSize: 11.5, color: COLORS.dim, marginTop: 8, lineHeight: 1.4 }}>{t.nutriLinkHint}</div>
             </div>
           )}
         </>
@@ -5309,18 +5313,18 @@ function NutritionScreen({ t, lang, meals, macroTargets, myMeals, cheats, histor
               );
               if (blob) await shareCardBlob(blob, "ASFIT · " + t.shareTypeDay, "asfit-tag.png");
             }}
-            style={{ display: "inline-flex", alignItems: "center", gap: 5, fontFamily: "Sora, sans-serif", fontSize: 12.5, fontWeight: 600, color: COLORS.gold, cursor: "pointer" }}
+            style={{ display: "inline-flex", alignItems: "center", gap: 5, fontFamily: "var(--f-display)", fontSize: 12.5, fontWeight: 600, color: COLORS.gold, cursor: "pointer" }}
           >
             <Share2 size={14} /> {t.shareAsImage}
           </span>
-          <span onClick={() => onShare({ t: "day", m: Object.fromEntries(Object.entries(viewMeals).map(([k, arr]) => [k, arr.map(shFoodOut)])) }, t.shareTypeDay)} style={{ display: "inline-flex", alignItems: "center", gap: 5, fontFamily: "Sora, sans-serif", fontSize: 12.5, fontWeight: 600, color: COLORS.gold, cursor: "pointer" }}>
+          <span onClick={() => onShare({ t: "day", m: Object.fromEntries(Object.entries(viewMeals).map(([k, arr]) => [k, arr.map(shFoodOut)])) }, t.shareTypeDay)} style={{ display: "inline-flex", alignItems: "center", gap: 5, fontFamily: "var(--f-display)", fontSize: 12.5, fontWeight: 600, color: COLORS.gold, cursor: "pointer" }}>
             <Share2 size={14} /> {t.shareDayLink}
           </span>
         </div>
       )}
 
       {!isToday && !hasAnyItem ? (
-        <div style={{ textAlign: "center", color: COLORS.dim, fontFamily: "Inter, sans-serif", fontSize: 13, marginTop: 24, marginBottom: 20 }}>{t.diaryNothing}</div>
+        <div style={{ textAlign: "center", color: COLORS.dim, fontFamily: "var(--f-text)", fontSize: 13, marginTop: 24, marginBottom: 20 }}>{t.diaryNothing}</div>
       ) : (
         mealDefs.map((m) => {
           const items = viewMeals[m.key];
@@ -5329,8 +5333,8 @@ function NutritionScreen({ t, lang, meals, macroTargets, myMeals, cheats, histor
           return (
             <div key={m.key} style={{ marginBottom: 18 }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 8 }}>
-                <span style={{ fontFamily: "Sora, sans-serif", fontSize: 15, fontWeight: 600, color: COLORS.text }}>{m.label}</span>
-                <span style={{ fontFamily: "Inter, sans-serif", fontSize: 12.5, color: COLORS.dim }}>
+                <span style={{ fontFamily: "var(--f-display)", fontSize: 15, fontWeight: 600, color: COLORS.text }}>{m.label}</span>
+                <span style={{ fontFamily: "var(--f-text)", fontSize: 12.5, color: COLORS.dim }}>
                   {(() => {
                     // today: offer yesterday's same meal while this one is still empty;
                     // a past day: offer to copy this meal into today
@@ -5352,7 +5356,7 @@ function NutritionScreen({ t, lang, meals, macroTargets, myMeals, cheats, histor
               </div>
               <Card style={{ padding: 4 }}>
                 {items.map((it, i) => (
-                  <div key={i} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, padding: "10px 12px", borderBottom: i < items.length - 1 || isToday ? `1px solid ${COLORS.border}` : "none", fontFamily: "Inter, sans-serif", fontSize: 13.5, color: COLORS.text }}>
+                  <div key={i} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, padding: "10px 12px", borderBottom: i < items.length - 1 || isToday ? `1px solid ${COLORS.border}` : "none", fontFamily: "var(--f-text)", fontSize: 13.5, color: COLORS.text }}>
                     <span onClick={isToday && it.grams ? () => setEditing({ slot: m.key, idx: i, grams: it.grams }) : undefined} style={{ cursor: isToday && it.grams ? "pointer" : "default", minWidth: 0 }}>
                       <LightDot item={it} />
                       {it.name}
@@ -5379,7 +5383,7 @@ function NutritionScreen({ t, lang, meals, macroTargets, myMeals, cheats, histor
                   </div>
                 ))}
                 {isToday && (
-                  <div onClick={() => onOpenFoodSearch(m.key)} style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 6, padding: "12px 0", color: COLORS.gold, fontFamily: "Inter, sans-serif", fontSize: 13, cursor: "pointer" }}>
+                  <div onClick={() => onOpenFoodSearch(m.key)} style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 6, padding: "12px 0", color: COLORS.gold, fontFamily: "var(--f-text)", fontSize: 13, cursor: "pointer" }}>
                     <Plus size={14} /> {t.add}
                   </div>
                 )}
@@ -5391,13 +5395,13 @@ function NutritionScreen({ t, lang, meals, macroTargets, myMeals, cheats, histor
       {editing && (
         <div onClick={() => setEditing(null)} style={{ position: "fixed", inset: 0, background: "rgba(22,26,29,0.55)", zIndex: 1000, display: "flex", alignItems: "center", justifyContent: "center", padding: 24 }}>
           <div onClick={(e) => e.stopPropagation()} style={{ background: COLORS.bg, borderRadius: 22, padding: "22px 20px", width: "100%", maxWidth: 330 }}>
-            <div style={{ fontFamily: "Sora, sans-serif", fontSize: 15, fontWeight: 700, color: COLORS.text, marginBottom: 14 }}>{t.editAmount}</div>
+            <div style={{ fontFamily: "var(--f-display)", fontSize: 15, fontWeight: 700, color: COLORS.text, marginBottom: 14 }}>{t.editAmount}</div>
             <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 12 }}>
               <div onClick={() => setEditing((e) => ({ ...e, grams: Math.max(5, Math.round(e.grams) - 10) }))} style={{ width: 34, height: 34, borderRadius: 9, background: COLORS.raised, border: `1px solid ${COLORS.border}`, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}>
                 <Minus size={14} color={COLORS.text} />
               </div>
               <input type="text" inputMode="decimal" value={editing.grams || ""} onChange={(e) => setEditing((x) => ({ ...x, grams: Math.max(0, Math.min(5000, Number(e.target.value) || 0)) }))} style={{ ...numInputStyle, width: 100, textAlign: "center", fontWeight: 700 }} />
-              <span style={{ fontFamily: "Inter, sans-serif", fontSize: 13, color: COLORS.dim }}>{viewMeals[editing.slot][editing.idx]?.unit || "g"}</span>
+              <span style={{ fontFamily: "var(--f-text)", fontSize: 13, color: COLORS.dim }}>{viewMeals[editing.slot][editing.idx]?.unit || "g"}</span>
               <div onClick={() => setEditing((e) => ({ ...e, grams: Math.min(5000, Math.round(e.grams) + 10) }))} style={{ width: 34, height: 34, borderRadius: 9, background: COLORS.raised, border: `1px solid ${COLORS.border}`, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}>
                 <Plus size={14} color={COLORS.text} />
               </div>
@@ -5405,7 +5409,7 @@ function NutritionScreen({ t, lang, meals, macroTargets, myMeals, cheats, histor
             <button
               disabled={!(editing.grams > 0)}
               onClick={() => { onEditItem(editing.slot, editing.idx, editing.grams); setEditing(null); }}
-              style={{ width: "100%", background: COLORS.gold, color: COLORS.bg, border: "none", borderRadius: 12, padding: "12px 16px", fontFamily: "Sora, sans-serif", fontWeight: 700, fontSize: 14, cursor: "pointer", opacity: editing.grams > 0 ? 1 : 0.5 }}
+              style={{ width: "100%", background: COLORS.gold, color: COLORS.bg, border: "none", borderRadius: 12, padding: "12px 16px", fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 14, cursor: "pointer", opacity: editing.grams > 0 ? 1 : 0.5 }}
             >
               {t.saveAmount}
             </button>
@@ -5450,7 +5454,7 @@ function LightBar({ t, items }) {
   const pct = (v) => Math.round((v / known) * 100);
   return (
     <div data-light-bar style={{ marginTop: 14, paddingTop: 12, borderTop: "1px solid " + COLORS.border }}>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontFamily: "Inter, sans-serif", fontSize: 12.5, color: COLORS.dim, marginBottom: 7 }}>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontFamily: "var(--f-text)", fontSize: 12.5, color: COLORS.dim, marginBottom: 7 }}>
         <span>{t.lightTitle}</span>
         <span>
           {LIGHT_KEYS.filter((k) => s[k] > 0).map((k) => (
@@ -5465,7 +5469,7 @@ function LightBar({ t, items }) {
           <div key={k} data-light-seg={k} style={{ width: (s[k] / known) * 100 + "%", background: LIGHT_COLORS[k] }} />
         ))}
       </div>
-      <div style={{ fontFamily: "Inter, sans-serif", fontSize: 11, color: COLORS.dim, marginTop: 7, lineHeight: 1.4 }}>{t.lightHint}</div>
+      <div style={{ fontFamily: "var(--f-text)", fontSize: 11, color: COLORS.dim, marginTop: 7, lineHeight: 1.4 }}>{t.lightHint}</div>
     </div>
   );
 }
@@ -5474,13 +5478,13 @@ function LightBar({ t, items }) {
 function QuickWorkoutCards({ t, onOpen }) {
   return (
     <div style={{ marginBottom: 18 }}>
-      <div style={{ fontFamily: "Sora, sans-serif", fontSize: 13, fontWeight: 600, color: COLORS.dim, marginBottom: 10 }}>{t.quickTitle}</div>
+      <div style={{ fontFamily: "var(--f-display)", fontSize: 13, fontWeight: 600, color: COLORS.dim, marginBottom: 10 }}>{t.quickTitle}</div>
       <div data-quick-cards style={{ display: "flex", gap: 10, overflowX: "auto", margin: "0 -20px", padding: "0 20px 4px" }}>
         {QUICK_PRESETS.map((p) => (
           <div key={p.key} data-quick-card={p.key} onClick={() => onOpen(p.key)} style={{ flex: "0 0 auto", width: 150, boxSizing: "border-box", padding: "12px 12px 11px", borderRadius: 16, background: COLORS.surface, border: "1px solid " + COLORS.border, cursor: "pointer", display: "flex", flexDirection: "column", gap: 6 }}>
             <QuickIcon k={p.key} size={22} />
-            <div style={{ fontFamily: "Sora, sans-serif", fontSize: 13.5, fontWeight: 700, color: COLORS.text, lineHeight: 1.2 }}>{t["quick_" + p.key]}</div>
-            <div style={{ fontFamily: "Inter, sans-serif", fontSize: 11.5, color: COLORS.dim, lineHeight: 1.3 }}>{t.quickSub.replace("{n}", moveCount(p)).replace("{m}", presetMinutes(p))}</div>
+            <div style={{ fontFamily: "var(--f-display)", fontSize: 13.5, fontWeight: 700, color: COLORS.text, lineHeight: 1.2 }}>{t["quick_" + p.key]}</div>
+            <div style={{ fontFamily: "var(--f-text)", fontSize: 11.5, color: COLORS.dim, lineHeight: 1.3 }}>{t.quickSub.replace("{n}", moveCount(p)).replace("{m}", presetMinutes(p))}</div>
           </div>
         ))}
       </div>
@@ -5501,7 +5505,7 @@ function QuickPhoto({ media, item, name, cue, onFail, muscles = null }) {
         <PhotoBody muscles={muscles} />
       </div>
       {cue && (
-        <div style={{ marginTop: 8, fontFamily: "Inter, sans-serif", fontSize: 12.5, lineHeight: 1.45, color: COLORS.dim }}>
+        <div style={{ marginTop: 8, fontFamily: "var(--f-text)", fontSize: 12.5, lineHeight: 1.45, color: COLORS.dim }}>
           <Lightbulb size={14} color={COLORS.gold} style={{ verticalAlign: -2, marginRight: 2 }} /> {cue}
         </div>
       )}
@@ -5647,26 +5651,26 @@ function QuickWorkoutScreen({ t, lang, presetKey, weightKg, onLog, onClose }) {
     return (
       <div data-quick-intro style={{ padding: "0 20px 24px" }}>
         <div style={{ marginBottom: 8 }}><QuickIcon k={preset.key} size={30} /></div>
-        <div style={{ fontFamily: "Sora, sans-serif", fontSize: 22, fontWeight: 700, color: COLORS.text }}>{t["quick_" + preset.key]}</div>
-        <div style={{ fontFamily: "Inter, sans-serif", fontSize: 13, color: COLORS.dim, margin: "4px 0 14px", lineHeight: 1.45 }}>
+        <div style={{ fontFamily: "var(--f-display)", fontSize: 22, fontWeight: 700, color: COLORS.text }}>{t["quick_" + preset.key]}</div>
+        <div style={{ fontFamily: "var(--f-text)", fontSize: 13, color: COLORS.dim, margin: "4px 0 14px", lineHeight: 1.45 }}>
           {t.quickSub.replace("{n}", moveCount(preset)).replace("{m}", presetMinutes(preset))} · {preset.work} s / {preset.rest} s · {preset.chair ? t.quickChair : t.quickNoGear}
           {preset.rounds > 1 ? " · " + t.quickRounds.replace("{n}", preset.rounds) : ""}
         </div>
-        <div style={{ fontFamily: "Inter, sans-serif", fontSize: 12.5, color: COLORS.dim, marginBottom: 14, lineHeight: 1.45 }}>{t.quickIntro}</div>
+        <div style={{ fontFamily: "var(--f-text)", fontSize: 12.5, color: COLORS.dim, marginBottom: 14, lineHeight: 1.45 }}>{t.quickIntro}</div>
         <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 16, flexWrap: "wrap" }}>
-          <span style={{ fontFamily: "Inter, sans-serif", fontSize: 13, color: COLORS.text }}>{t.quickVoice}</span>
+          <span style={{ fontFamily: "var(--f-text)", fontSize: 13, color: COLORS.text }}>{t.quickVoice}</span>
           <div data-quick-voice style={{ display: "flex", gap: 8 }}>
             <Chip label={t.optOn} active={!!voiceOn} onClick={() => setVoiceOn(true)} />
             <Chip label={t.seasonOff} active={!voiceOn} onClick={() => setVoiceOn(false)} />
           </div>
         </div>
-        <button data-quick-start onClick={start} style={{ width: "100%", background: COLORS.gold, color: COLORS.bg, border: "none", borderRadius: 14, padding: "15px 0", marginBottom: 18, fontFamily: "Sora, sans-serif", fontWeight: 700, fontSize: 16, cursor: "pointer" }}>
+        <button data-quick-start onClick={start} style={{ width: "100%", background: COLORS.gold, color: COLORS.bg, border: "none", borderRadius: 14, padding: "15px 0", marginBottom: 18, fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 16, cursor: "pointer" }}>
           {t.quickStart}
         </button>
         <Card style={{ padding: 4, ...card }}>
           {preset.exercises.map((k, i) => (
-            <div key={k} data-quick-ex={k} style={{ display: "flex", alignItems: "center", gap: 10, padding: "10px 12px", borderBottom: i < preset.exercises.length - 1 ? "1px solid " + COLORS.border : "none", fontFamily: "Inter, sans-serif", fontSize: 14, color: COLORS.text }}>
-              <span style={{ width: 22, height: 22, borderRadius: "50%", background: COLORS.goldSoft, color: COLORS.gold, fontFamily: "Sora, sans-serif", fontSize: 11.5, fontWeight: 700, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>{i + 1}</span>
+            <div key={k} data-quick-ex={k} style={{ display: "flex", alignItems: "center", gap: 10, padding: "10px 12px", borderBottom: i < preset.exercises.length - 1 ? "1px solid " + COLORS.border : "none", fontFamily: "var(--f-text)", fontSize: 14, color: COLORS.text }}>
+              <span style={{ width: 22, height: 22, borderRadius: "50%", background: COLORS.goldSoft, color: COLORS.gold, fontFamily: "var(--f-display)", fontSize: 11.5, fontWeight: 700, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>{i + 1}</span>
               {nameOfKey(k)}
             </div>
           ))}
@@ -5679,14 +5683,14 @@ function QuickWorkoutScreen({ t, lang, presetKey, weightKg, onLog, onClose }) {
     return (
       <div data-quick-done style={{ padding: "30px 20px 24px", textAlign: "center" }}>
         <div style={{ display: "flex", justifyContent: "center" }}><div style={{ width: 84, height: 84, borderRadius: "50%", background: COLORS.goldSoft, display: "flex", alignItems: "center", justifyContent: "center" }}>{result.partial ? <Check size={42} color={COLORS.gold} /> : <Award size={42} color={COLORS.gold} />}</div></div>
-        <div style={{ fontFamily: "Sora, sans-serif", fontSize: 24, fontWeight: 700, color: COLORS.text, margin: "12px 0 6px" }}>{result.partial ? t.quickDonePartial : t.quickDone}</div>
-        <div data-quick-stats style={{ fontFamily: "Inter, sans-serif", fontSize: 14, color: COLORS.dim, marginBottom: 24 }}>{t.quickStats.replace("{time}", fmt(result.seconds)).replace("{kcal}", result.kcal)}</div>
-        <button data-quick-log onClick={() => onLog({ presetKey: preset.key, seconds: result.seconds, kcal: result.kcal })} style={{ width: "100%", background: COLORS.gold, color: COLORS.bg, border: "none", borderRadius: 14, padding: "14px 0", fontFamily: "Sora, sans-serif", fontWeight: 700, fontSize: 15, cursor: "pointer", marginBottom: 10 }}>
+        <div style={{ fontFamily: "var(--f-display)", fontSize: 24, fontWeight: 700, color: COLORS.text, margin: "12px 0 6px" }}>{result.partial ? t.quickDonePartial : t.quickDone}</div>
+        <div data-quick-stats style={{ fontFamily: "var(--f-text)", fontSize: 14, color: COLORS.dim, marginBottom: 24 }}>{t.quickStats.replace("{time}", fmt(result.seconds)).replace("{kcal}", result.kcal)}</div>
+        <button data-quick-log onClick={() => onLog({ presetKey: preset.key, seconds: result.seconds, kcal: result.kcal })} style={{ width: "100%", background: COLORS.gold, color: COLORS.bg, border: "none", borderRadius: 14, padding: "14px 0", fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 15, cursor: "pointer", marginBottom: 10 }}>
           {t.quickLog}
         </button>
         <div style={{ display: "flex", gap: 10 }}>
-          <button data-quick-again onClick={() => { setResult(null); setPhase("intro"); }} style={{ flex: 1, background: COLORS.raised, color: COLORS.text, border: "1px solid " + COLORS.border, borderRadius: 12, padding: "12px 0", fontFamily: "Sora, sans-serif", fontWeight: 600, fontSize: 13.5, cursor: "pointer" }}>{t.quickAgain}</button>
-          <button data-quick-discard onClick={onClose} style={{ flex: 1, background: COLORS.raised, color: COLORS.dim, border: "1px solid " + COLORS.border, borderRadius: 12, padding: "12px 0", fontFamily: "Sora, sans-serif", fontWeight: 600, fontSize: 13.5, cursor: "pointer" }}>{t.quickDiscard}</button>
+          <button data-quick-again onClick={() => { setResult(null); setPhase("intro"); }} style={{ flex: 1, background: COLORS.raised, color: COLORS.text, border: "1px solid " + COLORS.border, borderRadius: 12, padding: "12px 0", fontFamily: "var(--f-display)", fontWeight: 600, fontSize: 13.5, cursor: "pointer" }}>{t.quickAgain}</button>
+          <button data-quick-discard onClick={onClose} style={{ flex: 1, background: COLORS.raised, color: COLORS.dim, border: "1px solid " + COLORS.border, borderRadius: 12, padding: "12px 0", fontFamily: "var(--f-display)", fontWeight: 600, fontSize: 13.5, cursor: "pointer" }}>{t.quickDiscard}</button>
         </div>
       </div>
     );
@@ -5719,17 +5723,17 @@ function QuickWorkoutScreen({ t, lang, presetKey, weightKg, onLog, onClose }) {
       </div>
       <div style={{ textAlign: "center" }}>
         {/* Phase gross und in Grossbuchstaben: REST / Übung x von y — auf Distanz lesbar (Wunsch 24.11.) */}
-        <div data-quick-label style={{ fontFamily: "Sora, sans-serif", fontSize: seg.kind === "rest" ? 40 : 26, fontWeight: 800, letterSpacing: 1.5, textTransform: "uppercase", color, lineHeight: 1.1 }}>{label}</div>
+        <div data-quick-label style={{ fontFamily: "var(--f-display)", fontSize: seg.kind === "rest" ? 40 : 26, fontWeight: 800, letterSpacing: 1.5, textTransform: "uppercase", color, lineHeight: 1.1 }}>{label}</div>
         <div style={{ position: "relative", width: 176, height: 176, margin: "10px auto 8px" }}>
           <svg width="176" height="176" viewBox="0 0 176 176">
             <circle cx="88" cy="88" r={R} stroke={COLORS.raised} strokeWidth="10" fill="none" />
             <circle cx="88" cy="88" r={R} stroke={color} strokeWidth="10" fill="none" strokeLinecap="round" strokeDasharray={C} strokeDashoffset={C * (1 - frac)} transform="rotate(-90 88 88)" />
           </svg>
-          <div data-quick-sec style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "Sora, sans-serif", fontSize: 56, fontWeight: 700, color: COLORS.text }}>{sec}</div>
+          <div data-quick-sec style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "var(--f-display)", fontSize: 56, fontWeight: 700, color: COLORS.text }}>{sec}</div>
         </div>
-        <div data-quick-name style={{ fontFamily: "Sora, sans-serif", fontSize: 20, fontWeight: 700, color: COLORS.text, minHeight: 26 }}>{title}</div>
-        {seg.kind === "work" && nextWork && <div style={{ fontFamily: "Inter, sans-serif", fontSize: 12.5, color: COLORS.dim, marginTop: 3 }}>{t.quickThen.replace("{name}", nameOfKey(nextWork.key))}</div>}
-        {pausedAt && <div data-quick-paused style={{ fontFamily: "Sora, sans-serif", fontSize: 13, color: COLORS.coral, marginTop: 4 }}>{t.quickPause}</div>}
+        <div data-quick-name style={{ fontFamily: "var(--f-display)", fontSize: 20, fontWeight: 700, color: COLORS.text, minHeight: 26 }}>{title}</div>
+        {seg.kind === "work" && nextWork && <div style={{ fontFamily: "var(--f-text)", fontSize: 12.5, color: COLORS.dim, marginTop: 3 }}>{t.quickThen.replace("{name}", nameOfKey(nextWork.key))}</div>}
+        {pausedAt && <div data-quick-paused style={{ fontFamily: "var(--f-display)", fontSize: 13, color: COLORS.coral, marginTop: 4 }}>{t.quickPause}</div>}
       </div>
       {(gif || photoItem) && (
         <Card style={{ margin: "14px 0", padding: 10 }}>
@@ -5747,9 +5751,9 @@ function QuickWorkoutScreen({ t, lang, presetKey, weightKg, onLog, onClose }) {
         </div>
       )}
       <div style={{ display: "flex", gap: 10 }}>
-        <button data-quick-pause onClick={togglePause} style={{ flex: 2, background: COLORS.gold, color: COLORS.bg, border: "none", borderRadius: 12, padding: "13px 0", fontFamily: "Sora, sans-serif", fontWeight: 700, fontSize: 14.5, cursor: "pointer" }}>{pausedAt ? t.quickResume : t.quickPause}</button>
-        <button data-quick-skip onClick={skip} style={{ flex: 1, background: COLORS.raised, color: COLORS.text, border: "1px solid " + COLORS.border, borderRadius: 12, padding: "13px 0", fontFamily: "Sora, sans-serif", fontWeight: 600, fontSize: 13.5, cursor: "pointer" }}>{t.quickSkip}</button>
-        <button data-quick-stop onClick={stop} style={{ flex: 1, background: COLORS.raised, color: COLORS.dim, border: "1px solid " + COLORS.border, borderRadius: 12, padding: "13px 0", fontFamily: "Sora, sans-serif", fontWeight: 600, fontSize: 13.5, cursor: "pointer" }}>{t.quickStop}</button>
+        <button data-quick-pause onClick={togglePause} style={{ flex: 2, background: COLORS.gold, color: COLORS.bg, border: "none", borderRadius: 12, padding: "13px 0", fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 14.5, cursor: "pointer" }}>{pausedAt ? t.quickResume : t.quickPause}</button>
+        <button data-quick-skip onClick={skip} style={{ flex: 1, background: COLORS.raised, color: COLORS.text, border: "1px solid " + COLORS.border, borderRadius: 12, padding: "13px 0", fontFamily: "var(--f-display)", fontWeight: 600, fontSize: 13.5, cursor: "pointer" }}>{t.quickSkip}</button>
+        <button data-quick-stop onClick={stop} style={{ flex: 1, background: COLORS.raised, color: COLORS.dim, border: "1px solid " + COLORS.border, borderRadius: 12, padding: "13px 0", fontFamily: "var(--f-display)", fontWeight: 600, fontSize: 13.5, cursor: "pointer" }}>{t.quickStop}</button>
       </div>
     </div>
   );
@@ -5832,12 +5836,12 @@ function ExerciseGif({ src, title, corner, t }) {
         />
       )}
       {state === "loading" && (
-        <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "Inter, sans-serif", fontSize: 12.5, color: "#9aa0a6" }}>
+        <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "var(--f-text)", fontSize: 12.5, color: "#9aa0a6" }}>
           {t ? t.libDemoLoading : "…"}
         </div>
       )}
       {state === "error" && (
-        <div style={{ aspectRatio: "1 / 1", maxWidth: 320, margin: "0 auto", display: "flex", alignItems: "center", justifyContent: "center", padding: 20, textAlign: "center", fontFamily: "Inter, sans-serif", fontSize: 12.5, color: "#9aa0a6" }}>
+        <div style={{ aspectRatio: "1 / 1", maxWidth: 320, margin: "0 auto", display: "flex", alignItems: "center", justifyContent: "center", padding: 20, textAlign: "center", fontFamily: "var(--f-text)", fontSize: 12.5, color: "#9aa0a6" }}>
           {t ? t.libDemoFailed : ""}
         </div>
       )}
@@ -5856,7 +5860,7 @@ function TrainTile({ icon: Icon, label, onClick }) {
   return (
     <Card onClick={onClick} style={{ cursor: "pointer", padding: "14px 8px 12px", display: "flex", flexDirection: "column", alignItems: "center", gap: 8, textAlign: "center" }}>
       <Icon size={22} color={COLORS.text} strokeWidth={1.8} />
-      <div style={{ fontFamily: "Sora, sans-serif", fontSize: 12, fontWeight: 700, color: COLORS.text, lineHeight: 1.2, overflowWrap: "anywhere" }}>{label}</div>
+      <div style={{ fontFamily: "var(--f-display)", fontSize: 12, fontWeight: 700, color: COLORS.text, lineHeight: 1.2, overflowWrap: "anywhere" }}>{label}</div>
     </Card>
   );
 }
@@ -5896,8 +5900,8 @@ function TrainingScreen({ t, lang, planName, planDays = [], personalBests, worko
     <div style={{ padding: "0 20px 24px" }}>
       <div data-train-hero>
         <Card style={{ marginBottom: 14, background: COLORS.raised, padding: "18px 16px" }}>
-          <div style={{ fontFamily: "Sora, sans-serif", fontSize: 18, fontWeight: 700, color: COLORS.text }}>{planName || t.freeWorkout}</div>
-          <div style={{ fontFamily: "Inter, sans-serif", fontSize: 13, color: COLORS.dim, marginTop: 4, lineHeight: 1.4 }}>
+          <div style={{ fontFamily: "var(--f-display)", fontSize: 18, fontWeight: 700, color: COLORS.text }}>{planName || t.freeWorkout}</div>
+          <div style={{ fontFamily: "var(--f-text)", fontSize: 13, color: COLORS.dim, marginTop: 4, lineHeight: 1.4 }}>
             {selectedDay ? selectedDay.name + " · " + selectedDay.exercises.length + " " + exWord(t, selectedDay.exercises.length) : t.freeWorkoutSub}
           </div>
           {hasPlanDays && planDays.length > 1 && (
@@ -5912,7 +5916,7 @@ function TrainingScreen({ t, lang, planName, planDays = [], personalBests, worko
               ))}
             </div>
           )}
-          <button data-train-start onClick={startFromCard} style={{ width: "100%", marginTop: 16, background: COLORS.gold, color: COLORS.bg, border: "none", borderRadius: 14, padding: "15px 18px", fontFamily: "Sora, sans-serif", fontWeight: 700, fontSize: 15.5, cursor: "pointer" }}>
+          <button data-train-start onClick={startFromCard} style={{ width: "100%", marginTop: 16, background: COLORS.gold, color: COLORS.bg, border: "none", borderRadius: 14, padding: "15px 18px", fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 15.5, cursor: "pointer" }}>
             {activeWorkout ? t.resumeWorkout : t.startWorkout}
           </button>
           {/* Schnellster Einstieg: letztes Training 1:1 übernehmen, Sätze vorbefüllt */}
@@ -5931,23 +5935,23 @@ function TrainingScreen({ t, lang, planName, planDays = [], personalBests, worko
                 (lw.cardio || []).forEach((c) => out.push({ key: c.exerciseKey, cardio: true, minutes: "" }));
                 if (out.length) onStartWorkout(out);
               }}
-              style={{ width: "100%", marginTop: 10, background: COLORS.surface, color: COLORS.gold, border: "1px solid " + COLORS.border, borderRadius: 14, padding: "12px 18px", fontFamily: "Sora, sans-serif", fontWeight: 700, fontSize: 13.5, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}
+              style={{ width: "100%", marginTop: 10, background: COLORS.surface, color: COLORS.gold, border: "1px solid " + COLORS.border, borderRadius: 14, padding: "12px 18px", fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 13.5, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}
             >
               <RotateCcw size={15} /> {t.trainRepeatLast}
             </button>
           )}
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, marginTop: 14, flexWrap: "wrap" }}>
             {!hasPlanDays ? (
-              <span data-tpl-hint onClick={onOpenPlanBuilder} style={{ fontFamily: "Sora, sans-serif", fontSize: 12.5, fontWeight: 600, color: COLORS.gold, cursor: "pointer" }}>
+              <span data-tpl-hint onClick={onOpenPlanBuilder} style={{ fontFamily: "var(--f-display)", fontSize: 12.5, fontWeight: 600, color: COLORS.gold, cursor: "pointer" }}>
                 {t.tplHint}
               </span>
             ) : (
-              <span onClick={onSharePlan} style={{ display: "inline-flex", alignItems: "center", gap: 5, fontFamily: "Sora, sans-serif", fontSize: 12.5, fontWeight: 600, color: COLORS.gold, cursor: "pointer" }}>
+              <span onClick={onSharePlan} style={{ display: "inline-flex", alignItems: "center", gap: 5, fontFamily: "var(--f-display)", fontSize: 12.5, fontWeight: 600, color: COLORS.gold, cursor: "pointer" }}>
                 <Share2 size={14} /> {t.sharePlanLink}
               </span>
             )}
             {hasPlanDays && (
-              <span onClick={onOpenPlanBuilder} style={{ fontFamily: "Sora, sans-serif", fontSize: 12.5, fontWeight: 600, color: COLORS.gold, cursor: "pointer" }}>
+              <span onClick={onOpenPlanBuilder} style={{ fontFamily: "var(--f-display)", fontSize: 12.5, fontWeight: 600, color: COLORS.gold, cursor: "pointer" }}>
                 + {t.newPlan}
               </span>
             )}
@@ -5958,8 +5962,8 @@ function TrainingScreen({ t, lang, planName, planDays = [], personalBests, worko
       {savedPlans.length > 0 && (
         <div data-my-plans style={{ marginBottom: 16 }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 10 }}>
-            <span style={{ fontFamily: "Sora, sans-serif", fontSize: 13, fontWeight: 600, color: COLORS.dim }}>{t.myPlans}</span>
-            <span onClick={onOpenPlanBuilder} style={{ fontFamily: "Sora, sans-serif", fontSize: 12, fontWeight: 600, color: COLORS.gold, cursor: "pointer" }}>+ {t.newPlan}</span>
+            <span style={{ fontFamily: "var(--f-display)", fontSize: 13, fontWeight: 600, color: COLORS.dim }}>{t.myPlans}</span>
+            <span onClick={onOpenPlanBuilder} style={{ fontFamily: "var(--f-display)", fontSize: 12, fontWeight: 600, color: COLORS.gold, cursor: "pointer" }}>+ {t.newPlan}</span>
           </div>
           <Card style={{ padding: 4 }}>
             {savedPlans.map((p, i) => {
@@ -5968,14 +5972,14 @@ function TrainingScreen({ t, lang, planName, planDays = [], personalBests, worko
               return (
                 <div key={p.name + i} data-plan-row={active ? "active" : "idle"} style={{ display: "flex", alignItems: "center", gap: 10, padding: "12px 12px", borderBottom: i < savedPlans.length - 1 ? "1px solid " + COLORS.border : "none" }}>
                   <div onClick={() => !active && onSelectPlan(p)} style={{ flex: 1, minWidth: 0, cursor: active ? "default" : "pointer" }}>
-                    <div style={{ fontFamily: "Sora, sans-serif", fontSize: 14, fontWeight: 700, color: COLORS.text, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{p.name}</div>
-                    <div style={{ fontFamily: "Inter, sans-serif", fontSize: 11.5, color: COLORS.dim, marginTop: 2 }}>
+                    <div style={{ fontFamily: "var(--f-display)", fontSize: 14, fontWeight: 700, color: COLORS.text, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{p.name}</div>
+                    <div style={{ fontFamily: "var(--f-text)", fontSize: 11.5, color: COLORS.dim, marginTop: 2 }}>
                       {dn === 1 ? t.planDay1 : t.planDaysN.replace("{n}", dn)} · {(p.days || []).map((d) => d.name).join(", ").slice(0, 60)}
                     </div>
                   </div>
                   {active ? (
                     <>
-                      <span style={{ padding: "4px 10px", borderRadius: 999, background: COLORS.goldSoft, color: COLORS.gold, fontFamily: "Sora, sans-serif", fontSize: 11.5, fontWeight: 700 }}>{t.planActive}</span>
+                      <span style={{ padding: "4px 10px", borderRadius: 999, background: COLORS.goldSoft, color: COLORS.gold, fontFamily: "var(--f-display)", fontSize: 11.5, fontWeight: 700 }}>{t.planActive}</span>
                       <span onClick={onEditPlan} aria-label={t.planEdit} style={{ cursor: "pointer", display: "flex", padding: 4 }}><Pencil size={15} color={COLORS.dim} /></span>
                     </>
                   ) : (
@@ -5995,8 +5999,8 @@ function TrainingScreen({ t, lang, planName, planDays = [], personalBests, worko
           <BodyIcon primary={["chest", "biceps", "quads"]} width={16} />
         </div>
         <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ fontFamily: "Sora, sans-serif", fontSize: 14.5, fontWeight: 700, color: COLORS.text }}>{t.viewLibrary}</div>
-          <div style={{ fontFamily: "Inter, sans-serif", fontSize: 12, color: COLORS.dim, marginTop: 2 }}>{t.libraryCardSub}</div>
+          <div style={{ fontFamily: "var(--f-display)", fontSize: 14.5, fontWeight: 700, color: COLORS.text }}>{t.viewLibrary}</div>
+          <div style={{ fontFamily: "var(--f-text)", fontSize: 12, color: COLORS.dim, marginTop: 2 }}>{t.libraryCardSub}</div>
         </div>
         <ChevronLeft size={16} color={COLORS.dim} style={{ transform: "rotate(180deg)", flexShrink: 0 }} />
       </Card></div>
@@ -6009,19 +6013,19 @@ function TrainingScreen({ t, lang, planName, planDays = [], personalBests, worko
       {workoutHistory.length > 0 && (
         <div data-train-history>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 10 }}>
-            <span style={{ fontFamily: "Sora, sans-serif", fontSize: 13, fontWeight: 600, color: COLORS.dim }}>{t.historyTitle}</span>
-            <span onClick={onOpenHistory} style={{ fontFamily: "Sora, sans-serif", fontSize: 12, fontWeight: 600, color: COLORS.gold, cursor: "pointer" }}>{t.trainHistAll}</span>
+            <span style={{ fontFamily: "var(--f-display)", fontSize: 13, fontWeight: 600, color: COLORS.dim }}>{t.historyTitle}</span>
+            <span onClick={onOpenHistory} style={{ fontFamily: "var(--f-display)", fontSize: 12, fontWeight: 600, color: COLORS.gold, cursor: "pointer" }}>{t.trainHistAll}</span>
           </div>
           <Card style={{ padding: 4, marginBottom: 18 }}>
             {workoutHistory.slice(-6).reverse().map((w, i, arr) => (
               <div key={w.dateISO + i} data-hist-row onClick={() => setOpenHist(openHist === w.dateISO ? null : w.dateISO)} style={{ cursor: "pointer", padding: "12px 12px", borderBottom: i < arr.length - 1 ? `1px solid ${COLORS.border}` : "none" }}>
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
                 <div style={{ minWidth: 0 }}>
-                  <div style={{ fontFamily: "Sora, sans-serif", fontSize: 13.5, fontWeight: 600, color: COLORS.text }}>
+                  <div style={{ fontFamily: "var(--f-display)", fontSize: 13.5, fontWeight: 600, color: COLORS.text }}>
                     {new Date(w.dateISO).toLocaleDateString(localeOf(lang), { weekday: "short", day: "numeric", month: "short" })}
                     {w.imported ? " · " + (w.source || "Health") : ""}
                   </div>
-                  <div style={{ fontFamily: "Inter, sans-serif", fontSize: 11.5, color: COLORS.dim, marginTop: 2 }}>
+                  <div style={{ fontFamily: "var(--f-text)", fontSize: 11.5, color: COLORS.dim, marginTop: 2 }}>
                     {[w.durationSec > 0 ? Math.round(w.durationSec / 60) + " min" : null, w.volumeKg > 0 ? Math.round(w.volumeKg) + " kg" : null, w.burnedKcal > 0 ? Math.round(w.burnedKcal) + " kcal" : null, (w.sets || []).length ? (w.sets || []).length + " " + ((w.sets || []).length === 1 && t.setSingular ? t.setSingular : t.setsLabel) : null].filter(Boolean).join(" · ") || "—"}
                   </div>
                 </div>
@@ -6034,20 +6038,20 @@ function TrainingScreen({ t, lang, planName, planDays = [], personalBests, worko
                     const sets = (w.sets || []).filter((x) => x.exerciseKey === key);
                     return (
                       <div key={key} style={{ marginBottom: 8 }}>
-                        <div style={{ fontFamily: "Sora, sans-serif", fontSize: 13, fontWeight: 700, color: COLORS.text }}>{ex ? (lang === "de" ? ex.nameDe : ex.name) : key}</div>
-                        <div style={{ fontFamily: "Inter, sans-serif", fontSize: 12.5, color: COLORS.dim, marginTop: 2 }}>{sets.map((x) => (x.weight > 0 ? dec(x.weight) + " × " : "") + x.reps).join(" · ")}</div>
+                        <div style={{ fontFamily: "var(--f-display)", fontSize: 13, fontWeight: 700, color: COLORS.text }}>{ex ? (lang === "de" ? ex.nameDe : ex.name) : key}</div>
+                        <div style={{ fontFamily: "var(--f-text)", fontSize: 12.5, color: COLORS.dim, marginTop: 2 }}>{sets.map((x) => (x.weight > 0 ? dec(x.weight) + " × " : "") + x.reps).join(" · ")}</div>
                       </div>
                     );
                   })}
                   {(w.cardio || []).map((c, ci) => {
                     const ex = EXERCISE_LIBRARY.find((e) => e.key === c.exerciseKey);
                     return (
-                      <div key={"c" + ci} style={{ fontFamily: "Inter, sans-serif", fontSize: 12.5, color: COLORS.dim, marginBottom: 6 }}>
+                      <div key={"c" + ci} style={{ fontFamily: "var(--f-text)", fontSize: 12.5, color: COLORS.dim, marginBottom: 6 }}>
                         <b style={{ color: COLORS.text }}>{ex ? (lang === "de" ? ex.nameDe : ex.name) : c.exerciseKey}</b> · {c.minutes} min
                       </div>
                     );
                   })}
-                  {!(w.sets || []).length && !(w.cardio || []).length && <div style={{ fontFamily: "Inter, sans-serif", fontSize: 12.5, color: COLORS.dim }}>—</div>}
+                  {!(w.sets || []).length && !(w.cardio || []).length && <div style={{ fontFamily: "var(--f-text)", fontSize: 12.5, color: COLORS.dim }}>—</div>}
                 </div>
               )}
               </div>
@@ -6059,13 +6063,13 @@ function TrainingScreen({ t, lang, planName, planDays = [], personalBests, worko
       {trained.length > 0 && (
         <>
           <div style={{ marginBottom: 10 }}>
-            <span style={{ fontFamily: "Sora, sans-serif", fontSize: 13, fontWeight: 600, color: COLORS.dim }}>{t.yourExercises}</span>
+            <span style={{ fontFamily: "var(--f-display)", fontSize: 13, fontWeight: 600, color: COLORS.dim }}>{t.yourExercises}</span>
           </div>
           <Card style={{ padding: 4, marginBottom: 18 }}>
             {trained.map(({ ex, best }, i) => (
               <div key={ex.key} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "13px 12px", borderBottom: i < trained.length - 1 ? `1px solid ${COLORS.border}` : "none" }}>
-                <span style={{ fontFamily: "Inter, sans-serif", fontSize: 14, color: COLORS.text, fontWeight: 500 }}>{lang === "de" ? ex.nameDe : ex.name}</span>
-                <span style={{ fontFamily: "Sora, sans-serif", fontSize: 13, color: COLORS.gold, fontWeight: 700 }}>
+                <span style={{ fontFamily: "var(--f-text)", fontSize: 14, color: COLORS.text, fontWeight: 500 }}>{lang === "de" ? ex.nameDe : ex.name}</span>
+                <span style={{ fontFamily: "var(--f-display)", fontSize: 13, color: COLORS.gold, fontWeight: 700 }}>
                   {t.bestLabel}: {best} kg
                 </span>
               </div>
@@ -6077,13 +6081,13 @@ function TrainingScreen({ t, lang, planName, planDays = [], personalBests, worko
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
         <Card>
           <Timer size={17} color={COLORS.teal} />
-          <div style={{ fontFamily: "Sora, sans-serif", fontSize: 20, fontWeight: 700, color: COLORS.text, marginTop: 8 }}>{formatDuration(avgSessionSec)}</div>
-          <div style={{ fontFamily: "Inter, sans-serif", fontSize: 12, color: COLORS.dim, marginTop: 2 }}>{t.avgSession}</div>
+          <div style={{ fontFamily: "var(--f-display)", fontSize: 20, fontWeight: 700, color: COLORS.text, marginTop: 8 }}>{formatDuration(avgSessionSec)}</div>
+          <div style={{ fontFamily: "var(--f-text)", fontSize: 12, color: COLORS.dim, marginTop: 2 }}>{t.avgSession}</div>
         </Card>
         <Card>
           <Flame size={17} color={COLORS.coral} />
-          <div style={{ fontFamily: "Sora, sans-serif", fontSize: 20, fontWeight: 700, color: COLORS.text, marginTop: 8 }}>{totalVolume} kg</div>
-          <div style={{ fontFamily: "Inter, sans-serif", fontSize: 12, color: COLORS.dim, marginTop: 2 }}>{t.volume}</div>
+          <div style={{ fontFamily: "var(--f-display)", fontSize: 20, fontWeight: 700, color: COLORS.text, marginTop: 8 }}>{totalVolume} kg</div>
+          <div style={{ fontFamily: "var(--f-text)", fontSize: 12, color: COLORS.dim, marginTop: 2 }}>{t.volume}</div>
         </Card>
       </div>
     </div>
@@ -6110,7 +6114,7 @@ function LineChart({ points, color, height = 140, unit = "" }) {
   const marker = (idx, c, above) => (
     <g key={idx + "-" + c}>
       <circle cx={coords[idx][0]} cy={coords[idx][1]} r={5.5} fill={COLORS.bg} stroke={c} strokeWidth={2.5} />
-      <text x={coords[idx][0]} y={coords[idx][1] + (above ? -11 : 19)} textAnchor={anchorFor(coords[idx][0])} fontSize="11" fontWeight="700" fontFamily="Sora, sans-serif" fill={c}>
+      <text x={coords[idx][0]} y={coords[idx][1] + (above ? -11 : 19)} textAnchor={anchorFor(coords[idx][0])} fontSize="11" fontWeight="700" fontFamily="var(--f-display)" fill={c}>
         {(above ? "▲ " : "▼ ") + fmtV(points[idx])}
       </text>
     </g>
@@ -6124,7 +6128,7 @@ function LineChart({ points, color, height = 140, unit = "" }) {
     return (
       <g key={"edge-" + idx}>
         <circle cx={x} cy={y} r={3.5} fill={COLORS.bg} stroke={COLORS.dim} strokeWidth={2} />
-        <text x={x} y={y + (above ? -10 : 17)} textAnchor={anchorFor(x)} fontSize="10.5" fontWeight="600" fontFamily="Inter, sans-serif" fill={COLORS.dim}>
+        <text x={x} y={y + (above ? -10 : 17)} textAnchor={anchorFor(x)} fontSize="10.5" fontWeight="600" fontFamily="var(--f-text)" fill={COLORS.dim}>
           {fmtV(points[idx])}
         </text>
       </g>
@@ -6199,8 +6203,8 @@ function PhotoCropModal({ t, src, onCancel, onSave }) {
   return (
     <div data-photo-crop style={{ position: "fixed", inset: 0, zIndex: 400, background: "rgba(0,0,0,0.72)", display: "flex", alignItems: "center", justifyContent: "center", padding: 20 }}>
       <div style={{ background: COLORS.surface, border: `1px solid ${COLORS.border}`, borderRadius: 20, padding: 18, width: "100%", maxWidth: 320 }}>
-        <div style={{ fontFamily: "Sora, sans-serif", fontSize: 15, fontWeight: 700, color: COLORS.text, marginBottom: 4, textAlign: "center" }}>{t.photoEditTitle}</div>
-        <div style={{ fontFamily: "Inter, sans-serif", fontSize: 11.5, color: COLORS.dim, marginBottom: 12, textAlign: "center" }}>{t.photoEditHint}</div>
+        <div style={{ fontFamily: "var(--f-display)", fontSize: 15, fontWeight: 700, color: COLORS.text, marginBottom: 4, textAlign: "center" }}>{t.photoEditTitle}</div>
+        <div style={{ fontFamily: "var(--f-text)", fontSize: 11.5, color: COLORS.dim, marginBottom: 12, textAlign: "center" }}>{t.photoEditHint}</div>
         <div
           onPointerDown={onDown}
           onPointerMove={onMove}
@@ -6241,10 +6245,10 @@ function PhotoCropModal({ t, src, onCancel, onSave }) {
           style={{ width: "100%", marginTop: 14, accentColor: COLORS.gold }}
         />
         <div style={{ display: "flex", gap: 8, marginTop: 12 }}>
-          <button data-photo-crop-cancel onClick={onCancel} style={{ flex: 1, background: COLORS.raised, border: `1px solid ${COLORS.border}`, color: COLORS.text, borderRadius: 12, padding: "12px 10px", fontFamily: "Sora, sans-serif", fontWeight: 700, fontSize: 13, cursor: "pointer" }}>
+          <button data-photo-crop-cancel onClick={onCancel} style={{ flex: 1, background: COLORS.raised, border: `1px solid ${COLORS.border}`, color: COLORS.text, borderRadius: 12, padding: "12px 10px", fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 13, cursor: "pointer" }}>
             {t.photoEditCancel}
           </button>
-          <button data-photo-crop-apply onClick={apply} style={{ flex: 1, background: COLORS.gold, color: COLORS.bg, border: "none", borderRadius: 12, padding: "12px 10px", fontFamily: "Sora, sans-serif", fontWeight: 700, fontSize: 13, cursor: "pointer" }}>
+          <button data-photo-crop-apply onClick={apply} style={{ flex: 1, background: COLORS.gold, color: COLORS.bg, border: "none", borderRadius: 12, padding: "12px 10px", fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 13, cursor: "pointer" }}>
             {t.photoEditApply}
           </button>
         </div>
@@ -6350,34 +6354,34 @@ function ProgressScreen({ t, lang, weightLog, workoutHistory, onAddWeight, onDel
 
       <Card style={{ marginBottom: 16 }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 10 }}>
-          <span style={{ fontFamily: "Sora, sans-serif", fontSize: 15, fontWeight: 600, color: COLORS.text }}>{t.weightTrend}</span>
+          <span style={{ fontFamily: "var(--f-display)", fontSize: 15, fontWeight: 600, color: COLORS.text }}>{t.weightTrend}</span>
           {latest !== null && (
-            <span style={{ fontFamily: "Sora, sans-serif", fontSize: 18, fontWeight: 700, color: COLORS.teal }}>
+            <span style={{ fontFamily: "var(--f-display)", fontSize: 18, fontWeight: 700, color: COLORS.teal }}>
               {latest} <span style={{ fontSize: 12, color: COLORS.dim, fontWeight: 400 }}>kg</span>
             </span>
           )}
         </div>
         <div style={{ display: "flex", gap: 8, marginBottom: 12 }}>
           <input type="text" inputMode="decimal" value={weightInput} onChange={(e) => setWeightInput(e.target.value)} placeholder={t.weightInputPlaceholder} style={{ ...numInputStyle, flex: 1 }} />
-          <button onClick={saveWeight} style={{ background: COLORS.gold, color: COLORS.bg, border: "none", borderRadius: 10, padding: "0 16px", fontFamily: "Sora, sans-serif", fontWeight: 700, fontSize: 13.5, cursor: "pointer" }}>
+          <button onClick={saveWeight} style={{ background: COLORS.gold, color: COLORS.bg, border: "none", borderRadius: 10, padding: "0 16px", fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 13.5, cursor: "pointer" }}>
             {t.saveWeight}
           </button>
         </div>
         {shownWeights.length >= 2 ? (
           <LineChart points={shownWeights.map((w) => w.kg)} color={COLORS.teal} unit="kg" />
         ) : (
-          <div style={{ fontFamily: "Inter, sans-serif", fontSize: 12.5, color: COLORS.dim }}>{t.needMoreWeights}</div>
+          <div style={{ fontFamily: "var(--f-text)", fontSize: 12.5, color: COLORS.dim }}>{t.needMoreWeights}</div>
         )}
 
         {shownWeights.length > 0 && (
           <div style={{ marginTop: 14, maxHeight: 220, overflowY: "auto", borderTop: `1px solid ${COLORS.border}` }}>
             {[...shownWeights].reverse().map((w, i) => (
               <div key={w.dateISO + "-" + i} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "10px 2px", borderBottom: `1px solid ${COLORS.border}` }}>
-                <span style={{ fontFamily: "Inter, sans-serif", fontSize: 13, color: COLORS.dim }}>
+                <span style={{ fontFamily: "var(--f-text)", fontSize: 13, color: COLORS.dim }}>
                   {fmtDate(w.dateISO)}
                 </span>
                 <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                  <span style={{ fontFamily: "Sora, sans-serif", fontSize: 14, fontWeight: 700, color: COLORS.text }}>{w.kg} kg</span>
+                  <span style={{ fontFamily: "var(--f-display)", fontSize: 14, fontWeight: 700, color: COLORS.text }}>{w.kg} kg</span>
                   <div onClick={() => onDeleteWeight(w.dateISO)} style={{ cursor: "pointer", padding: 4 }}>
                     <X size={14} color={COLORS.dim} />
                   </div>
@@ -6392,15 +6396,15 @@ function ProgressScreen({ t, lang, weightLog, workoutHistory, onAddWeight, onDel
 
       <Card style={{ marginBottom: 16 }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 10 }}>
-          <span style={{ fontFamily: "Sora, sans-serif", fontSize: 15, fontWeight: 600, color: COLORS.text }}>{t.exerciseProgress}</span>
+          <span style={{ fontFamily: "var(--f-display)", fontSize: 15, fontWeight: 600, color: COLORS.text }}>{t.exerciseProgress}</span>
           {exBest !== null && (
-            <span style={{ fontFamily: "Sora, sans-serif", fontSize: 18, fontWeight: 700, color: COLORS.gold }}>
+            <span style={{ fontFamily: "var(--f-display)", fontSize: 18, fontWeight: 700, color: COLORS.gold }}>
               {exBest} <span style={{ fontSize: 12, color: COLORS.dim, fontWeight: 400 }}>kg</span>
             </span>
           )}
         </div>
         {trainedKeys.length === 0 ? (
-          <div style={{ fontFamily: "Inter, sans-serif", fontSize: 12.5, color: COLORS.dim }}>{t.noProgressYet}</div>
+          <div style={{ fontFamily: "var(--f-text)", fontSize: 12.5, color: COLORS.dim }}>{t.noProgressYet}</div>
         ) : (
           <>
             <div data-ex-metrics style={{ display: "flex", gap: 8, marginBottom: 10 }}>
@@ -6417,7 +6421,7 @@ function ProgressScreen({ t, lang, weightLog, workoutHistory, onAddWeight, onDel
             {exPoints.length >= 2 ? (
               <LineChart points={exPoints} color={COLORS.gold} unit="kg" />
             ) : (
-              <div style={{ fontFamily: "Inter, sans-serif", fontSize: 12.5, color: COLORS.dim }}>{t.exerciseProgressHint}</div>
+              <div style={{ fontFamily: "var(--f-text)", fontSize: 12.5, color: COLORS.dim }}>{t.exerciseProgressHint}</div>
             )}
           </>
         )}
@@ -6425,7 +6429,7 @@ function ProgressScreen({ t, lang, weightLog, workoutHistory, onAddWeight, onDel
 
       <Card>
         <div style={{ marginBottom: 12 }}>
-          <span style={{ fontFamily: "Sora, sans-serif", fontSize: 15, fontWeight: 600, color: COLORS.text }}>{t.photoCompare}</span>
+          <span style={{ fontFamily: "var(--f-display)", fontSize: 15, fontWeight: 600, color: COLORS.text }}>{t.photoCompare}</span>
         </div>
         <input ref={cameraRef} type="file" accept="image/*" capture="environment" onChange={pickPhoto} style={{ display: "none" }} />
         <input ref={galleryRef} type="file" accept="image/*" onChange={pickPhoto} style={{ display: "none" }} />
@@ -6433,7 +6437,7 @@ function ProgressScreen({ t, lang, weightLog, workoutHistory, onAddWeight, onDel
         {!sorted.length ? (
           <div style={{ height: 220, borderRadius: 14, background: COLORS.raised, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", textAlign: "center", padding: "0 24px", gap: 10 }}>
             <Camera size={28} strokeWidth={1.4} color={COLORS.dim} />
-            <span style={{ fontFamily: "Inter, sans-serif", fontSize: 12.5, color: COLORS.dim, lineHeight: 1.5 }}>{t.progressPhotosEmpty}</span>
+            <span style={{ fontFamily: "var(--f-text)", fontSize: 12.5, color: COLORS.dim, lineHeight: 1.5 }}>{t.progressPhotosEmpty}</span>
           </div>
         ) : (
           <>
@@ -6461,11 +6465,11 @@ function ProgressScreen({ t, lang, weightLog, workoutHistory, onAddWeight, onDel
                     <img src={after.dataUrl} alt={t.progressAfter} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
                   </div>
                   <div style={{ position: "absolute", top: 0, bottom: 0, left: `${slider}%`, width: 3, background: "#fff", transform: "translateX(-1.5px)", boxShadow: "0 0 8px rgba(0,0,0,0.5)" }} />
-                  <span style={{ position: "absolute", left: 10, top: 10, display: "flex", alignItems: "center", gap: 5, fontFamily: "Sora, sans-serif", fontSize: 11.5, fontWeight: 700, color: "#fff", background: "rgba(0,0,0,0.55)", padding: "5px 10px", borderRadius: 9 }}>
+                  <span style={{ position: "absolute", left: 10, top: 10, display: "flex", alignItems: "center", gap: 5, fontFamily: "var(--f-display)", fontSize: 11.5, fontWeight: 700, color: "#fff", background: "rgba(0,0,0,0.55)", padding: "5px 10px", borderRadius: 9 }}>
                     <span style={{ width: 7, height: 7, borderRadius: "50%", background: "#8E97A3", flexShrink: 0 }} />
                     {t.progressBefore} · {fmtDate(before.dateISO)}
                   </span>
-                  <span style={{ position: "absolute", right: 10, bottom: 10, display: "flex", alignItems: "center", gap: 5, fontFamily: "Sora, sans-serif", fontSize: 11.5, fontWeight: 700, color: "#fff", background: "rgba(0,0,0,0.55)", padding: "5px 10px", borderRadius: 9 }}>
+                  <span style={{ position: "absolute", right: 10, bottom: 10, display: "flex", alignItems: "center", gap: 5, fontFamily: "var(--f-display)", fontSize: 11.5, fontWeight: 700, color: "#fff", background: "rgba(0,0,0,0.55)", padding: "5px 10px", borderRadius: 9 }}>
                     {t.progressAfter} · {fmtDate(after.dateISO)}
                     <span style={{ width: 7, height: 7, borderRadius: "50%", background: COLORS.gold, flexShrink: 0 }} />
                   </span>
@@ -6475,12 +6479,12 @@ function ProgressScreen({ t, lang, weightLog, workoutHistory, onAddWeight, onDel
             ) : (
               /* Noch keine zwei Fotos gewählt: klare Anleitung statt Vergleich */
               <div data-compare-hint style={{ height: 160, borderRadius: 14, background: COLORS.raised, border: `1.5px dashed ${COLORS.border}`, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", textAlign: "center", padding: "0 24px", gap: 8 }}>
-                <span style={{ fontFamily: "Sora, sans-serif", fontSize: 14, fontWeight: 700, color: COLORS.text }}>{before ? t.progressPickAfter : t.progressPickTwo}</span>
-                <span style={{ fontFamily: "Inter, sans-serif", fontSize: 12, color: COLORS.dim, lineHeight: 1.5 }}>{t.progressPickTwoSub}</span>
+                <span style={{ fontFamily: "var(--f-display)", fontSize: 14, fontWeight: 700, color: COLORS.text }}>{before ? t.progressPickAfter : t.progressPickTwo}</span>
+                <span style={{ fontFamily: "var(--f-text)", fontSize: 12, color: COLORS.dim, lineHeight: 1.5 }}>{t.progressPickTwoSub}</span>
               </div>
             )}
 
-            {sorted.length < 2 && <div style={{ fontFamily: "Inter, sans-serif", fontSize: 12, color: COLORS.dim, marginTop: 10 }}>{t.progressPhotosHint}</div>}
+            {sorted.length < 2 && <div style={{ fontFamily: "var(--f-text)", fontSize: 12, color: COLORS.dim, marginTop: 10 }}>{t.progressPhotosHint}</div>}
 
             <div style={{ display: "flex", gap: 8, marginTop: 12, overflowX: "auto", paddingBottom: 2 }}>
               {sorted.map((p) => {
@@ -6492,12 +6496,12 @@ function ProgressScreen({ t, lang, weightLog, workoutHistory, onAddWeight, onDel
                     <img src={p.dataUrl} style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
                     {(isBefore || isAfterSel) && (
                       /* Deutliches Band direkt im Bild: sofort erkennbar, was Vorher und was Nachher ist */
-                      <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, textAlign: "center", padding: "3px 0", fontFamily: "Sora, sans-serif", fontSize: 8.5, fontWeight: 800, letterSpacing: 0.4, textTransform: "uppercase", color: "#fff", background: isBefore ? "rgba(110,118,130,0.92)" : COLORS.gold + "F2" }}>
+                      <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, textAlign: "center", padding: "3px 0", fontFamily: "var(--f-display)", fontSize: 8.5, fontWeight: 800, color: "#fff", background: isBefore ? "rgba(110,118,130,0.92)" : COLORS.gold + "F2" }}>
                         {isBefore ? t.progressBefore : t.progressAfter}
                       </div>
                     )}
                   </div>
-                  <div style={{ fontFamily: "Inter, sans-serif", fontSize: 9.5, color: COLORS.dim, textAlign: "center", marginTop: 3 }}>{new Date(p.dateISO).toLocaleDateString(localeOf(lang), { day: "numeric", month: "short" })}</div>
+                  <div style={{ fontFamily: "var(--f-text)", fontSize: 9.5, color: COLORS.dim, textAlign: "center", marginTop: 3 }}>{new Date(p.dateISO).toLocaleDateString(localeOf(lang), { day: "numeric", month: "short" })}</div>
                   <div
                     onClick={() => onDeletePhoto(p.id)}
                     title={t.progressDeletePhoto}
@@ -6524,27 +6528,27 @@ function ProgressScreen({ t, lang, weightLog, workoutHistory, onAddWeight, onDel
           </>
         )}
 
-        {photoError && <div style={{ fontFamily: "Inter, sans-serif", fontSize: 12.5, color: COLORS.coral, marginTop: 12 }}>{photoError}</div>}
+        {photoError && <div style={{ fontFamily: "var(--f-text)", fontSize: 12.5, color: COLORS.coral, marginTop: 12 }}>{photoError}</div>}
         {cropSrc && <PhotoCropModal t={t} src={cropSrc} onCancel={() => setCropSrc(null)} onSave={saveCropped} />}
 
-        <div style={{ fontFamily: "Sora, sans-serif", fontSize: 12.5, fontWeight: 600, color: COLORS.dim, margin: "16px 0 8px" }}>
+        <div style={{ fontFamily: "var(--f-display)", fontSize: 12.5, fontWeight: 600, color: COLORS.dim, margin: "16px 0 8px" }}>
           {sorted.length === 0 ? t.progressAddFirst : t.progressAddAnother}
         </div>
         {/* Aufnahmedatum des nächsten Fotos — ältere Bilder landen damit an der richtigen Stelle */}
         <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 8 }}>
-          <span style={{ fontFamily: "Inter, sans-serif", fontSize: 12.5, color: COLORS.dim }}>{t.cheatDate}</span>
+          <span style={{ fontFamily: "var(--f-text)", fontSize: 12.5, color: COLORS.dim }}>{t.cheatDate}</span>
           <input data-photo-date type="date" value={photoDate} max={dateKey(new Date())} onChange={(e) => e.target.value && setPhotoDate(e.target.value)} style={{ ...numInputStyle, flex: 1, padding: "9px 10px" }} />
         </div>
         <div style={{ display: "flex", gap: 8 }}>
           <button
             onClick={() => cameraRef.current && cameraRef.current.click()}
-            style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", gap: 8, background: COLORS.gold, color: COLORS.bg, border: "none", borderRadius: 12, padding: "12px 10px", fontFamily: "Sora, sans-serif", fontWeight: 700, fontSize: 13, cursor: "pointer" }}
+            style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", gap: 8, background: COLORS.gold, color: COLORS.bg, border: "none", borderRadius: 12, padding: "12px 10px", fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 13, cursor: "pointer" }}
           >
             <Camera size={16} /> {t.photoTake}
           </button>
           <button
             onClick={() => galleryRef.current && galleryRef.current.click()}
-            style={{ flex: 1, background: COLORS.raised, border: `1px solid ${COLORS.border}`, color: COLORS.gold, borderRadius: 12, padding: "12px 10px", fontFamily: "Sora, sans-serif", fontWeight: 700, fontSize: 13, cursor: "pointer" }}
+            style={{ flex: 1, background: COLORS.raised, border: `1px solid ${COLORS.border}`, color: COLORS.gold, borderRadius: 12, padding: "12px 10px", fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 13, cursor: "pointer" }}
           >
             {t.photoGallery}
           </button>
@@ -6588,7 +6592,7 @@ function NotesScreen({ t, lang, notes, filter, setFilter, onAddNote }) {
     <div style={{ padding: "0 20px 24px" }}>
       <div onClick={onAddNote} style={{ display: "flex", alignItems: "center", gap: 10, background: COLORS.surface, border: `1px solid ${COLORS.border}`, borderRadius: 14, padding: "12px 14px", marginBottom: 16, cursor: "pointer" }}>
         <Plus size={16} color={COLORS.gold} />
-        <span style={{ fontFamily: "Sora, sans-serif", fontSize: 13.5, fontWeight: 600, color: COLORS.gold }}>{t.newNote}</span>
+        <span style={{ fontFamily: "var(--f-display)", fontSize: 13.5, fontWeight: 600, color: COLORS.gold }}>{t.newNote}</span>
       </div>
 
       <div style={{ display: "flex", gap: 8, marginBottom: 18, flexWrap: "wrap" }}>
@@ -6598,7 +6602,7 @@ function NotesScreen({ t, lang, notes, filter, setFilter, onAddNote }) {
       </div>
 
       {shown.length === 0 ? (
-        <div style={{ textAlign: "center", color: COLORS.dim, fontFamily: "Inter, sans-serif", fontSize: 13.5, marginTop: 40 }}>{t.journalEmpty}</div>
+        <div style={{ textAlign: "center", color: COLORS.dim, fontFamily: "var(--f-text)", fontSize: 13.5, marginTop: 40 }}>{t.journalEmpty}</div>
       ) : (
         shown.map((e) => (
           <Card key={e.id} style={{ marginBottom: 12, display: "flex", gap: 12 }}>
@@ -6610,10 +6614,10 @@ function NotesScreen({ t, lang, notes, filter, setFilter, onAddNote }) {
             </div>
             <div style={{ flex: 1 }}>
               <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 4 }}>
-                <span style={{ fontFamily: "Sora, sans-serif", fontSize: 12.5, fontWeight: 600, color: COLORS.text }}>{noteDate(e)}</span>
+                <span style={{ fontFamily: "var(--f-display)", fontSize: 12.5, fontWeight: 600, color: COLORS.text }}>{noteDate(e)}</span>
                 <MoodFace mood={e.mood} size={20} />
               </div>
-              <div style={{ fontFamily: "Inter, sans-serif", fontSize: 13.5, color: COLORS.dim, lineHeight: 1.5 }}>{e.text}</div>
+              <div style={{ fontFamily: "var(--f-text)", fontSize: 13.5, color: COLORS.dim, lineHeight: 1.5 }}>{e.text}</div>
             </div>
           </Card>
         ))
@@ -6645,7 +6649,7 @@ function NoteComposer({ t, onSave }) {
             style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: 8, padding: "14px 8px", borderRadius: 14, cursor: "pointer", background: category === c.type ? COLORS.goldSoft : COLORS.surface, border: `1.5px solid ${category === c.type ? COLORS.gold : COLORS.border}` }}
           >
             <c.icon size={18} color={category === c.type ? COLORS.gold : COLORS.dim} />
-            <span style={{ fontFamily: "Sora, sans-serif", fontSize: 11.5, fontWeight: 600, color: category === c.type ? COLORS.gold : COLORS.dim }}>{c.label}</span>
+            <span style={{ fontFamily: "var(--f-display)", fontSize: 11.5, fontWeight: 600, color: category === c.type ? COLORS.gold : COLORS.dim }}>{c.label}</span>
           </div>
         ))}
       </div>
@@ -6655,10 +6659,10 @@ function NoteComposer({ t, onSave }) {
         onChange={(e) => setText(e.target.value)}
         placeholder={t.notePlaceholder}
         rows={5}
-        style={{ width: "100%", background: COLORS.raised, border: `1px solid ${COLORS.border}`, borderRadius: 14, padding: 14, color: COLORS.text, fontFamily: "Inter, sans-serif", fontSize: 14, outline: "none", resize: "none", marginBottom: 20 }}
+        style={{ width: "100%", background: COLORS.raised, border: `1px solid ${COLORS.border}`, borderRadius: 14, padding: 14, color: COLORS.text, fontFamily: "var(--f-text)", fontSize: 14, outline: "none", resize: "none", marginBottom: 20 }}
       />
 
-      <div style={{ fontFamily: "Sora, sans-serif", fontSize: 13, fontWeight: 600, color: COLORS.dim, marginBottom: 10 }}>{t.moodLabel}</div>
+      <div style={{ fontFamily: "var(--f-display)", fontSize: 13, fontWeight: 600, color: COLORS.dim, marginBottom: 10 }}>{t.moodLabel}</div>
       <div style={{ display: "flex", gap: 10, marginBottom: 26 }}>
         {[1, 2, 3, 4, 5].map((m) => (
           <div
@@ -6680,7 +6684,7 @@ function NoteComposer({ t, onSave }) {
             mood,
           })
         }
-        style={{ width: "100%", background: !text.trim() ? COLORS.raised : COLORS.gold, color: !text.trim() ? COLORS.dim : COLORS.bg, border: "none", borderRadius: 14, padding: "14px 18px", fontFamily: "Sora, sans-serif", fontWeight: 700, fontSize: 14.5, cursor: !category || !text.trim() ? "default" : "pointer" }}
+        style={{ width: "100%", background: !text.trim() ? COLORS.raised : COLORS.gold, color: !text.trim() ? COLORS.dim : COLORS.bg, border: "none", borderRadius: 14, padding: "14px 18px", fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 14.5, cursor: !category || !text.trim() ? "default" : "pointer" }}
       >
         {t.saveNote}
       </button>
@@ -6697,7 +6701,7 @@ const numInputStyle = {
   borderRadius: 10,
   padding: "10px 12px",
   color: COLORS.text,
-  fontFamily: "Inter, sans-serif",
+  fontFamily: "var(--f-text)",
   fontSize: 14,
   outline: "none",
 };
@@ -6715,10 +6719,10 @@ function WorkoutBanner({ t, aw, onOpen }) {
   return (
     <div onClick={onOpen} style={{ display: "flex", alignItems: "center", gap: 10, margin: "0 20px 10px", padding: "10px 14px", borderRadius: 14, background: COLORS.goldSoft, border: "1px solid " + COLORS.gold, cursor: "pointer" }}>
       <Timer size={16} color={COLORS.gold} />
-      <span style={{ flex: 1, fontFamily: "Sora, sans-serif", fontSize: 13.5, fontWeight: 700, color: COLORS.text }}>
+      <span style={{ flex: 1, fontFamily: "var(--f-display)", fontSize: 13.5, fontWeight: 700, color: COLORS.text }}>
         {aw.pausedAt ? t.workoutPaused : t.workoutRunning} · <span style={{ fontVariantNumeric: "tabular-nums" }}>{formatDuration(Math.round(workoutElapsedMs(aw, now) / 1000))}</span>
       </span>
-      <span style={{ fontFamily: "Sora, sans-serif", fontSize: 12.5, fontWeight: 700, color: COLORS.gold }}>{t.resumeWorkout}</span>
+      <span style={{ fontFamily: "var(--f-display)", fontSize: 12.5, fontWeight: 700, color: COLORS.gold }}>{t.resumeWorkout}</span>
     </div>
   );
 }
@@ -6749,14 +6753,14 @@ function WorkoutLongPrompt({ t, aw, onEnd }) {
     <div style={{ position: "fixed", inset: 0, background: "rgba(22,26,29,0.55)", zIndex: 1000, display: "flex", alignItems: "center", justifyContent: "center", padding: 24 }}>
       <div style={{ background: COLORS.bg, borderRadius: 24, padding: "26px 22px", width: "100%", maxWidth: 340, textAlign: "center" }}>
         <Timer size={34} color={COLORS.gold} />
-        <div style={{ fontFamily: "Sora, sans-serif", fontSize: 19, fontWeight: 800, color: COLORS.text, margin: "10px 0 6px" }}>{t.workoutLongTitle}</div>
-        <div style={{ fontFamily: "Inter, sans-serif", fontSize: 14, color: COLORS.dim, lineHeight: 1.5 }}>
+        <div style={{ fontFamily: "var(--f-display)", fontSize: 19, fontWeight: 800, color: COLORS.text, margin: "10px 0 6px" }}>{t.workoutLongTitle}</div>
+        <div style={{ fontFamily: "var(--f-text)", fontSize: 14, color: COLORS.dim, lineHeight: 1.5 }}>
           {t.workoutLongText} {Math.floor(mins / 60)}:{String(mins % 60).padStart(2, "0")} h.
         </div>
-        <button onClick={() => { setOpen(false); onEnd(); }} style={{ width: "100%", marginTop: 18, background: COLORS.gold, color: COLORS.bg, border: "none", borderRadius: 14, padding: "13px 18px", fontFamily: "Sora, sans-serif", fontWeight: 700, fontSize: 14, cursor: "pointer" }}>
+        <button onClick={() => { setOpen(false); onEnd(); }} style={{ width: "100%", marginTop: 18, background: COLORS.gold, color: COLORS.bg, border: "none", borderRadius: 14, padding: "13px 18px", fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 14, cursor: "pointer" }}>
           {t.workoutLongEnd}
         </button>
-        <div onClick={() => { snoozeUntil.current = Date.now() + 3600_000; setOpen(false); }} style={{ marginTop: 14, fontFamily: "Sora, sans-serif", fontSize: 13, fontWeight: 600, color: COLORS.dim, cursor: "pointer" }}>
+        <div onClick={() => { snoozeUntil.current = Date.now() + 3600_000; setOpen(false); }} style={{ marginTop: 14, fontFamily: "var(--f-display)", fontSize: 13, fontWeight: 600, color: COLORS.dim, cursor: "pointer" }}>
           {t.workoutLongKeep}
         </div>
       </div>
@@ -6955,7 +6959,7 @@ function WorkoutSession({ t, lang, startedAt, pausedAt = null, pausedMs = 0, not
       <div data-pick style={{ padding: "0 20px 24px" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 10, background: COLORS.surface, border: `1px solid ${COLORS.border}`, borderRadius: 14, padding: "11px 14px", marginBottom: 12 }}>
           <Search size={16} color={COLORS.dim} />
-          <input autoFocus value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t.libSearchPlaceholder} style={{ flex: 1, background: "transparent", border: "none", outline: "none", color: COLORS.text, fontFamily: "Inter, sans-serif", fontSize: 13.5 }} />
+          <input autoFocus value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t.libSearchPlaceholder} style={{ flex: 1, background: "transparent", border: "none", outline: "none", color: COLORS.text, fontFamily: "var(--f-text)", fontSize: 13.5 }} />
         </div>
         <div data-pick-filter style={{ display: "flex", gap: 8, marginBottom: 12, overflowX: "auto", paddingBottom: 2, alignItems: "center" }}>
           {groups.map(([k, label]) =>
@@ -6963,11 +6967,11 @@ function WorkoutSession({ t, lang, startedAt, pausedAt = null, pausedMs = 0, not
           )}
         </div>
         <Card style={{ padding: 4, maxHeight: 520, overflowY: "auto", marginBottom: 14 }}>
-          {list.length === 0 && <div style={{ padding: 14, fontFamily: "Inter, sans-serif", fontSize: 13, color: COLORS.dim }}>{t.libNoResults}</div>}
+          {list.length === 0 && <div style={{ padding: 14, fontFamily: "var(--f-text)", fontSize: 13, color: COLORS.dim }}>{t.libNoResults}</div>}
           {list.map((ex, i) => (
             <div key={ex.key} onClick={() => addExercise(ex.key)} style={{ display: "flex", alignItems: "center", gap: 12, padding: "10px 12px", cursor: "pointer", borderBottom: i < list.length - 1 ? `1px solid ${COLORS.border}` : "none" }}>
               <BodyThumb ex={ex} />
-              <span style={{ fontFamily: "Inter, sans-serif", fontSize: 14, color: COLORS.text }}>{nameOf(ex)}</span>
+              <span style={{ fontFamily: "var(--f-text)", fontSize: 14, color: COLORS.text }}>{nameOf(ex)}</span>
             </div>
           ))}
         </Card>
@@ -6976,7 +6980,7 @@ function WorkoutSession({ t, lang, startedAt, pausedAt = null, pausedMs = 0, not
             setPicking(false);
             setReplaceIdx(null);
           }}
-          style={{ width: "100%", background: "transparent", border: `1px solid ${COLORS.border}`, color: COLORS.dim, borderRadius: 14, padding: "13px 18px", fontFamily: "Sora, sans-serif", fontWeight: 600, fontSize: 14, cursor: "pointer" }}
+          style={{ width: "100%", background: "transparent", border: `1px solid ${COLORS.border}`, color: COLORS.dim, borderRadius: 14, padding: "13px 18px", fontFamily: "var(--f-display)", fontWeight: 600, fontSize: 14, cursor: "pointer" }}
         >
           {t.back}
         </button>
@@ -6989,21 +6993,21 @@ function WorkoutSession({ t, lang, startedAt, pausedAt = null, pausedMs = 0, not
     return (
       <div data-workout-empty style={{ padding: "0 20px 24px" }}>
         <Card style={{ textAlign: "center", padding: "30px 18px 24px" }}>
-          <div style={{ fontFamily: "Sora, sans-serif", fontSize: 18, fontWeight: 700, color: COLORS.text }}>{t.emptyWorkoutTitle}</div>
-          <div style={{ fontFamily: "Inter, sans-serif", fontSize: 13.5, color: COLORS.dim, margin: "6px 0 20px" }}>{t.emptyWorkout}</div>
-          <button data-pick-first onClick={() => setPicking(true)} style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "center", gap: 8, background: COLORS.gold, color: COLORS.bg, border: "none", borderRadius: 14, padding: "15px 18px", fontFamily: "Sora, sans-serif", fontWeight: 700, fontSize: 15, cursor: "pointer" }}>
+          <div style={{ fontFamily: "var(--f-display)", fontSize: 18, fontWeight: 700, color: COLORS.text }}>{t.emptyWorkoutTitle}</div>
+          <div style={{ fontFamily: "var(--f-text)", fontSize: 13.5, color: COLORS.dim, margin: "6px 0 20px" }}>{t.emptyWorkout}</div>
+          <button data-pick-first onClick={() => setPicking(true)} style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "center", gap: 8, background: COLORS.gold, color: COLORS.bg, border: "none", borderRadius: 14, padding: "15px 18px", fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 15, cursor: "pointer" }}>
             <Plus size={18} />
             <span>{t.addExerciseBtn}</span>
           </button>
         </Card>
-        <div onClick={onDiscard} style={{ textAlign: "center", marginTop: 18, fontFamily: "Sora, sans-serif", fontSize: 13, fontWeight: 600, color: COLORS.dim, cursor: "pointer" }}>
+        <div onClick={onDiscard} style={{ textAlign: "center", marginTop: 18, fontFamily: "var(--f-display)", fontSize: 13, fontWeight: 600, color: COLORS.dim, cursor: "pointer" }}>
           {t.discardWorkout}
         </div>
       </div>
     );
   }
 
-  const head = { fontFamily: "Sora, sans-serif", fontSize: 10.5, fontWeight: 700, color: COLORS.dim, letterSpacing: 0.6, textTransform: "uppercase" };
+  const head = { fontFamily: "var(--f-display)", fontSize: 10.5, fontWeight: 700, color: COLORS.dim, letterSpacing: 0.6, textTransform: "uppercase" };
   const cellInput = (done) => ({ ...numInputStyle, width: "100%", boxSizing: "border-box", textAlign: "center", padding: "9px 4px", fontSize: 15, fontWeight: 600, background: done ? "transparent" : COLORS.raised, border: "1px solid " + (done ? "transparent" : COLORS.border) });
   const GRID = "34px 1fr 64px 56px 38px";
   return (
@@ -7011,9 +7015,9 @@ function WorkoutSession({ t, lang, startedAt, pausedAt = null, pausedMs = 0, not
       {/* Kopf: Trainingszeit + Pause links, Fertig rechts — wie bei den grossen Trainings-Apps */}
       <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 14 }}>
         <div style={{ flex: 1, display: "flex", alignItems: "center", gap: 10 }}>
-          <span data-workout-clock style={{ fontFamily: "Sora, sans-serif", fontSize: 26, fontWeight: 800, color: pausedAt ? COLORS.dim : COLORS.text, fontVariantNumeric: "tabular-nums" }}>{formatDuration(elapsedSec)}</span>
+          <span data-workout-clock style={{ fontFamily: "var(--f-display)", fontSize: 26, fontWeight: 800, color: pausedAt ? COLORS.dim : COLORS.text, fontVariantNumeric: "tabular-nums" }}>{formatDuration(elapsedSec)}</span>
           {notStarted ? (
-            <button data-workout-start onClick={() => { unlockAudio(); onTogglePause(); }} style={{ display: "inline-flex", alignItems: "center", gap: 6, background: COLORS.teal, color: "#fff", border: "none", borderRadius: 12, padding: "9px 16px", fontFamily: "Sora, sans-serif", fontWeight: 700, fontSize: 14, cursor: "pointer" }}>
+            <button data-workout-start onClick={() => { unlockAudio(); onTogglePause(); }} style={{ display: "inline-flex", alignItems: "center", gap: 6, background: COLORS.teal, color: "#fff", border: "none", borderRadius: 12, padding: "9px 16px", fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 14, cursor: "pointer" }}>
               <Play size={14} color="#fff" /> {t.wkStart}
             </button>
           ) : (
@@ -7022,25 +7026,25 @@ function WorkoutSession({ t, lang, startedAt, pausedAt = null, pausedMs = 0, not
           </div>
           )}
         </div>
-        <button data-workout-finish onClick={canFinish ? finish : onDiscard} style={{ background: COLORS.gold, color: COLORS.bg, border: "none", borderRadius: 12, padding: "10px 20px", fontFamily: "Sora, sans-serif", fontWeight: 700, fontSize: 14.5, cursor: "pointer" }}>
+        <button data-workout-finish onClick={canFinish ? finish : onDiscard} style={{ background: COLORS.gold, color: COLORS.bg, border: "none", borderRadius: 12, padding: "10px 20px", fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 14.5, cursor: "pointer" }}>
           {t.wkFinish}
         </button>
       </div>
 
-      {notStarted && <div data-workout-ready style={{ fontFamily: "Inter, sans-serif", fontSize: 12.5, color: COLORS.dim, margin: "-6px 0 14px" }}>{t.wkReady}</div>}
+      {notStarted && <div data-workout-ready style={{ fontFamily: "var(--f-text)", fontSize: 12.5, color: COLORS.dim, margin: "-6px 0 14px" }}>{t.wkReady}</div>}
       {/* Pause zwischen den Sätzen: eine schmale Leiste, startet beim Abhaken von selbst */}
       {restEnd ? (
         <div data-rest-bar style={{ position: "relative", overflow: "hidden", display: "flex", alignItems: "center", gap: 12, background: COLORS.raised, border: "1px solid " + COLORS.border, borderRadius: 12, padding: "9px 14px", marginBottom: 14 }}>
           <div style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: Math.min(100, (restLeft / Math.max(1, restDefault)) * 100) + "%", background: COLORS.goldSoft, transition: "width 1s linear" }} />
           <Timer size={16} color={COLORS.gold} style={{ position: "relative" }} />
-          <span style={{ position: "relative", flex: 1, fontFamily: "Sora, sans-serif", fontSize: 17, fontWeight: 800, color: COLORS.text, fontVariantNumeric: "tabular-nums" }}>
+          <span style={{ position: "relative", flex: 1, fontFamily: "var(--f-display)", fontSize: 17, fontWeight: 800, color: COLORS.text, fontVariantNumeric: "tabular-nums" }}>
             {t.restTitle} {Math.floor(restLeft / 60)}:{String(restLeft % 60).padStart(2, "0")}
           </span>
-          <span onClick={() => setRestEnd((e) => e + 30000)} style={{ position: "relative", fontFamily: "Sora, sans-serif", fontSize: 13, fontWeight: 700, color: COLORS.gold, cursor: "pointer" }}>+30 s</span>
-          <span onClick={() => setRestEnd(null)} style={{ position: "relative", fontFamily: "Sora, sans-serif", fontSize: 13, fontWeight: 600, color: COLORS.dim, cursor: "pointer" }}>{t.restSkip}</span>
+          <span onClick={() => setRestEnd((e) => e + 30000)} style={{ position: "relative", fontFamily: "var(--f-display)", fontSize: 13, fontWeight: 700, color: COLORS.gold, cursor: "pointer" }}>+30 s</span>
+          <span onClick={() => setRestEnd(null)} style={{ position: "relative", fontFamily: "var(--f-display)", fontSize: 13, fontWeight: 600, color: COLORS.dim, cursor: "pointer" }}>{t.restSkip}</span>
         </div>
       ) : restDoneUntil > now ? (
-        <div style={{ textAlign: "center", background: COLORS.goldSoft, border: "1px solid " + COLORS.gold, borderRadius: 12, padding: "9px 14px", marginBottom: 14, fontFamily: "Sora, sans-serif", fontSize: 13.5, fontWeight: 700, color: COLORS.gold }}>{t.restDone}</div>
+        <div style={{ textAlign: "center", background: COLORS.goldSoft, border: "1px solid " + COLORS.gold, borderRadius: 12, padding: "9px 14px", marginBottom: 14, fontFamily: "var(--f-display)", fontSize: 13.5, fontWeight: 700, color: COLORS.gold }}>{t.restDone}</div>
       ) : null}
 
       {entries.map((en, ei) => {
@@ -7057,24 +7061,24 @@ function WorkoutSession({ t, lang, startedAt, pausedAt = null, pausedMs = 0, not
             {/* Übungskopf: Bild + Name, rechts das "⋯"-Menü */}
             <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 8 }}>
               {ex && <BodyThumb ex={ex} small />}
-              <span style={{ flex: 1, minWidth: 0, fontFamily: "Sora, sans-serif", fontSize: 16, fontWeight: 700, color: COLORS.gold }}>{ex ? nameOf(ex) : en.key}</span>
-              <div data-ex-menu onClick={() => setMenuFor(menuFor === ei ? null : ei)} aria-label="More" style={{ width: 34, height: 30, borderRadius: 9, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", background: menuFor === ei ? COLORS.raised : "transparent", color: COLORS.dim, fontFamily: "Sora, sans-serif", fontSize: 18, fontWeight: 800, letterSpacing: 1 }}>
+              <span style={{ flex: 1, minWidth: 0, fontFamily: "var(--f-display)", fontSize: 16, fontWeight: 700, color: COLORS.gold }}>{ex ? nameOf(ex) : en.key}</span>
+              <div data-ex-menu onClick={() => setMenuFor(menuFor === ei ? null : ei)} aria-label="More" style={{ width: 34, height: 30, borderRadius: 9, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", background: menuFor === ei ? COLORS.raised : "transparent", color: COLORS.dim, fontFamily: "var(--f-display)", fontSize: 18, fontWeight: 800, letterSpacing: 1 }}>
                 ⋯
               </div>
             </div>
             {menuFor === ei && (
               <div data-ex-menu-open style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 10 }}>
-                <span onClick={() => { setMenuFor(null); setReplaceIdx(ei); setPicking(true); }} style={{ padding: "7px 12px", borderRadius: 999, cursor: "pointer", background: COLORS.raised, border: "1px solid " + COLORS.border, fontFamily: "Sora, sans-serif", fontSize: 12.5, fontWeight: 600, color: COLORS.text }}>⇄ {t.exReplace}</span>
+                <span onClick={() => { setMenuFor(null); setReplaceIdx(ei); setPicking(true); }} style={{ padding: "7px 12px", borderRadius: 999, cursor: "pointer", background: COLORS.raised, border: "1px solid " + COLORS.border, fontFamily: "var(--f-display)", fontSize: 12.5, fontWeight: 600, color: COLORS.text }}>⇄ {t.exReplace}</span>
                 {ei > 0 && !en.cardio && !entries[ei - 1].cardio && (
-                  <span onClick={() => { setMenuFor(null); toggleSuperset(ei); }} style={{ padding: "7px 12px", borderRadius: 999, cursor: "pointer", background: en.ss ? COLORS.gold : COLORS.raised, border: "1px solid " + (en.ss ? COLORS.gold : COLORS.border), fontFamily: "Sora, sans-serif", fontSize: 12.5, fontWeight: 600, color: en.ss ? COLORS.bg : COLORS.text }}>{t.superset}</span>
+                  <span onClick={() => { setMenuFor(null); toggleSuperset(ei); }} style={{ padding: "7px 12px", borderRadius: 999, cursor: "pointer", background: en.ss ? COLORS.gold : COLORS.raised, border: "1px solid " + (en.ss ? COLORS.gold : COLORS.border), fontFamily: "var(--f-display)", fontSize: 12.5, fontWeight: 600, color: en.ss ? COLORS.bg : COLORS.text }}>{t.superset}</span>
                 )}
-                <span onClick={() => { setMenuFor(null); removeEntry(ei); }} style={{ padding: "7px 12px", borderRadius: 999, cursor: "pointer", background: COLORS.raised, border: "1px solid " + COLORS.border, fontFamily: "Sora, sans-serif", fontSize: 12.5, fontWeight: 600, color: COLORS.coral }}>{t.wkRemoveEx}</span>
+                <span onClick={() => { setMenuFor(null); removeEntry(ei); }} style={{ padding: "7px 12px", borderRadius: 999, cursor: "pointer", background: COLORS.raised, border: "1px solid " + COLORS.border, fontFamily: "var(--f-display)", fontSize: 12.5, fontWeight: 600, color: COLORS.coral }}>{t.wkRemoveEx}</span>
               </div>
             )}
 
             {/* Vorschlag: eine dezente Zeile statt eines Kastens */}
             {sug && (
-              <div data-suggest onClick={() => useSuggestion(ei, sug)} style={{ display: "flex", alignItems: "center", gap: 6, margin: "0 0 8px", cursor: "pointer", fontFamily: "Inter, sans-serif", fontSize: 12.5, color: COLORS.dim }}>
+              <div data-suggest onClick={() => useSuggestion(ei, sug)} style={{ display: "flex", alignItems: "center", gap: 6, margin: "0 0 8px", cursor: "pointer", fontFamily: "var(--f-text)", fontSize: 12.5, color: COLORS.dim }}>
                 <Lightbulb size={13} color={COLORS.gold} />
                 <span>{t.wkSuggestShort}: <b style={{ color: COLORS.text }}>{sug.weight > 0 ? dec(sug.weight) + " kg × " : ""}{sug.reps}</b></span>
                 <span style={{ color: COLORS.gold, fontWeight: 700 }}>· {t.suggestUse}</span>
@@ -7084,7 +7088,7 @@ function WorkoutSession({ t, lang, startedAt, pausedAt = null, pausedMs = 0, not
               const alts = varietyAlternatives(EXERCISE_LIBRARY, en.key, entries.map((e) => e.key));
               if (!alts.length) return null;
               return (
-                <div data-variety style={{ margin: "0 0 8px", fontFamily: "Inter, sans-serif", fontSize: 11.5, color: COLORS.dim }}>
+                <div data-variety style={{ margin: "0 0 8px", fontFamily: "var(--f-text)", fontSize: 11.5, color: COLORS.dim }}>
                   {t.varietyHint}{" "}
                   {alts.map((a, i) => (
                     <span key={a.key}>
@@ -7115,8 +7119,8 @@ function WorkoutSession({ t, lang, startedAt, pausedAt = null, pausedMs = 0, not
                   return (
                     <div key={si} data-set-row={s.done ? "done" : "open"} style={{ display: "grid", gridTemplateColumns: GRID, gap: 6, alignItems: "center", padding: "4px 4px", marginBottom: 4, borderRadius: 10, background: s.done ? "rgba(44,196,190,0.16)" : "transparent" }}>
                       {/* Satznummer antippen entfernt den Satz (wie bei Strong/Hevy über die Nummer) */}
-                      <span onClick={() => removeSet(ei, si)} title="×" style={{ fontFamily: "Sora, sans-serif", fontSize: 14, fontWeight: 700, color: COLORS.text, textAlign: "center", cursor: "pointer" }}>{si + 1}</span>
-                      <span style={{ fontFamily: "Inter, sans-serif", fontSize: 12.5, color: COLORS.dim, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                      <span onClick={() => removeSet(ei, si)} title="×" style={{ fontFamily: "var(--f-display)", fontSize: 14, fontWeight: 700, color: COLORS.text, textAlign: "center", cursor: "pointer" }}>{si + 1}</span>
+                      <span style={{ fontFamily: "var(--f-text)", fontSize: 12.5, color: COLORS.dim, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
                         {p ? (p.weight > 0 ? dec(p.weight) + " × " : "") + p.reps : "—"}
                       </span>
                       <input type="text" inputMode="decimal" value={s.weight} placeholder={s.pw || "0"} onFocus={(e) => e.target.select()} onChange={(e) => updateSet(ei, si, "weight", e.target.value)} style={cellInput(s.done)} />
@@ -7127,7 +7131,7 @@ function WorkoutSession({ t, lang, startedAt, pausedAt = null, pausedMs = 0, not
                     </div>
                   );
                 })}
-                <div data-add-set onClick={() => addSet(ei)} style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 6, marginTop: 4, padding: "9px 0", borderRadius: 10, background: COLORS.raised, cursor: "pointer", fontFamily: "Sora, sans-serif", fontSize: 13, fontWeight: 600, color: COLORS.text }}>
+                <div data-add-set onClick={() => addSet(ei)} style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 6, marginTop: 4, padding: "9px 0", borderRadius: 10, background: COLORS.raised, cursor: "pointer", fontFamily: "var(--f-display)", fontSize: 13, fontWeight: 600, color: COLORS.text }}>
                   <Plus size={14} /> {t.addSet}
                 </div>
               </>
@@ -7138,17 +7142,17 @@ function WorkoutSession({ t, lang, startedAt, pausedAt = null, pausedMs = 0, not
 
       {/* Pausenzeit: ein Knopf, der durch die Zeiten schaltet (statt fünf Knöpfe) */}
       <div style={{ display: "flex", justifyContent: "center", marginBottom: 12 }}>
-        <span data-rest-cycle onClick={restCycle} style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "7px 14px", borderRadius: 999, cursor: "pointer", background: COLORS.raised, border: "1px solid " + COLORS.border, fontFamily: "Sora, sans-serif", fontSize: 12.5, fontWeight: 600, color: COLORS.dim }}>
+        <span data-rest-cycle onClick={restCycle} style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "7px 14px", borderRadius: 999, cursor: "pointer", background: COLORS.raised, border: "1px solid " + COLORS.border, fontFamily: "var(--f-display)", fontSize: 12.5, fontWeight: 600, color: COLORS.dim }}>
           <Timer size={13} /> {t.restTitle}: {restDefault ? restDefault + " s" : t.restOff}
         </span>
       </div>
 
       <div data-add-exercise onClick={() => setPicking(true)} style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 8, background: COLORS.goldSoft, border: "1px solid " + COLORS.gold, borderRadius: 14, padding: "14px 14px", marginBottom: 14, cursor: "pointer" }}>
         <Plus size={17} color={COLORS.gold} />
-        <span style={{ fontFamily: "Sora, sans-serif", fontSize: 14.5, fontWeight: 700, color: COLORS.gold }}>{t.addExerciseBtn}</span>
+        <span style={{ fontFamily: "var(--f-display)", fontSize: 14.5, fontWeight: 700, color: COLORS.gold }}>{t.addExerciseBtn}</span>
       </div>
-      {!canFinish && <div style={{ textAlign: "center", marginBottom: 8, fontFamily: "Inter, sans-serif", fontSize: 12, color: COLORS.dim, lineHeight: 1.45 }}>{t.workoutNothingToSave}</div>}
-      <div onClick={onDiscard} style={{ textAlign: "center", marginTop: 6, fontFamily: "Sora, sans-serif", fontSize: 13, fontWeight: 600, color: COLORS.coral, cursor: "pointer" }}>
+      {!canFinish && <div style={{ textAlign: "center", marginBottom: 8, fontFamily: "var(--f-text)", fontSize: 12, color: COLORS.dim, lineHeight: 1.45 }}>{t.workoutNothingToSave}</div>}
+      <div onClick={onDiscard} style={{ textAlign: "center", marginTop: 6, fontFamily: "var(--f-display)", fontSize: 13, fontWeight: 600, color: COLORS.coral, cursor: "pointer" }}>
         {t.discardWorkout}
       </div>
     </div>
@@ -7446,18 +7450,18 @@ function Celebration({ t, data, onClose }) {
           <div style={{ display: "flex", justifyContent: "center", marginBottom: 6 }}>
             <SproutMascot mood="weak" size={140} />
           </div>
-          <div style={{ fontFamily: "Sora, sans-serif", fontSize: 20, fontWeight: 800, color: COLORS.text, margin: "4px 0 8px" }}>{t.streakLostTitle}</div>
-          <div style={{ fontFamily: "Inter, sans-serif", fontSize: 14, color: COLORS.dim, lineHeight: 1.5 }}>{t.streakLostMsg.replace("{n}", data.days)}</div>
+          <div style={{ fontFamily: "var(--f-display)", fontSize: 20, fontWeight: 800, color: COLORS.text, margin: "4px 0 8px" }}>{t.streakLostTitle}</div>
+          <div style={{ fontFamily: "var(--f-text)", fontSize: 14, color: COLORS.dim, lineHeight: 1.5 }}>{t.streakLostMsg.replace("{n}", data.days)}</div>
           <button
             onClick={() => {
               onClose();
               if (data.onStart) data.onStart();
             }}
-            style={{ width: "100%", marginTop: 18, background: COLORS.gold, color: COLORS.bg, border: "none", borderRadius: 14, padding: "14px 18px", fontFamily: "Sora, sans-serif", fontWeight: 700, fontSize: 14.5, cursor: "pointer" }}
+            style={{ width: "100%", marginTop: 18, background: COLORS.gold, color: COLORS.bg, border: "none", borderRadius: 14, padding: "14px 18px", fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 14.5, cursor: "pointer" }}
           >
             {t.streakLostCta}
           </button>
-          <button onClick={onClose} style={{ width: "100%", marginTop: 8, background: "transparent", color: COLORS.dim, border: "none", padding: "10px 18px", fontFamily: "Inter, sans-serif", fontWeight: 600, fontSize: 13.5, cursor: "pointer" }}>
+          <button onClick={onClose} style={{ width: "100%", marginTop: 8, background: "transparent", color: COLORS.dim, border: "none", padding: "10px 18px", fontFamily: "var(--f-text)", fontWeight: 600, fontSize: 13.5, cursor: "pointer" }}>
             {t.streakLostLater}
           </button>
         </div>
@@ -7471,10 +7475,10 @@ function Celebration({ t, data, onClose }) {
         <div onClick={onClose} style={{ position: "fixed", inset: 0, background: "rgba(22,26,29,0.55)", zIndex: 1000, display: "flex", alignItems: "center", justifyContent: "center", padding: 24 }}>
           <div onClick={(e) => e.stopPropagation()} style={{ background: COLORS.bg, borderRadius: 24, padding: "28px 24px", width: "100%", maxWidth: 340, textAlign: "center" }}>
             <div style={{ display: "flex", justifyContent: "center", marginBottom: 8 }}><Flame size={52} color={COLORS.gold} /></div>
-            <div style={{ fontFamily: "Sora, sans-serif", fontSize: 44, fontWeight: 800, color: COLORS.gold, lineHeight: 1 }}>{data.days}</div>
-            <div style={{ fontFamily: "Sora, sans-serif", fontSize: 20, fontWeight: 800, color: COLORS.text, margin: "6px 0 10px" }}>{t.streakCelebrateTitle}</div>
-            <div style={{ fontFamily: "Inter, sans-serif", fontSize: 14, color: COLORS.dim, lineHeight: 1.5 }}>{t["streakMsg" + data.days]}</div>
-            <button onClick={onClose} style={{ width: "100%", marginTop: 20, background: COLORS.gold, color: COLORS.bg, border: "none", borderRadius: 14, padding: "14px 18px", fontFamily: "Sora, sans-serif", fontWeight: 700, fontSize: 14.5, cursor: "pointer" }}>
+            <div style={{ fontFamily: "var(--f-display)", fontSize: 44, fontWeight: 800, color: COLORS.gold, lineHeight: 1 }}>{data.days}</div>
+            <div style={{ fontFamily: "var(--f-display)", fontSize: 20, fontWeight: 800, color: COLORS.text, margin: "6px 0 10px" }}>{t.streakCelebrateTitle}</div>
+            <div style={{ fontFamily: "var(--f-text)", fontSize: 14, color: COLORS.dim, lineHeight: 1.5 }}>{t["streakMsg" + data.days]}</div>
+            <button onClick={onClose} style={{ width: "100%", marginTop: 20, background: COLORS.gold, color: COLORS.bg, border: "none", borderRadius: 14, padding: "14px 18px", fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 14.5, cursor: "pointer" }}>
               {t.celebrateClose}
             </button>
           </div>
@@ -7489,12 +7493,12 @@ function Celebration({ t, data, onClose }) {
           <div style={{ width: 84, height: 84, borderRadius: "50%", background: "rgba(226,105,79,0.14)", margin: "0 auto 14px", display: "flex", alignItems: "center", justifyContent: "center" }}>
             <Frown size={46} color={COLORS.coral} />
           </div>
-          <div style={{ fontFamily: "Sora, sans-serif", fontSize: 20, fontWeight: 800, color: COLORS.text, marginBottom: 8 }}>{t.motivationTitle}</div>
+          <div style={{ fontFamily: "var(--f-display)", fontSize: 20, fontWeight: 800, color: COLORS.text, marginBottom: 8 }}>{t.motivationTitle}</div>
           {data.lines.map((l, i) => (
-            <div key={i} style={{ fontFamily: "Sora, sans-serif", fontSize: 13.5, fontWeight: 600, color: COLORS.dim, marginBottom: 4 }}>{l}</div>
+            <div key={i} style={{ fontFamily: "var(--f-display)", fontSize: 13.5, fontWeight: 600, color: COLORS.dim, marginBottom: 4 }}>{l}</div>
           ))}
-          <div style={{ fontFamily: "Inter, sans-serif", fontSize: 14, color: COLORS.text, lineHeight: 1.5, marginTop: 10 }}>{data.message}</div>
-          <button onClick={onClose} style={{ width: "100%", marginTop: 20, background: COLORS.gold, color: COLORS.bg, border: "none", borderRadius: 14, padding: "14px 18px", fontFamily: "Sora, sans-serif", fontWeight: 700, fontSize: 14.5, cursor: "pointer" }}>
+          <div style={{ fontFamily: "var(--f-text)", fontSize: 14, color: COLORS.text, lineHeight: 1.5, marginTop: 10 }}>{data.message}</div>
+          <button onClick={onClose} style={{ width: "100%", marginTop: 20, background: COLORS.gold, color: COLORS.bg, border: "none", borderRadius: 14, padding: "14px 18px", fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 14.5, cursor: "pointer" }}>
             {t.motivationClose}
           </button>
         </div>
@@ -7508,18 +7512,18 @@ function Celebration({ t, data, onClose }) {
       <div onClick={(e) => e.stopPropagation()} style={{ background: COLORS.bg, borderRadius: 24, padding: "28px 24px", width: "100%", maxWidth: 340, textAlign: "center" }}>
         {/* Rekord-Feier bewusst mit Emoji — ausdrücklicher Wunsch des Betreibers (21.11.) */}
         <div style={{ fontSize: 58, lineHeight: 1, marginBottom: 12 }}>🏆</div>
-        <div style={{ fontFamily: "Sora, sans-serif", fontSize: 22, fontWeight: 800, color: COLORS.text, marginBottom: 6 }}>{t.celebrateTitle} 🎉</div>
-        <div style={{ fontFamily: "Inter, sans-serif", fontSize: 13.5, color: COLORS.dim, marginBottom: 14 }}>{t.celebrateSub}</div>
+        <div style={{ fontFamily: "var(--f-display)", fontSize: 22, fontWeight: 800, color: COLORS.text, marginBottom: 6 }}>{t.celebrateTitle} 🎉</div>
+        <div style={{ fontFamily: "var(--f-text)", fontSize: 13.5, color: COLORS.dim, marginBottom: 14 }}>{t.celebrateSub}</div>
         {data.lines.map((l, i) => (
-          <div key={i} style={{ fontFamily: "Sora, sans-serif", fontSize: 15, fontWeight: 700, color: COLORS.gold, marginBottom: 4 }}>{l}</div>
+          <div key={i} style={{ fontFamily: "var(--f-display)", fontSize: 15, fontWeight: 700, color: COLORS.gold, marginBottom: 4 }}>{l}</div>
         ))}
         {data.reward ? (
           <div style={{ marginTop: 14, padding: "12px 14px", borderRadius: 14, background: COLORS.surface, border: "1px solid " + COLORS.border }}>
-            <div style={{ fontFamily: "Inter, sans-serif", fontSize: 11.5, color: COLORS.dim }}>{t.celebrateReward}</div>
-            <div style={{ fontFamily: "Sora, sans-serif", fontSize: 15, fontWeight: 700, color: COLORS.text, marginTop: 2 }}>{data.reward}</div>
+            <div style={{ fontFamily: "var(--f-text)", fontSize: 11.5, color: COLORS.dim }}>{t.celebrateReward}</div>
+            <div style={{ fontFamily: "var(--f-display)", fontSize: 15, fontWeight: 700, color: COLORS.text, marginTop: 2 }}>{data.reward}</div>
           </div>
         ) : null}
-        <button onClick={onClose} style={{ width: "100%", marginTop: 20, background: COLORS.gold, color: COLORS.bg, border: "none", borderRadius: 14, padding: "14px 18px", fontFamily: "Sora, sans-serif", fontWeight: 700, fontSize: 14.5, cursor: "pointer" }}>
+        <button onClick={onClose} style={{ width: "100%", marginTop: 20, background: COLORS.gold, color: COLORS.bg, border: "none", borderRadius: 14, padding: "14px 18px", fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 14.5, cursor: "pointer" }}>
           {t.celebrateClose}
         </button>
       </div>
@@ -7560,18 +7564,18 @@ function RecordsScreen({ t, lang, personalBests, cardioBests, workoutHistory, cu
 
   return (
     <div style={{ padding: "0 20px 24px" }}>
-      <div style={{ fontFamily: "Sora, sans-serif", fontSize: 13, fontWeight: 600, color: COLORS.dim, marginBottom: 10 }}>{t.recordsAuto}</div>
+      <div style={{ fontFamily: "var(--f-display)", fontSize: 13, fontWeight: 600, color: COLORS.dim, marginBottom: 10 }}>{t.recordsAuto}</div>
       <Card style={{ marginBottom: 18 }}>
         {strength.length === 0 && cardio.length === 0 ? (
-          <div style={{ fontFamily: "Inter, sans-serif", fontSize: 13, color: COLORS.dim }}>{t.recordsEmpty}</div>
+          <div style={{ fontFamily: "var(--f-text)", fontSize: 13, color: COLORS.dim }}>{t.recordsEmpty}</div>
         ) : (
           <>
             {strength.map((r) => (
               <div key={r.key}>
                 <div style={rowStyle}>
-                  <span style={{ fontFamily: "Inter, sans-serif", fontSize: 14, color: COLORS.text }}>{nameOf(r.key)}</span>
+                  <span style={{ fontFamily: "var(--f-text)", fontSize: 14, color: COLORS.text }}>{nameOf(r.key)}</span>
                   <span style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                    <span style={{ fontFamily: "Sora, sans-serif", fontSize: 13.5, fontWeight: 700, color: COLORS.gold, textAlign: "right" }}>
+                    <span style={{ fontFamily: "var(--f-display)", fontSize: 13.5, fontWeight: 700, color: COLORS.gold, textAlign: "right" }}>
                       {fmtNum(r.best)} kg{repsAt(r.key, r.best) ? " × " + repsAt(r.key, r.best) : ""}
                     </span>
                     <span data-fix-best={r.key} onClick={() => { setEditKey(editKey === "s:" + r.key ? null : "s:" + r.key); setEditVal(String(r.best)); }} style={{ cursor: "pointer", display: "flex" }}><Pencil size={13} color={COLORS.dim} /></span>
@@ -7580,7 +7584,7 @@ function RecordsScreen({ t, lang, personalBests, cardioBests, workoutHistory, cu
                 {editKey === "s:" + r.key && (
                   <div style={{ display: "flex", gap: 8, padding: "8px 0" }}>
                     <input type="text" inputMode="decimal" value={editVal} onChange={(e) => setEditVal(e.target.value)} style={{ ...numInputStyle, flex: 1, minWidth: 0 }} />
-                    <button onClick={() => { const v = parseFloat(String(editVal).replace(",", ".")); if (v >= 0) { onFixBest(r.key, v, "strength"); setEditKey(null); } }} style={{ background: COLORS.gold, color: COLORS.bg, border: "none", borderRadius: 10, padding: "0 14px", fontFamily: "Sora, sans-serif", fontWeight: 700, fontSize: 13, cursor: "pointer" }}>{t.stepsSave}</button>
+                    <button onClick={() => { const v = parseFloat(String(editVal).replace(",", ".")); if (v >= 0) { onFixBest(r.key, v, "strength"); setEditKey(null); } }} style={{ background: COLORS.gold, color: COLORS.bg, border: "none", borderRadius: 10, padding: "0 14px", fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 13, cursor: "pointer" }}>{t.stepsSave}</button>
                     <button onClick={() => { onFixBest(r.key, 0, "strength"); setEditKey(null); }} style={{ background: COLORS.raised, color: COLORS.coral, border: "1px solid " + COLORS.border, borderRadius: 10, padding: "0 10px", cursor: "pointer", display: "flex", alignItems: "center" }}><Trash2 size={14} /></button>
                   </div>
                 )}
@@ -7589,16 +7593,16 @@ function RecordsScreen({ t, lang, personalBests, cardioBests, workoutHistory, cu
             {cardio.map((r) => (
               <div key={r.key}>
                 <div style={rowStyle}>
-                  <span style={{ fontFamily: "Inter, sans-serif", fontSize: 14, color: COLORS.text }}>{nameOf(r.key)} · {t.cardioLongest}</span>
+                  <span style={{ fontFamily: "var(--f-text)", fontSize: 14, color: COLORS.text }}>{nameOf(r.key)} · {t.cardioLongest}</span>
                   <span style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                    <span style={{ fontFamily: "Sora, sans-serif", fontSize: 13.5, fontWeight: 700, color: COLORS.gold }}>{fmtNum(r.best)} min</span>
+                    <span style={{ fontFamily: "var(--f-display)", fontSize: 13.5, fontWeight: 700, color: COLORS.gold }}>{fmtNum(r.best)} min</span>
                     <span data-fix-cardio={r.key} onClick={() => { setEditKey(editKey === "c:" + r.key ? null : "c:" + r.key); setEditVal(String(r.best)); }} style={{ cursor: "pointer", display: "flex" }}><Pencil size={13} color={COLORS.dim} /></span>
                   </span>
                 </div>
                 {editKey === "c:" + r.key && (
                   <div style={{ display: "flex", gap: 8, padding: "8px 0" }}>
                     <input type="text" inputMode="decimal" value={editVal} onChange={(e) => setEditVal(e.target.value)} style={{ ...numInputStyle, flex: 1, minWidth: 0 }} />
-                    <button onClick={() => { const v = parseFloat(String(editVal).replace(",", ".")); if (v >= 0) { onFixBest(r.key, v, "cardio"); setEditKey(null); } }} style={{ background: COLORS.gold, color: COLORS.bg, border: "none", borderRadius: 10, padding: "0 14px", fontFamily: "Sora, sans-serif", fontWeight: 700, fontSize: 13, cursor: "pointer" }}>{t.stepsSave}</button>
+                    <button onClick={() => { const v = parseFloat(String(editVal).replace(",", ".")); if (v >= 0) { onFixBest(r.key, v, "cardio"); setEditKey(null); } }} style={{ background: COLORS.gold, color: COLORS.bg, border: "none", borderRadius: 10, padding: "0 14px", fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 13, cursor: "pointer" }}>{t.stepsSave}</button>
                     <button onClick={() => { onFixBest(r.key, 0, "cardio"); setEditKey(null); }} style={{ background: COLORS.raised, color: COLORS.coral, border: "1px solid " + COLORS.border, borderRadius: 10, padding: "0 10px", cursor: "pointer", display: "flex", alignItems: "center" }}><Trash2 size={14} /></button>
                   </div>
                 )}
@@ -7609,8 +7613,8 @@ function RecordsScreen({ t, lang, personalBests, cardioBests, workoutHistory, cu
       </Card>
 
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
-        <span style={{ fontFamily: "Sora, sans-serif", fontSize: 13, fontWeight: 600, color: COLORS.dim }}>{t.recordsCustom}</span>
-        <span onClick={() => setAdding(!adding)} style={{ fontFamily: "Sora, sans-serif", fontSize: 12.5, fontWeight: 600, color: COLORS.gold, cursor: "pointer" }}>+ {t.recordsAdd}</span>
+        <span style={{ fontFamily: "var(--f-display)", fontSize: 13, fontWeight: 600, color: COLORS.dim }}>{t.recordsCustom}</span>
+        <span onClick={() => setAdding(!adding)} style={{ fontFamily: "var(--f-display)", fontSize: 12.5, fontWeight: 600, color: COLORS.gold, cursor: "pointer" }}>+ {t.recordsAdd}</span>
       </div>
 
       {adding && (
@@ -7625,7 +7629,7 @@ function RecordsScreen({ t, lang, personalBests, cardioBests, workoutHistory, cu
             <Chip label={t.recordLower} active={form.lower} onClick={() => setForm({ ...form, lower: true })} />
           </div>
           <input value={form.reward} onChange={(e) => setForm({ ...form, reward: e.target.value })} placeholder={t.recordReward} style={{ ...numInputStyle, width: "100%", boxSizing: "border-box", marginBottom: 10 }} />
-          <button onClick={create} style={{ width: "100%", background: COLORS.gold, color: COLORS.bg, border: "none", borderRadius: 12, padding: "12px 16px", fontFamily: "Sora, sans-serif", fontWeight: 700, fontSize: 14, cursor: "pointer" }}>
+          <button onClick={create} style={{ width: "100%", background: COLORS.gold, color: COLORS.bg, border: "none", borderRadius: 12, padding: "12px 16px", fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 14, cursor: "pointer" }}>
             {t.recordCreate}
           </button>
         </Card>
@@ -7636,9 +7640,9 @@ function RecordsScreen({ t, lang, personalBests, cardioBests, workoutHistory, cu
         return (
           <Card key={r.id} style={{ marginBottom: 12 }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 4 }}>
-              <span style={{ fontFamily: "Sora, sans-serif", fontSize: 15, fontWeight: 700, color: COLORS.text }}>{r.name}</span>
+              <span style={{ fontFamily: "var(--f-display)", fontSize: 15, fontWeight: 700, color: COLORS.text }}>{r.name}</span>
               <span style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                <span style={{ fontFamily: "Sora, sans-serif", fontSize: 16, fontWeight: 700, color: COLORS.gold }}>{fmtNum(r.best)} {r.unit}</span>
+                <span style={{ fontFamily: "var(--f-display)", fontSize: 16, fontWeight: 700, color: COLORS.gold }}>{fmtNum(r.best)} {r.unit}</span>
                 <span data-edit-record={r.id} onClick={() => { const open = editKey === "r:" + r.id; setEditKey(open ? null : "r:" + r.id); setEditName(r.name); setEditVal(String(r.best)); setEditReward(r.reward || ""); }} style={{ cursor: "pointer", display: "flex" }}><Pencil size={14} color={COLORS.dim} /></span>
               </span>
             </div>
@@ -7650,12 +7654,12 @@ function RecordsScreen({ t, lang, personalBests, cardioBests, workoutHistory, cu
                   <input value={editReward} onChange={(e) => setEditReward(e.target.value)} placeholder={t.recordReward} style={{ ...numInputStyle, flex: 1.4, minWidth: 0 }} />
                 </div>
                 <div style={{ display: "flex", gap: 8 }}>
-                  <button onClick={() => { const v = parseFloat(String(editVal).replace(",", ".")); onEditCustom(r.id, { name: editName.trim() || r.name, best: v > 0 ? v : r.best, reward: editReward.trim() }); setEditKey(null); }} style={{ flex: 1, background: COLORS.gold, color: COLORS.bg, border: "none", borderRadius: 10, padding: "10px 14px", fontFamily: "Sora, sans-serif", fontWeight: 700, fontSize: 13, cursor: "pointer" }}>{t.stepsSave}</button>
-                  <button onClick={() => { onDeleteCustom(r.id); setEditKey(null); }} style={{ background: COLORS.raised, color: COLORS.coral, border: "1px solid " + COLORS.border, borderRadius: 10, padding: "0 14px", fontFamily: "Sora, sans-serif", fontWeight: 700, fontSize: 13, cursor: "pointer" }}>{t.delete}</button>
+                  <button onClick={() => { const v = parseFloat(String(editVal).replace(",", ".")); onEditCustom(r.id, { name: editName.trim() || r.name, best: v > 0 ? v : r.best, reward: editReward.trim() }); setEditKey(null); }} style={{ flex: 1, background: COLORS.gold, color: COLORS.bg, border: "none", borderRadius: 10, padding: "10px 14px", fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 13, cursor: "pointer" }}>{t.stepsSave}</button>
+                  <button onClick={() => { onDeleteCustom(r.id); setEditKey(null); }} style={{ background: COLORS.raised, color: COLORS.coral, border: "1px solid " + COLORS.border, borderRadius: 10, padding: "0 14px", fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 13, cursor: "pointer" }}>{t.delete}</button>
                 </div>
               </div>
             )}
-            {r.reward ? <div style={{ fontFamily: "Inter, sans-serif", fontSize: 12, color: COLORS.dim, marginBottom: 8 }}>{r.reward}</div> : null}
+            {r.reward ? <div style={{ fontFamily: "var(--f-text)", fontSize: 12, color: COLORS.dim, marginBottom: 8 }}>{r.reward}</div> : null}
             {pts.length >= 2 && <LineChart points={pts} color={COLORS.gold} unit={r.unit} height={120} />}
             <input value={inputs["rw" + r.id] || ""} onChange={(e) => setInputs({ ...inputs, ["rw" + r.id]: e.target.value })} placeholder={t.recordRewardNow} style={{ ...numInputStyle, width: "100%", boxSizing: "border-box", marginTop: 10 }} />
             <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
@@ -7668,7 +7672,7 @@ function RecordsScreen({ t, lang, personalBests, cardioBests, workoutHistory, cu
                     setInputs({ ...inputs, [r.id]: "", ["rw" + r.id]: "" });
                   }
                 }}
-                style={{ background: COLORS.gold, color: COLORS.bg, border: "none", borderRadius: 10, padding: "0 16px", fontFamily: "Sora, sans-serif", fontWeight: 700, fontSize: 13, cursor: "pointer" }}
+                style={{ background: COLORS.gold, color: COLORS.bg, border: "none", borderRadius: 10, padding: "0 16px", fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 13, cursor: "pointer" }}
               >
                 {t.stepsSave}
               </button>
@@ -7696,30 +7700,30 @@ function WorkoutSummary({ t, lang, summary, onDone, onDifficulty = () => {} }) {
       <div style={{ width: 72, height: 72, borderRadius: "50%", background: COLORS.goldSoft, margin: "10px auto 20px", display: "flex", alignItems: "center", justifyContent: "center" }}>
         {prExercises.length > 0 ? <Laugh size={38} color={COLORS.gold} /> : <Award size={30} color={COLORS.gold} />}
       </div>
-      <h2 style={{ fontFamily: "Sora, sans-serif", fontSize: 22, fontWeight: 700, color: COLORS.text, margin: "0 0 24px" }}>{t.workoutDone}</h2>
+      <h2 style={{ fontFamily: "var(--f-display)", fontSize: 22, fontWeight: 700, color: COLORS.text, margin: "0 0 24px" }}>{t.workoutDone}</h2>
 
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, marginBottom: 18, textAlign: "left" }}>
         <Card>
           <Timer size={17} color={COLORS.teal} />
-          <div style={{ fontFamily: "Sora, sans-serif", fontSize: 20, fontWeight: 700, color: COLORS.text, marginTop: 8 }}>{formatDuration(summary?.durationSec)}</div>
-          <div style={{ fontFamily: "Inter, sans-serif", fontSize: 12, color: COLORS.dim, marginTop: 2 }}>{t.duration}</div>
+          <div style={{ fontFamily: "var(--f-display)", fontSize: 20, fontWeight: 700, color: COLORS.text, marginTop: 8 }}>{formatDuration(summary?.durationSec)}</div>
+          <div style={{ fontFamily: "var(--f-text)", fontSize: 12, color: COLORS.dim, marginTop: 2 }}>{t.duration}</div>
         </Card>
         <Card>
           <Flame size={17} color={COLORS.coral} />
-          <div style={{ fontFamily: "Sora, sans-serif", fontSize: 20, fontWeight: 700, color: COLORS.text, marginTop: 8 }}>{Math.round(summary?.volumeKg || 0)} kg</div>
-          <div style={{ fontFamily: "Inter, sans-serif", fontSize: 12, color: COLORS.dim, marginTop: 2 }}>{t.volume}</div>
+          <div style={{ fontFamily: "var(--f-display)", fontSize: 20, fontWeight: 700, color: COLORS.text, marginTop: 8 }}>{Math.round(summary?.volumeKg || 0)} kg</div>
+          <div style={{ fontFamily: "var(--f-text)", fontSize: 12, color: COLORS.dim, marginTop: 2 }}>{t.volume}</div>
         </Card>
       </div>
 
-      {summary?.burnedKcal > 0 && <div style={{ fontFamily: "Sora, sans-serif", fontSize: 14, fontWeight: 600, color: COLORS.coral, marginBottom: 18 }}>≈ {summary.burnedKcal} {t.kcalBurnedLabel}</div>}
+      {summary?.burnedKcal > 0 && <div style={{ fontFamily: "var(--f-display)", fontSize: 14, fontWeight: 600, color: COLORS.coral, marginBottom: 18 }}>≈ {summary.burnedKcal} {t.kcalBurnedLabel}</div>}
 
       {summary?.motivation && (
         <Card style={{ textAlign: "left", marginBottom: 20 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
             <Frown size={28} color={COLORS.coral} style={{ flexShrink: 0 }} />
             <div>
-              <div style={{ fontFamily: "Sora, sans-serif", fontSize: 13.5, fontWeight: 700, color: COLORS.text, marginBottom: 3 }}>{t.motivationTitle}</div>
-              <div style={{ fontFamily: "Inter, sans-serif", fontSize: 13, color: COLORS.dim, lineHeight: 1.45 }}>{summary.motivation}</div>
+              <div style={{ fontFamily: "var(--f-display)", fontSize: 13.5, fontWeight: 700, color: COLORS.text, marginBottom: 3 }}>{t.motivationTitle}</div>
+              <div style={{ fontFamily: "var(--f-text)", fontSize: 13, color: COLORS.dim, lineHeight: 1.45 }}>{summary.motivation}</div>
             </div>
           </div>
         </Card>
@@ -7727,11 +7731,11 @@ function WorkoutSummary({ t, lang, summary, onDone, onDifficulty = () => {} }) {
 
       {prExercises.length > 0 && (
         <Card style={{ textAlign: "left", marginBottom: 20, border: "1px solid " + COLORS.gold, background: COLORS.goldSoft }}>
-          <div style={{ fontFamily: "Sora, sans-serif", fontSize: 13, fontWeight: 700, color: COLORS.gold, marginBottom: 10 }}>🏆 {t.newRecords}</div>
+          <div style={{ fontFamily: "var(--f-display)", fontSize: 13, fontWeight: 700, color: COLORS.gold, marginBottom: 10 }}>🏆 {t.newRecords}</div>
           {prExercises.map((ex) => (
             <div key={ex.key} style={{ display: "flex", justifyContent: "space-between", padding: "6px 0" }}>
-              <span style={{ fontFamily: "Inter, sans-serif", fontSize: 13.5, color: COLORS.text }}>{ex.name}</span>
-              <span style={{ fontFamily: "Sora, sans-serif", fontSize: 13.5, fontWeight: 700, color: COLORS.gold }}>{ex.value} 💪</span>
+              <span style={{ fontFamily: "var(--f-text)", fontSize: 13.5, color: COLORS.text }}>{ex.name}</span>
+              <span style={{ fontFamily: "var(--f-display)", fontSize: 13.5, fontWeight: 700, color: COLORS.gold }}>{ex.value} 💪</span>
             </div>
           ))}
         </Card>
@@ -7739,14 +7743,14 @@ function WorkoutSummary({ t, lang, summary, onDone, onDifficulty = () => {} }) {
 
       {summary?.firstGain && (
         <Card style={{ textAlign: "left", marginBottom: 20, border: "1px solid " + COLORS.gold }}>
-          <div style={{ fontFamily: "Sora, sans-serif", fontSize: 13.5, fontWeight: 700, color: COLORS.gold, marginBottom: 3 }}>{t.firstGainTitle}</div>
-          <div style={{ fontFamily: "Inter, sans-serif", fontSize: 13, color: COLORS.dim, lineHeight: 1.45 }}>{t.firstGainMsg}</div>
+          <div style={{ fontFamily: "var(--f-display)", fontSize: 13.5, fontWeight: 700, color: COLORS.gold, marginBottom: 3 }}>{t.firstGainTitle}</div>
+          <div style={{ fontFamily: "var(--f-text)", fontSize: 13, color: COLORS.dim, lineHeight: 1.45 }}>{t.firstGainMsg}</div>
         </Card>
       )}
 
       {summary?.checkin && (
         <Card data-checkin style={{ textAlign: "left", marginBottom: 20 }}>
-          <div style={{ fontFamily: "Sora, sans-serif", fontSize: 13.5, fontWeight: 700, color: COLORS.text, marginBottom: 10 }}>{t.checkinTitle}</div>
+          <div style={{ fontFamily: "var(--f-display)", fontSize: 13.5, fontWeight: 700, color: COLORS.text, marginBottom: 10 }}>{t.checkinTitle}</div>
           {!checkinAnswer ? (
             <div style={{ display: "flex", gap: 8 }}>
               {[
@@ -7754,13 +7758,13 @@ function WorkoutSummary({ t, lang, summary, onDone, onDifficulty = () => {} }) {
                 { key: "right", label: t.checkinRight },
                 { key: "hard", label: t.checkinHard },
               ].map((o) => (
-                <button key={o.key} data-checkin-answer={o.key} onClick={() => answer(o.key)} style={{ flex: 1, background: COLORS.raised, border: "1px solid " + COLORS.border, color: COLORS.text, borderRadius: 10, padding: "10px 4px", fontFamily: "Sora, sans-serif", fontWeight: 600, fontSize: 12.5, cursor: "pointer" }}>
+                <button key={o.key} data-checkin-answer={o.key} onClick={() => answer(o.key)} style={{ flex: 1, background: COLORS.raised, border: "1px solid " + COLORS.border, color: COLORS.text, borderRadius: 10, padding: "10px 4px", fontFamily: "var(--f-display)", fontWeight: 600, fontSize: 12.5, cursor: "pointer" }}>
                   {o.label}
                 </button>
               ))}
             </div>
           ) : (
-            <div data-checkin-thanks style={{ fontFamily: "Inter, sans-serif", fontSize: 13, color: COLORS.dim, lineHeight: 1.45 }}>
+            <div data-checkin-thanks style={{ fontFamily: "var(--f-text)", fontSize: 13, color: COLORS.dim, lineHeight: 1.45 }}>
               {checkinAnswer === "easy" ? t.checkinThanksEasy : checkinAnswer === "hard" ? t.checkinThanksHard : t.checkinThanksRight}
             </div>
           )}
@@ -7790,11 +7794,11 @@ function WorkoutSummary({ t, lang, summary, onDone, onDifficulty = () => {} }) {
           );
           if (blob) await shareCardBlob(blob, "ASFIT · " + t.workoutDone, "asfit-workout.png");
         }}
-        style={{ width: "100%", background: COLORS.raised, color: COLORS.gold, border: "1px solid " + COLORS.border, borderRadius: 14, padding: "13px 18px", fontFamily: "Sora, sans-serif", fontWeight: 700, fontSize: 14, cursor: "pointer", marginBottom: 10 }}
+        style={{ width: "100%", background: COLORS.raised, color: COLORS.gold, border: "1px solid " + COLORS.border, borderRadius: 14, padding: "13px 18px", fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 14, cursor: "pointer", marginBottom: 10 }}
       >
         {t.shareAsImage}
       </button>
-      <button onClick={onDone} style={{ width: "100%", background: COLORS.gold, color: COLORS.bg, border: "none", borderRadius: 14, padding: "15px 18px", fontFamily: "Sora, sans-serif", fontWeight: 700, fontSize: 14.5, cursor: "pointer" }}>
+      <button onClick={onDone} style={{ width: "100%", background: COLORS.gold, color: COLORS.bg, border: "none", borderRadius: 14, padding: "15px 18px", fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 14.5, cursor: "pointer" }}>
         {t.done}
       </button>
     </div>
@@ -7815,7 +7819,7 @@ function CountryScreen({ t, lang, current, detected, onPick }) {
   const row = (code, last) => (
     <div key={code} data-country-row={code} data-country-selected={code === current ? "1" : undefined} onClick={() => onPick(code)} style={{ display: "flex", alignItems: "center", gap: 12, padding: "12px", borderBottom: last ? "none" : "1px solid " + COLORS.border, cursor: "pointer" }}>
       <span style={{ fontSize: 22, lineHeight: 1 }}>{flagOf(code)}</span>
-      <span style={{ flex: 1, fontFamily: "Inter, sans-serif", fontSize: 15, color: COLORS.text }}>{countryName(code, lang)}</span>
+      <span style={{ flex: 1, fontFamily: "var(--f-text)", fontSize: 15, color: COLORS.text }}>{countryName(code, lang)}</span>
       {code === current && <Check size={18} color={COLORS.gold} />}
     </div>
   );
@@ -7823,12 +7827,12 @@ function CountryScreen({ t, lang, current, detected, onPick }) {
     <div style={{ padding: "0 20px 28px" }}>
       <div style={{ display: "flex", alignItems: "center", gap: 10, background: COLORS.surface, border: "1px solid " + COLORS.border, borderRadius: 14, padding: "11px 14px", marginBottom: 18 }}>
         <Search size={16} color={COLORS.dim} />
-        <input data-country-search value={q} onChange={(e) => setQ(e.target.value)} placeholder={t.countrySearch} style={{ flex: 1, background: "transparent", border: "none", outline: "none", color: COLORS.text, fontFamily: "Inter, sans-serif", fontSize: 14 }} />
+        <input data-country-search value={q} onChange={(e) => setQ(e.target.value)} placeholder={t.countrySearch} style={{ flex: 1, background: "transparent", border: "none", outline: "none", color: COLORS.text, fontFamily: "var(--f-text)", fontSize: 14 }} />
       </div>
       {!q.trim() && (
         <>
-          <div style={{ fontFamily: "Sora, sans-serif", fontSize: 20, fontWeight: 700, color: COLORS.text, marginBottom: 6 }}>{t.countryTitle}</div>
-          <div style={{ fontFamily: "Inter, sans-serif", fontSize: 13, color: COLORS.dim, lineHeight: 1.5, marginBottom: 6 }}>{t.countryHint}</div>
+          <div style={{ fontFamily: "var(--f-display)", fontSize: 20, fontWeight: 700, color: COLORS.text, marginBottom: 6 }}>{t.countryTitle}</div>
+          <div style={{ fontFamily: "var(--f-text)", fontSize: 13, color: COLORS.dim, lineHeight: 1.5, marginBottom: 6 }}>{t.countryHint}</div>
           {suggested.length > 0 && (
             <div data-country-suggested>
               <SectionLabel>{t.countrySuggested}</SectionLabel>
@@ -7839,7 +7843,7 @@ function CountryScreen({ t, lang, current, detected, onPick }) {
       )}
       <SectionLabel>{t.countryAll}</SectionLabel>
       <Card style={{ padding: 4 }}>
-        {list.length === 0 ? <div data-country-none style={{ padding: 14, fontFamily: "Inter, sans-serif", fontSize: 13, color: COLORS.dim }}>{t.countryNone}</div> : list.map((c, i) => row(c.code, i === list.length - 1))}
+        {list.length === 0 ? <div data-country-none style={{ padding: 14, fontFamily: "var(--f-text)", fontSize: 13, color: COLORS.dim }}>{t.countryNone}</div> : list.map((c, i) => row(c.code, i === list.length - 1))}
       </Card>
     </div>
   );
@@ -7933,11 +7937,11 @@ function FoodSearchScreen({ t, lang, onAdd, onOpenBarcode, onOpenPhoto, myMeals 
         <>
           <div style={{ display: "flex", alignItems: "center", gap: 10, background: COLORS.surface, border: `1px solid ${COLORS.border}`, borderRadius: 14, padding: "11px 14px", marginBottom: 12 }}>
             <Search size={16} color={COLORS.dim} />
-            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t.searchPlaceholder} style={{ flex: 1, background: "transparent", border: "none", outline: "none", color: COLORS.text, fontFamily: "Inter, sans-serif", fontSize: 13.5 }} />
+            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t.searchPlaceholder} style={{ flex: 1, background: "transparent", border: "none", outline: "none", color: COLORS.text, fontFamily: "var(--f-text)", fontSize: 13.5 }} />
           </div>
           {cc && !pantryFolder && (
             <div style={{ marginBottom: 12 }}>
-              <span data-country-chip onClick={onOpenCountry} style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "6px 11px", borderRadius: 999, background: COLORS.raised, border: "1px solid " + COLORS.border, cursor: "pointer", fontFamily: "Inter, sans-serif", fontSize: 12.5, color: COLORS.dim }}>
+              <span data-country-chip onClick={onOpenCountry} style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "6px 11px", borderRadius: 999, background: COLORS.raised, border: "1px solid " + COLORS.border, cursor: "pointer", fontFamily: "var(--f-text)", fontSize: 12.5, color: COLORS.dim }}>
                 <span style={{ fontSize: 15, lineHeight: 1 }}>{flagOf(cc)}</span>
                 {t.countryDb.replace("{c}", ccName)}
                 <ChevronDown size={13} />
@@ -7949,10 +7953,10 @@ function FoodSearchScreen({ t, lang, onAdd, onOpenBarcode, onOpenPhoto, myMeals 
             <div style={{ display: "flex", alignItems: "center", gap: 10, background: COLORS.goldSoft, border: "1px solid " + COLORS.gold, borderRadius: 14, padding: "11px 14px", marginBottom: 12 }}>
               <span style={{ fontSize: 22 }}>{pantryFolder.emoji}</span>
               <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ fontFamily: "Inter, sans-serif", fontSize: 11.5, color: COLORS.dim }}>{t.pantryPickBanner}</div>
-                <div style={{ fontFamily: "Sora, sans-serif", fontSize: 14, fontWeight: 700, color: COLORS.text }}>{pantryFolder.name}</div>
+                <div style={{ fontFamily: "var(--f-text)", fontSize: 11.5, color: COLORS.dim }}>{t.pantryPickBanner}</div>
+                <div style={{ fontFamily: "var(--f-display)", fontSize: 14, fontWeight: 700, color: COLORS.text }}>{pantryFolder.name}</div>
               </div>
-              <span onClick={onPantryDone} style={{ fontFamily: "Sora, sans-serif", fontSize: 13, fontWeight: 700, color: COLORS.gold, cursor: "pointer" }}>{t.pantryDone}</span>
+              <span onClick={onPantryDone} style={{ fontFamily: "var(--f-display)", fontSize: 13, fontWeight: 700, color: COLORS.gold, cursor: "pointer" }}>{t.pantryDone}</span>
             </div>
           )}
 
@@ -7960,12 +7964,12 @@ function FoodSearchScreen({ t, lang, onAdd, onOpenBarcode, onOpenPhoto, myMeals 
             <>
               <div onClick={onOpenPhoto} style={{ display: "flex", alignItems: "center", gap: 10, justifyContent: "center", background: COLORS.goldSoft, border: `1px solid ${COLORS.gold}`, borderRadius: 14, padding: "12px 14px", marginBottom: 12, cursor: "pointer" }}>
                 <Camera size={16} color={COLORS.gold} />
-                <span style={{ fontFamily: "Sora, sans-serif", fontSize: 13, fontWeight: 600, color: COLORS.gold }}>{t.photoScanBtn}</span>
+                <span style={{ fontFamily: "var(--f-display)", fontSize: 13, fontWeight: 600, color: COLORS.gold }}>{t.photoScanBtn}</span>
               </div>
 
               <div onClick={onOpenBarcode} style={{ display: "flex", alignItems: "center", gap: 10, justifyContent: "center", background: COLORS.raised, border: `1px solid ${COLORS.border}`, borderRadius: 14, padding: "12px 14px", marginBottom: 16, cursor: "pointer" }}>
                 <Barcode size={16} color={COLORS.gold} />
-                <span style={{ fontFamily: "Sora, sans-serif", fontSize: 13, fontWeight: 600, color: COLORS.gold }}>{t.scanBarcode}</span>
+                <span style={{ fontFamily: "var(--f-display)", fontSize: 13, fontWeight: 600, color: COLORS.gold }}>{t.scanBarcode}</span>
               </div>
             </>
           )}
@@ -7974,21 +7978,21 @@ function FoodSearchScreen({ t, lang, onAdd, onOpenBarcode, onOpenPhoto, myMeals 
             <div onClick={() => onImportLink(query.trim())} style={{ display: "flex", alignItems: "center", gap: 12, background: COLORS.goldSoft, border: "1px solid " + COLORS.gold, borderRadius: 14, padding: "14px 16px", cursor: "pointer" }}>
               <Link2 size={20} color={COLORS.gold} style={{ flexShrink: 0 }} />
               <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ fontFamily: "Sora, sans-serif", fontSize: 14, fontWeight: 700, color: COLORS.text }}>{t.foodLinkTitle}</div>
-                <div style={{ fontFamily: "Inter, sans-serif", fontSize: 12, color: COLORS.dim, marginTop: 3, lineHeight: 1.4 }}>{t.foodLinkSub}</div>
+                <div style={{ fontFamily: "var(--f-display)", fontSize: 14, fontWeight: 700, color: COLORS.text }}>{t.foodLinkTitle}</div>
+                <div style={{ fontFamily: "var(--f-text)", fontSize: 12, color: COLORS.dim, marginTop: 3, lineHeight: 1.4 }}>{t.foodLinkSub}</div>
               </div>
               <ChevronLeft size={16} color={COLORS.gold} style={{ transform: "rotate(180deg)", flexShrink: 0 }} />
             </div>
           ) : status === "tooShort" && pantryFolder ? (
-            <div style={{ textAlign: "center", color: COLORS.dim, fontFamily: "Inter, sans-serif", fontSize: 13, marginTop: 16, lineHeight: 1.5 }}>{t.pantryPickHint}</div>
+            <div style={{ textAlign: "center", color: COLORS.dim, fontFamily: "var(--f-text)", fontSize: 13, marginTop: 16, lineHeight: 1.5 }}>{t.pantryPickHint}</div>
           ) : status === "tooShort" ? (
             <>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
-                <span style={{ fontFamily: "Sora, sans-serif", fontSize: 13, fontWeight: 600, color: COLORS.dim }}>{t.pantryTitle}</span>
-                <span onClick={onOpenPantry} style={{ fontFamily: "Sora, sans-serif", fontSize: 12.5, fontWeight: 600, color: COLORS.gold, cursor: "pointer" }}>{pantry.length ? t.pantryManage : "+ " + t.pantryNewFolder}</span>
+                <span style={{ fontFamily: "var(--f-display)", fontSize: 13, fontWeight: 600, color: COLORS.dim }}>{t.pantryTitle}</span>
+                <span onClick={onOpenPantry} style={{ fontFamily: "var(--f-display)", fontSize: 12.5, fontWeight: 600, color: COLORS.gold, cursor: "pointer" }}>{pantry.length ? t.pantryManage : "+ " + t.pantryNewFolder}</span>
               </div>
               {pantry.length === 0 ? (
-                <div onClick={onOpenPantry} style={{ background: COLORS.surface, border: "1px dashed " + COLORS.border, borderRadius: 14, padding: "12px 14px", marginBottom: 16, cursor: "pointer", fontFamily: "Inter, sans-serif", fontSize: 12.5, color: COLORS.dim, lineHeight: 1.45 }}>{t.pantryButtonSub}</div>
+                <div onClick={onOpenPantry} style={{ background: COLORS.surface, border: "1px dashed " + COLORS.border, borderRadius: 14, padding: "12px 14px", marginBottom: 16, cursor: "pointer", fontFamily: "var(--f-text)", fontSize: 12.5, color: COLORS.dim, lineHeight: 1.45 }}>{t.pantryButtonSub}</div>
               ) : (
                 <div style={{ marginBottom: 16 }}>
                   <div style={{ display: "flex", gap: 8, overflowX: "auto", paddingBottom: 4 }}>
@@ -7999,7 +8003,7 @@ function FoodSearchScreen({ t, lang, onAdd, onOpenBarcode, onOpenPhoto, myMeals 
                   {pantry.filter((f) => f.id === shelf).map((f) => (
                     <Card key={f.id} style={{ padding: 4, marginTop: 8 }}>
                       {f.items.length === 0 ? (
-                        <div style={{ padding: 12, fontFamily: "Inter, sans-serif", fontSize: 13, color: COLORS.dim }}>{t.pantryEmpty}</div>
+                        <div style={{ padding: 12, fontFamily: "var(--f-text)", fontSize: 13, color: COLORS.dim }}>{t.pantryEmpty}</div>
                       ) : (
                         f.items.map((it, i) => {
                           const food = pantryFood(it, it.grams);
@@ -8014,8 +8018,8 @@ function FoodSearchScreen({ t, lang, onAdd, onOpenBarcode, onOpenPhoto, myMeals 
                               style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "11px 12px", borderBottom: i < f.items.length - 1 ? "1px solid " + COLORS.border : "none", cursor: "pointer" }}
                             >
                               <div style={{ minWidth: 0 }}>
-                                <div style={{ fontFamily: "Inter, sans-serif", fontSize: 14, color: COLORS.text }}>{it.name}</div>
-                                <div style={{ fontFamily: "Inter, sans-serif", fontSize: 11.5, color: COLORS.dim, marginTop: 2 }}>{it.grams}{food.unit} · {food.kcal} kcal</div>
+                                <div style={{ fontFamily: "var(--f-text)", fontSize: 14, color: COLORS.text }}>{it.name}</div>
+                                <div style={{ fontFamily: "var(--f-text)", fontSize: 11.5, color: COLORS.dim, marginTop: 2 }}>{it.grams}{food.unit} · {food.kcal} kcal</div>
                               </div>
                               <div style={{ width: 30, height: 30, borderRadius: 9, background: COLORS.goldSoft, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
                                 <Plus size={15} color={COLORS.gold} />
@@ -8032,8 +8036,8 @@ function FoodSearchScreen({ t, lang, onAdd, onOpenBarcode, onOpenPhoto, myMeals 
               {myMeals.length > 0 && (
                 <>
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 8 }}>
-                    <span style={{ fontFamily: "Sora, sans-serif", fontSize: 13, fontWeight: 600, color: COLORS.dim }}>{t.myMealsTitle}</span>
-                    <span onClick={onOpenMyMeals} style={{ fontFamily: "Sora, sans-serif", fontSize: 12, fontWeight: 600, color: COLORS.gold, cursor: "pointer" }}>{t.pantryManage} →</span>
+                    <span style={{ fontFamily: "var(--f-display)", fontSize: 13, fontWeight: 600, color: COLORS.dim }}>{t.myMealsTitle}</span>
+                    <span onClick={onOpenMyMeals} style={{ fontFamily: "var(--f-display)", fontSize: 12, fontWeight: 600, color: COLORS.gold, cursor: "pointer" }}>{t.pantryManage} →</span>
                   </div>
                   <Card data-mymeals-top style={{ padding: 4, marginBottom: 16 }}>
                     {myMeals.slice(0, 5).map((m, i, arr) => (
@@ -8047,8 +8051,8 @@ function FoodSearchScreen({ t, lang, onAdd, onOpenBarcode, onOpenPhoto, myMeals 
                         style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "11px 12px", borderBottom: i < arr.length - 1 ? "1px solid " + COLORS.border : "none", cursor: "pointer" }}
                       >
                         <div style={{ minWidth: 0 }}>
-                          <div style={{ fontFamily: "Inter, sans-serif", fontSize: 14, color: COLORS.text }}>{m.name}</div>
-                          <div style={{ fontFamily: "Inter, sans-serif", fontSize: 11.5, color: COLORS.dim, marginTop: 2 }}>{m.kcal} kcal · P {m.protein} g</div>
+                          <div style={{ fontFamily: "var(--f-text)", fontSize: 14, color: COLORS.text }}>{m.name}</div>
+                          <div style={{ fontFamily: "var(--f-text)", fontSize: 11.5, color: COLORS.dim, marginTop: 2 }}>{m.kcal} kcal · P {m.protein} g</div>
                         </div>
                         <div style={{ width: 30, height: 30, borderRadius: 9, background: COLORS.goldSoft, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
                           <Plus size={15} color={COLORS.gold} />
@@ -8060,7 +8064,7 @@ function FoodSearchScreen({ t, lang, onAdd, onOpenBarcode, onOpenPhoto, myMeals 
               )}
               {recentFoods.length > 0 && (
                 <>
-                  <div style={{ fontFamily: "Sora, sans-serif", fontSize: 13, fontWeight: 600, color: COLORS.dim, marginBottom: 8 }}>{t.foodFrequent}</div>
+                  <div style={{ fontFamily: "var(--f-display)", fontSize: 13, fontWeight: 600, color: COLORS.dim, marginBottom: 8 }}>{t.foodFrequent}</div>
                   <Card style={{ padding: 4, marginBottom: 16 }}>
                     {[...recentFoods].sort((a, b) => (b.uses || 1) - (a.uses || 1)).slice(0, 6).map((f, i, arr) => (
                       <div
@@ -8073,8 +8077,8 @@ function FoodSearchScreen({ t, lang, onAdd, onOpenBarcode, onOpenPhoto, myMeals 
                         style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "11px 12px", borderBottom: i < arr.length - 1 ? "1px solid " + COLORS.border : "none", cursor: "pointer" }}
                       >
                         <div style={{ minWidth: 0 }}>
-                          <div style={{ fontFamily: "Inter, sans-serif", fontSize: 14, color: COLORS.text }}>{f.name}</div>
-                          <div style={{ fontFamily: "Inter, sans-serif", fontSize: 11.5, color: COLORS.dim, marginTop: 2 }}>
+                          <div style={{ fontFamily: "var(--f-text)", fontSize: 14, color: COLORS.text }}>{f.name}</div>
+                          <div style={{ fontFamily: "var(--f-text)", fontSize: 11.5, color: COLORS.dim, marginTop: 2 }}>
                             {f.grams ? f.grams + (f.unit || "g") + " · " : ""}{f.kcal} kcal
                           </div>
                         </div>
@@ -8086,7 +8090,7 @@ function FoodSearchScreen({ t, lang, onAdd, onOpenBarcode, onOpenPhoto, myMeals 
                   </Card>
                 </>
               )}
-              <div style={{ fontFamily: "Sora, sans-serif", fontSize: 13, fontWeight: 600, color: COLORS.dim, marginBottom: 8 }}>{t.quickAddTitle}</div>
+              <div style={{ fontFamily: "var(--f-display)", fontSize: 13, fontWeight: 600, color: COLORS.dim, marginBottom: 8 }}>{t.quickAddTitle}</div>
               <Card style={{ marginBottom: 16 }}>
                 <div style={{ display: "flex", gap: 8 }}>
                   <input value={quickName} onChange={(e) => setQuickName(e.target.value)} placeholder={t.quickAddName} style={{ ...numInputStyle, flex: 1, minWidth: 0 }} />
@@ -8108,11 +8112,11 @@ function FoodSearchScreen({ t, lang, onAdd, onOpenBarcode, onOpenPhoto, myMeals 
                 </div>
               </Card>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
-                <span style={{ fontFamily: "Sora, sans-serif", fontSize: 13, fontWeight: 600, color: COLORS.dim }}>★ {t.myMealsTitle}</span>
-                <span onClick={onOpenMyMeals} style={{ fontFamily: "Sora, sans-serif", fontSize: 12.5, fontWeight: 600, color: COLORS.gold, cursor: "pointer" }}>+ {t.myMealSave}</span>
+                <span style={{ fontFamily: "var(--f-display)", fontSize: 13, fontWeight: 600, color: COLORS.dim }}>★ {t.myMealsTitle}</span>
+                <span onClick={onOpenMyMeals} style={{ fontFamily: "var(--f-display)", fontSize: 12.5, fontWeight: 600, color: COLORS.gold, cursor: "pointer" }}>+ {t.myMealSave}</span>
               </div>
               {myMeals.length === 0 ? (
-                <div style={{ textAlign: "center", color: COLORS.dim, fontFamily: "Inter, sans-serif", fontSize: 13, marginTop: 12 }}>{t.myMealsEmpty}</div>
+                <div style={{ textAlign: "center", color: COLORS.dim, fontFamily: "var(--f-text)", fontSize: 13, marginTop: 12 }}>{t.myMealsEmpty}</div>
               ) : (
                 <Card style={{ padding: 4, maxHeight: 300, overflowY: "auto" }}>
                   {myMeals.map((m, i) => (
@@ -8126,8 +8130,8 @@ function FoodSearchScreen({ t, lang, onAdd, onOpenBarcode, onOpenPhoto, myMeals 
                       style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "12px", borderBottom: i < myMeals.length - 1 ? "1px solid " + COLORS.border : "none", cursor: "pointer" }}
                     >
                       <div>
-                        <div style={{ fontFamily: "Inter, sans-serif", fontSize: 14, color: COLORS.text }}>{m.name}</div>
-                        <div style={{ fontFamily: "Inter, sans-serif", fontSize: 11.5, color: COLORS.dim, marginTop: 2 }}>{m.kcal} kcal</div>
+                        <div style={{ fontFamily: "var(--f-text)", fontSize: 14, color: COLORS.text }}>{m.name}</div>
+                        <div style={{ fontFamily: "var(--f-text)", fontSize: 11.5, color: COLORS.dim, marginTop: 2 }}>{m.kcal} kcal</div>
                       </div>
                       <div style={{ width: 30, height: 30, borderRadius: 9, background: COLORS.goldSoft, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
                         <Plus size={15} color={COLORS.gold} />
@@ -8139,16 +8143,16 @@ function FoodSearchScreen({ t, lang, onAdd, onOpenBarcode, onOpenPhoto, myMeals 
             </>
           ) : listToShow.length === 0 ? (
             status === "loading" ? (
-              <div style={{ textAlign: "center", color: COLORS.dim, fontFamily: "Inter, sans-serif", fontSize: 13, marginTop: 24, lineHeight: 1.5 }}>{slow ? t.searchWaking : t.searchLoading}</div>
+              <div style={{ textAlign: "center", color: COLORS.dim, fontFamily: "var(--f-text)", fontSize: 13, marginTop: 24, lineHeight: 1.5 }}>{slow ? t.searchWaking : t.searchLoading}</div>
             ) : status === "error" ? (
-              <div onClick={() => setRetryTick((n) => n + 1)} style={{ textAlign: "center", color: COLORS.dim, fontFamily: "Inter, sans-serif", fontSize: 13, marginTop: 24, cursor: "pointer" }}>{t.serverError}<div style={{ color: COLORS.gold, fontWeight: 600, marginTop: 6 }}>{t.searchRetry}</div></div>
+              <div onClick={() => setRetryTick((n) => n + 1)} style={{ textAlign: "center", color: COLORS.dim, fontFamily: "var(--f-text)", fontSize: 13, marginTop: 24, cursor: "pointer" }}>{t.serverError}<div style={{ color: COLORS.gold, fontWeight: 600, marginTop: 6 }}>{t.searchRetry}</div></div>
             ) : (
-              <div style={{ textAlign: "center", color: COLORS.dim, fontFamily: "Inter, sans-serif", fontSize: 13, marginTop: 24 }}>{t.noResults}</div>
+              <div style={{ textAlign: "center", color: COLORS.dim, fontFamily: "var(--f-text)", fontSize: 13, marginTop: 24 }}>{t.noResults}</div>
             )
           ) : (
             <>
             {status === "ok" && corrected && (
-              <div style={{ fontFamily: "Inter, sans-serif", fontSize: 12.5, color: COLORS.dim, margin: "0 2px 8px" }}>
+              <div style={{ fontFamily: "var(--f-text)", fontSize: 12.5, color: COLORS.dim, margin: "0 2px 8px" }}>
                 {t.searchShowingFor} <span style={{ color: COLORS.gold, fontWeight: 600 }}>{corrected}</span>
               </div>
             )}
@@ -8163,8 +8167,8 @@ function FoodSearchScreen({ t, lang, onAdd, onOpenBarcode, onOpenPhoto, myMeals 
                   style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "12px", borderBottom: i < listToShow.length - 1 ? `1px solid ${COLORS.border}` : "none", cursor: "pointer" }}
                 >
                   <div>
-                    <div style={{ fontFamily: "Inter, sans-serif", fontSize: 14, color: COLORS.text }}><LightDot item={f} />{f.name}</div>
-                    <div style={{ fontFamily: "Inter, sans-serif", fontSize: 11.5, color: COLORS.dim, marginTop: 2 }}>
+                    <div style={{ fontFamily: "var(--f-text)", fontSize: 14, color: COLORS.text }}><LightDot item={f} />{f.name}</div>
+                    <div style={{ fontFamily: "var(--f-text)", fontSize: 11.5, color: COLORS.dim, marginTop: 2 }}>
                       {f.per100.kcal} kcal {f.unit === "ml" ? "/ 100 ml" : t.per100g} · P {f.per100.protein} · C {f.per100.carbs} · F {f.per100.fat}
                       {f.brand ? " · " + String(f.brand).split(",")[0].slice(0, 24) : ""}
                     </div>
@@ -8175,9 +8179,9 @@ function FoodSearchScreen({ t, lang, onAdd, onOpenBarcode, onOpenPhoto, myMeals 
                 </div>
               ))}
             </Card>
-            {status === "loading" && <div style={{ textAlign: "center", color: COLORS.dim, fontFamily: "Inter, sans-serif", fontSize: 12.5, marginTop: 10 }}>{slow ? t.searchWaking : t.searchMore}</div>}
+            {status === "loading" && <div style={{ textAlign: "center", color: COLORS.dim, fontFamily: "var(--f-text)", fontSize: 12.5, marginTop: 10 }}>{slow ? t.searchWaking : t.searchMore}</div>}
             {status === "error" && (
-              <div onClick={() => setRetryTick((n) => n + 1)} style={{ textAlign: "center", color: COLORS.gold, fontFamily: "Inter, sans-serif", fontSize: 12.5, fontWeight: 600, marginTop: 10, cursor: "pointer" }}>{t.serverError} · {t.searchRetry}</div>
+              <div onClick={() => setRetryTick((n) => n + 1)} style={{ textAlign: "center", color: COLORS.gold, fontFamily: "var(--f-text)", fontSize: 12.5, fontWeight: 600, marginTop: 10, cursor: "pointer" }}>{t.serverError} · {t.searchRetry}</div>
             )}
             </>
           )}
@@ -8185,34 +8189,34 @@ function FoodSearchScreen({ t, lang, onAdd, onOpenBarcode, onOpenPhoto, myMeals 
       ) : (
         <Card>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 4 }}>
-            <div style={{ fontFamily: "Sora, sans-serif", fontSize: 17, fontWeight: 700, color: COLORS.text }}>{selected.name}</div>
+            <div style={{ fontFamily: "var(--f-display)", fontSize: 17, fontWeight: 700, color: COLORS.text }}>{selected.name}</div>
             <div onClick={() => setSelected(null)} style={{ cursor: "pointer" }}>
               <X size={18} color={COLORS.dim} />
             </div>
           </div>
-          <div style={{ fontFamily: "Inter, sans-serif", fontSize: 12, color: COLORS.dim, marginBottom: selected.note ? 8 : 20 }}>
+          <div style={{ fontFamily: "var(--f-text)", fontSize: 12, color: COLORS.dim, marginBottom: selected.note ? 8 : 20 }}>
             {selected.per100.kcal} kcal {unit === "ml" ? "/ 100 ml" : t.per100g}{selected.brand ? " · " + String(selected.brand).split(",")[0] : ""}<LightNote item={selected} t={t} />
           </div>
           {selected.note && (
-            <div style={{ fontFamily: "Inter, sans-serif", fontSize: 11, color: COLORS.dim, marginBottom: 20, lineHeight: 1.45 }}>
+            <div style={{ fontFamily: "var(--f-text)", fontSize: 11, color: COLORS.dim, marginBottom: 20, lineHeight: 1.45 }}>
               {t.approxLabel}: {selected.note}
             </div>
           )}
 
-          <div style={{ fontFamily: "Inter, sans-serif", fontSize: 12.5, color: COLORS.dim, marginBottom: 8 }}>{t.amount}</div>
+          <div style={{ fontFamily: "var(--f-text)", fontSize: 12.5, color: COLORS.dim, marginBottom: 8 }}>{t.amount}</div>
           <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 12 }}>
             <div onClick={() => setGrams((g) => Math.max(5, Math.round(g) - 10))} style={{ width: 34, height: 34, borderRadius: 9, background: COLORS.raised, border: `1px solid ${COLORS.border}`, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", flexShrink: 0 }}>
               <Minus size={14} color={COLORS.text} />
             </div>
             <input type="text" inputMode="decimal" value={grams || ""} onChange={(e) => setGrams(Math.max(0, Math.min(5000, Number(e.target.value) || 0)))} style={{ ...numInputStyle, width: 90, textAlign: "center", fontWeight: 700 }} />
-            <span style={{ fontFamily: "Inter, sans-serif", fontSize: 13, color: COLORS.dim }}>{unit}</span>
+            <span style={{ fontFamily: "var(--f-text)", fontSize: 13, color: COLORS.dim }}>{unit}</span>
             <div onClick={() => setGrams((g) => Math.min(5000, Math.round(g) + 10))} style={{ width: 34, height: 34, borderRadius: 9, background: COLORS.raised, border: `1px solid ${COLORS.border}`, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", flexShrink: 0 }}>
               <Plus size={14} color={COLORS.text} />
             </div>
           </div>
           <div style={{ display: "flex", gap: 6, marginBottom: 20 }}>
             {[50, 100, 150, 200, 250].map((g) => (
-              <div key={g} onClick={() => setGrams(g)} style={{ flex: 1, textAlign: "center", padding: "7px 0", borderRadius: 10, fontFamily: "Sora, sans-serif", fontSize: 12, fontWeight: 600, cursor: "pointer", background: grams === g ? COLORS.goldSoft : COLORS.raised, color: grams === g ? COLORS.gold : COLORS.dim, border: `1px solid ${grams === g ? COLORS.gold : COLORS.border}` }}>{g}</div>
+              <div key={g} onClick={() => setGrams(g)} style={{ flex: 1, textAlign: "center", padding: "7px 0", borderRadius: 10, fontFamily: "var(--f-display)", fontSize: 12, fontWeight: 600, cursor: "pointer", background: grams === g ? COLORS.goldSoft : COLORS.raised, color: grams === g ? COLORS.gold : COLORS.dim, border: `1px solid ${grams === g ? COLORS.gold : COLORS.border}` }}>{g}</div>
             ))}
           </div>
 
@@ -8224,8 +8228,8 @@ function FoodSearchScreen({ t, lang, onAdd, onOpenBarcode, onOpenPhoto, myMeals 
               { label: t.fat, val: `${scaled.fat}g`, color: COLORS.coral },
             ].map((s, i) => (
               <div key={i} style={{ background: COLORS.raised, borderRadius: 12, padding: "10px 4px", textAlign: "center" }}>
-                <div style={{ fontFamily: "Sora, sans-serif", fontSize: 14, fontWeight: 700, color: s.color }}>{s.val}</div>
-                <div style={{ fontFamily: "Inter, sans-serif", fontSize: 10, color: COLORS.dim, marginTop: 2 }}>{s.label}</div>
+                <div style={{ fontFamily: "var(--f-display)", fontSize: 14, fontWeight: 700, color: s.color }}>{s.val}</div>
+                <div style={{ fontFamily: "var(--f-text)", fontSize: 10, color: COLORS.dim, marginTop: 2 }}>{s.label}</div>
               </div>
             ))}
           </div>
@@ -8241,16 +8245,16 @@ function FoodSearchScreen({ t, lang, onAdd, onOpenBarcode, onOpenPhoto, myMeals 
                 setQuery("");
               }}
               disabled={!(grams > 0)}
-              style={{ width: "100%", opacity: grams > 0 ? 1 : 0.5, background: COLORS.gold, color: COLORS.bg, border: "none", borderRadius: 14, padding: "14px 18px", fontFamily: "Sora, sans-serif", fontWeight: 700, fontSize: 14, cursor: "pointer" }}
+              style={{ width: "100%", opacity: grams > 0 ? 1 : 0.5, background: COLORS.gold, color: COLORS.bg, border: "none", borderRadius: 14, padding: "14px 18px", fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 14, cursor: "pointer" }}
             >
               {t.pantrySaveBtn}
             </button>
           ) : (
             <>
-              <button onClick={confirmAdd} disabled={!(grams > 0)} style={{ width: "100%", opacity: grams > 0 ? 1 : 0.5, background: COLORS.gold, color: COLORS.bg, border: "none", borderRadius: 14, padding: "14px 18px", fontFamily: "Sora, sans-serif", fontWeight: 700, fontSize: 14, cursor: "pointer" }}>
+              <button onClick={confirmAdd} disabled={!(grams > 0)} style={{ width: "100%", opacity: grams > 0 ? 1 : 0.5, background: COLORS.gold, color: COLORS.bg, border: "none", borderRadius: 14, padding: "14px 18px", fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 14, cursor: "pointer" }}>
                 {t.addItem}
               </button>
-              <button onClick={() => setPick((p) => !p)} disabled={!(grams > 0)} style={{ width: "100%", marginTop: 8, background: "transparent", color: COLORS.gold, border: "1px solid " + COLORS.border, borderRadius: 14, padding: "12px 18px", fontFamily: "Sora, sans-serif", fontWeight: 600, fontSize: 13.5, cursor: "pointer" }}>
+              <button onClick={() => setPick((p) => !p)} disabled={!(grams > 0)} style={{ width: "100%", marginTop: 8, background: "transparent", color: COLORS.gold, border: "1px solid " + COLORS.border, borderRadius: 14, padding: "12px 18px", fontFamily: "var(--f-display)", fontWeight: 600, fontSize: 13.5, cursor: "pointer" }}>
                 {t.pantrySaveTo}
               </button>
               {pick && (
@@ -8272,14 +8276,14 @@ function FoodSearchScreen({ t, lang, onAdd, onOpenBarcode, onOpenPhoto, myMeals 
       )}
 
       {pantryToast && (
-        <div style={{ position: "absolute", left: 20, right: 20, bottom: 14, background: COLORS.gold, color: COLORS.bg, borderRadius: 12, padding: "11px 16px", display: "flex", alignItems: "center", gap: 8, fontFamily: "Sora, sans-serif", fontSize: 13, fontWeight: 600, boxShadow: "0 10px 24px rgba(0,0,0,0.3)" }}>
+        <div style={{ position: "absolute", left: 20, right: 20, bottom: 14, background: COLORS.gold, color: COLORS.bg, borderRadius: 12, padding: "11px 16px", display: "flex", alignItems: "center", gap: 8, fontFamily: "var(--f-display)", fontSize: 13, fontWeight: 600, boxShadow: "0 10px 24px rgba(0,0,0,0.3)" }}>
           <Check size={15} /> {pantryToast}
         </div>
       )}
 
       {toast && (
-        <div style={{ position: "absolute", left: 20, right: 20, bottom: 14, background: COLORS.gold, color: COLORS.bg, borderRadius: 12, padding: "11px 16px", display: "flex", alignItems: "center", gap: 8, fontFamily: "Sora, sans-serif", fontSize: 13, fontWeight: 600, boxShadow: "0 10px 24px rgba(0,0,0,0.3)" }}>
-          <Check size={15} /> {toast} — {t.addedToast}
+        <div style={{ position: "absolute", left: 20, right: 20, bottom: 14, background: COLORS.gold, color: COLORS.bg, borderRadius: 12, padding: "11px 16px", display: "flex", alignItems: "center", gap: 8, fontFamily: "var(--f-display)", fontSize: 13, fontWeight: 600, boxShadow: "0 10px 24px rgba(0,0,0,0.3)" }}>
+          <Check size={15} /> {toast}. {t.addedToast}
         </div>
       )}
     </div>
@@ -8487,10 +8491,10 @@ function StreakCard({ t, streak, history, onOpen }) {
           <SproutMascot mood={mood} size={52} />
         </div>
         <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ fontFamily: "Sora, sans-serif", fontSize: 15, fontWeight: 700, color: COLORS.text }}>
+          <div style={{ fontFamily: "var(--f-display)", fontSize: 15, fontWeight: 700, color: COLORS.text }}>
             {streak.current > 0 ? streak.current + " " + t.streakDaysLabel : t.historyTitle}
           </div>
-          <div style={{ fontFamily: "Inter, sans-serif", fontSize: 12, color: COLORS.dim, marginTop: 2 }}>
+          <div style={{ fontFamily: "var(--f-text)", fontSize: 12, color: COLORS.dim, marginTop: 2 }}>
             {streak.current === 0 ? (streak.first ? t.streakWeak : t.streakNone) : !streak.trackedToday ? t.streakKeep : streak.frozenUsed ? t.streakFreezeInfo : t.historyCardSub}
           </div>
         </div>
@@ -8526,8 +8530,8 @@ function HistoryScreen({ t, lang, history, streak, workoutHistory, kcalGoal }) {
   const monthTracked = cells.filter((c) => c && dayHasFood(history[dateKey(c)])).length;
   const stat = (label, value, color) => (
     <div style={{ flex: 1, background: COLORS.raised, borderRadius: 14, padding: "12px 6px", textAlign: "center" }}>
-      <div style={{ fontFamily: "Sora, sans-serif", fontSize: 20, fontWeight: 700, color: color || COLORS.text }}>{value}</div>
-      <div style={{ fontFamily: "Inter, sans-serif", fontSize: 11, color: COLORS.dim, marginTop: 2 }}>{label}</div>
+      <div style={{ fontFamily: "var(--f-display)", fontSize: 20, fontWeight: 700, color: color || COLORS.text }}>{value}</div>
+      <div style={{ fontFamily: "var(--f-text)", fontSize: 11, color: COLORS.dim, marginTop: 2 }}>{label}</div>
     </div>
   );
 
@@ -8564,7 +8568,7 @@ function HistoryScreen({ t, lang, history, streak, workoutHistory, kcalGoal }) {
           <div onClick={() => setMonthOffset((m) => m - 1)} style={{ width: 34, height: 34, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}>
             <ChevronLeft size={18} color={COLORS.text} />
           </div>
-          <div style={{ fontFamily: "Sora, sans-serif", fontSize: 15, fontWeight: 700, color: COLORS.text, textTransform: "capitalize" }}>
+          <div style={{ fontFamily: "var(--f-display)", fontSize: 15, fontWeight: 700, color: COLORS.text, textTransform: "capitalize" }}>
             {view.toLocaleDateString(locale, { month: "long", year: "numeric" })}
           </div>
           <div onClick={() => setMonthOffset((m) => Math.min(0, m + 1))} style={{ width: 34, height: 34, display: "flex", alignItems: "center", justifyContent: "center", cursor: monthOffset < 0 ? "pointer" : "default", opacity: monthOffset < 0 ? 1 : 0.25 }}>
@@ -8573,7 +8577,7 @@ function HistoryScreen({ t, lang, history, streak, workoutHistory, kcalGoal }) {
         </div>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: 6, marginBottom: 6 }}>
           {weekdayNames.map((w, i) => (
-            <div key={i} style={{ textAlign: "center", fontFamily: "Inter, sans-serif", fontSize: 11, color: COLORS.dim }}>{w}</div>
+            <div key={i} style={{ textAlign: "center", fontFamily: "var(--f-text)", fontSize: 11, color: COLORS.dim }}>{w}</div>
           ))}
         </div>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: 6 }}>
@@ -8590,7 +8594,7 @@ function HistoryScreen({ t, lang, history, streak, workoutHistory, kcalGoal }) {
                 onClick={() => setSelected(k)}
                 style={{ aspectRatio: "1 / 1", borderRadius: 10, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", cursor: "pointer", background: tracked ? HIST_GREEN : missed ? HIST_RED : COLORS.raised, color: tracked || missed ? "#fff" : COLORS.dim, border: isSel ? "2px solid " + COLORS.gold : k === todayKey ? "2px solid " + COLORS.border : "2px solid transparent", boxSizing: "border-box", opacity: k > todayKey ? 0.45 : 1 }}
               >
-                <span style={{ fontFamily: "Inter, sans-serif", fontSize: 10.5, lineHeight: 1 }}>{c.getDate()}</span>
+                <span style={{ fontFamily: "var(--f-text)", fontSize: 10.5, lineHeight: 1 }}>{c.getDate()}</span>
                 {tracked ? <Check size={13} color="#fff" style={{ marginTop: 2 }} /> : missed ? <X size={13} color="#fff" style={{ marginTop: 2 }} /> : <span style={{ height: 15 }} />}
               </div>
             );
@@ -8598,7 +8602,7 @@ function HistoryScreen({ t, lang, history, streak, workoutHistory, kcalGoal }) {
         </div>
         <div style={{ display: "flex", gap: 16, marginTop: 12, justifyContent: "center" }}>
           {[[HIST_GREEN, t.legendTracked], [HIST_RED, t.legendMissed]].map(([c, l]) => (
-            <div key={l} style={{ display: "flex", alignItems: "center", gap: 6, fontFamily: "Inter, sans-serif", fontSize: 11.5, color: COLORS.dim }}>
+            <div key={l} style={{ display: "flex", alignItems: "center", gap: 6, fontFamily: "var(--f-text)", fontSize: 11.5, color: COLORS.dim }}>
               <span style={{ width: 10, height: 10, borderRadius: 3, background: c, display: "inline-block" }} />
               {l}
             </div>
@@ -8608,10 +8612,10 @@ function HistoryScreen({ t, lang, history, streak, workoutHistory, kcalGoal }) {
 
       <Card style={{ marginBottom: 14 }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
-          <span style={{ fontFamily: "Sora, sans-serif", fontSize: 13, fontWeight: 600, color: COLORS.dim }}>{t.chartTitle}</span>
+          <span style={{ fontFamily: "var(--f-display)", fontSize: 13, fontWeight: 600, color: COLORS.dim }}>{t.chartTitle}</span>
           <div style={{ display: "flex", gap: 6 }}>
             {[14, 30, 90].map((n) => (
-              <span key={n} onClick={() => setChartRange(n)} style={{ padding: "4px 10px", borderRadius: 999, cursor: "pointer", fontFamily: "Sora, sans-serif", fontSize: 11.5, fontWeight: 700, background: chartRange === n ? COLORS.goldSoft : COLORS.raised, color: chartRange === n ? COLORS.gold : COLORS.dim, border: "1px solid " + (chartRange === n ? COLORS.gold : COLORS.border) }}>
+              <span key={n} onClick={() => setChartRange(n)} style={{ padding: "4px 10px", borderRadius: 999, cursor: "pointer", fontFamily: "var(--f-display)", fontSize: 11.5, fontWeight: 700, background: chartRange === n ? COLORS.goldSoft : COLORS.raised, color: chartRange === n ? COLORS.gold : COLORS.dim, border: "1px solid " + (chartRange === n ? COLORS.gold : COLORS.border) }}>
                 {n} {lang === "de" ? "T" : "d"}
               </span>
             ))}
@@ -8623,28 +8627,28 @@ function HistoryScreen({ t, lang, history, streak, workoutHistory, kcalGoal }) {
             <div key={c.k} onClick={() => setSelected(c.k)} style={{ flex: 1, height: Math.max(3, (c.kcal / chartMax) * 96), borderRadius: 4, cursor: "pointer", background: c.kcal === 0 ? COLORS.raised : kcalGoal && c.kcal > kcalGoal * 1.1 ? COLORS.coral : HIST_GREEN, outline: c.k === selected ? "2px solid " + COLORS.gold : "none" }} />
           ))}
         </div>
-        <div style={{ display: "flex", justifyContent: "space-between", marginTop: 6, fontFamily: "Inter, sans-serif", fontSize: 10.5, color: COLORS.dim }}>
+        <div style={{ display: "flex", justifyContent: "space-between", marginTop: 6, fontFamily: "var(--f-text)", fontSize: 10.5, color: COLORS.dim }}>
           <span>{chartDays[0].d.getDate()}.{chartDays[0].d.getMonth() + 1}.</span>
           <span>{chartDays[chartDays.length - 1].d.getDate()}.{chartDays[chartDays.length - 1].d.getMonth() + 1}.</span>
         </div>
-        <div style={{ display: "flex", justifyContent: "space-between", marginTop: 10, fontFamily: "Inter, sans-serif", fontSize: 12.5, color: COLORS.dim }}>
+        <div style={{ display: "flex", justifyContent: "space-between", marginTop: 10, fontFamily: "var(--f-text)", fontSize: 12.5, color: COLORS.dim }}>
           <span>{t.chartAvg}: <b style={{ color: COLORS.text }}>{chartAvg ? chartAvg.toLocaleString(locale) + " kcal" : "–"}</b></span>
           {kcalGoal ? <span>{t.chartGoal}: {kcalGoal.toLocaleString(locale)}</span> : null}
         </div>
-        <div style={{ marginTop: 6, fontFamily: "Inter, sans-serif", fontSize: 12.5, color: COLORS.dim }}>
+        <div style={{ marginTop: 6, fontFamily: "var(--f-text)", fontSize: 12.5, color: COLORS.dim }}>
           {t.chartProtein}: <b style={{ color: COLORS.text }}>{chartAvgProtein ? chartAvgProtein + " g" : "–"}</b>
         </div>
       </Card>
 
       <Card style={{ marginBottom: 14 }}>
-        <div style={{ fontFamily: "Sora, sans-serif", fontSize: 13, fontWeight: 600, color: COLORS.dim, marginBottom: 10 }}>{t.streakBadges}</div>
+        <div style={{ fontFamily: "var(--f-display)", fontSize: 13, fontWeight: 600, color: COLORS.dim, marginBottom: 10 }}>{t.streakBadges}</div>
         <div style={{ display: "flex", gap: 6 }}>
           {STREAK_MILESTONES.map((m) => {
             const got = streak.best >= m;
             return (
               <div key={m} style={{ flex: 1, textAlign: "center", padding: "8px 0", borderRadius: 12, background: got ? COLORS.goldSoft : COLORS.raised, border: "1px solid " + (got ? COLORS.gold : COLORS.border), opacity: got ? 1 : 0.6 }}>
                 <div style={{ display: "flex", justifyContent: "center" }}>{got ? <Flame size={17} color={COLORS.gold} /> : <Lock size={15} color={COLORS.dim} />}</div>
-                <div style={{ fontFamily: "Sora, sans-serif", fontSize: 12.5, fontWeight: 700, color: got ? COLORS.gold : COLORS.dim }}>{m}</div>
+                <div style={{ fontFamily: "var(--f-display)", fontSize: 12.5, fontWeight: 700, color: got ? COLORS.gold : COLORS.dim }}>{m}</div>
               </div>
             );
           })}
@@ -8652,7 +8656,7 @@ function HistoryScreen({ t, lang, history, streak, workoutHistory, kcalGoal }) {
         {(() => {
           const next = STREAK_MILESTONES.find((m) => m > streak.current);
           return next ? (
-            <div style={{ fontFamily: "Inter, sans-serif", fontSize: 12, color: COLORS.dim, marginTop: 10, textAlign: "center" }}>
+            <div style={{ fontFamily: "var(--f-text)", fontSize: 12, color: COLORS.dim, marginTop: 10, textAlign: "center" }}>
               {next - streak.current} {t.streakLeft} → {next}
             </div>
           ) : null;
@@ -8660,14 +8664,14 @@ function HistoryScreen({ t, lang, history, streak, workoutHistory, kcalGoal }) {
       </Card>
 
       <Card>
-        <div style={{ fontFamily: "Sora, sans-serif", fontSize: 15, fontWeight: 700, color: COLORS.text, marginBottom: 10 }}>
+        <div style={{ fontFamily: "var(--f-display)", fontSize: 15, fontWeight: 700, color: COLORS.text, marginBottom: 10 }}>
           {selected === todayKey ? t.dayToday + " · " : ""}
           {selDate.toLocaleDateString(locale, { weekday: "long", day: "numeric", month: "long" })}
         </div>
         {isFuture ? (
-          <div style={{ fontFamily: "Inter, sans-serif", fontSize: 13, color: COLORS.dim }}>{t.dayNotYet}</div>
+          <div style={{ fontFamily: "var(--f-text)", fontSize: 13, color: COLORS.dim }}>{t.dayNotYet}</div>
         ) : !dayHasFood(selDay) && dayWorkouts.length === 0 ? (
-          <div style={{ fontFamily: "Inter, sans-serif", fontSize: 13, color: COLORS.dim }}>{t.dayNothing}</div>
+          <div style={{ fontFamily: "var(--f-text)", fontSize: 13, color: COLORS.dim }}>{t.dayNothing}</div>
         ) : (
           <>
             {slots.map((slot) => {
@@ -8675,9 +8679,9 @@ function HistoryScreen({ t, lang, history, streak, workoutHistory, kcalGoal }) {
               if (!items.length) return null;
               return (
                 <div key={slot} style={{ marginBottom: 10 }}>
-                  <div style={{ fontFamily: "Sora, sans-serif", fontSize: 12, fontWeight: 600, color: COLORS.gold, marginBottom: 4 }}>{t[slot]}</div>
+                  <div style={{ fontFamily: "var(--f-display)", fontSize: 12, fontWeight: 600, color: COLORS.gold, marginBottom: 4 }}>{t[slot]}</div>
                   {items.map((it, i) => (
-                    <div key={i} style={{ display: "flex", justifyContent: "space-between", gap: 10, padding: "5px 0", fontFamily: "Inter, sans-serif", fontSize: 13, color: COLORS.text }}>
+                    <div key={i} style={{ display: "flex", justifyContent: "space-between", gap: 10, padding: "5px 0", fontFamily: "var(--f-text)", fontSize: 13, color: COLORS.text }}>
                       <span style={{ minWidth: 0 }}>
                         {it.name}
                         {it.grams ? <span style={{ color: COLORS.dim }}> · {it.grams}{it.unit || "g"}</span> : null}
@@ -8689,7 +8693,7 @@ function HistoryScreen({ t, lang, history, streak, workoutHistory, kcalGoal }) {
               );
             })}
             {dayHasFood(selDay) && (
-              <div style={{ display: "flex", justifyContent: "space-between", borderTop: "1px solid " + COLORS.border, paddingTop: 10, fontFamily: "Sora, sans-serif", fontSize: 13, fontWeight: 700, color: COLORS.text }}>
+              <div style={{ display: "flex", justifyContent: "space-between", borderTop: "1px solid " + COLORS.border, paddingTop: 10, fontFamily: "var(--f-display)", fontSize: 13, fontWeight: 700, color: COLORS.text }}>
                 <span>{t.dayTotal}</span>
                 <span>
                   {Math.round(totalKcal)}{kcalGoal ? " / " + kcalGoal : ""} kcal · P {Math.round(sumMeals(selDay.meals, "protein"))} · C {Math.round(sumMeals(selDay.meals, "carbs"))} · F {Math.round(sumMeals(selDay.meals, "fat"))}
@@ -8697,15 +8701,15 @@ function HistoryScreen({ t, lang, history, streak, workoutHistory, kcalGoal }) {
               </div>
             )}
             {dayWorkouts.length > 0 && (
-              <div style={{ marginTop: 10, fontFamily: "Inter, sans-serif", fontSize: 13, color: COLORS.text }}>
-                <span style={{ fontFamily: "Sora, sans-serif", fontSize: 12, fontWeight: 600, color: COLORS.gold }}>{t.dayWorkouts}: </span>
+              <div style={{ marginTop: 10, fontFamily: "var(--f-text)", fontSize: 13, color: COLORS.text }}>
+                <span style={{ fontFamily: "var(--f-display)", fontSize: 12, fontWeight: 600, color: COLORS.gold }}>{t.dayWorkouts}: </span>
                 {dayWorkouts.map((w) => Math.round((w.durationSec || 0) / 60) + " min").join(", ")}
               </div>
             )}
           </>
         )}
         {!isFuture && selDay && (selDay.water > 0 || selDay.steps > 0) && (
-          <div style={{ display: "flex", gap: 16, marginTop: 10, fontFamily: "Inter, sans-serif", fontSize: 12.5, color: COLORS.dim }}>
+          <div style={{ display: "flex", gap: 16, marginTop: 10, fontFamily: "var(--f-text)", fontSize: 12.5, color: COLORS.dim }}>
             {selDay.water > 0 && <span>{t.dayWater}: {selDay.water} ml</span>}
             {selDay.steps > 0 && <span>{t.daySteps}: {Number(selDay.steps).toLocaleString(locale)}</span>}
           </div>
@@ -8904,7 +8908,7 @@ function BarcodeScanScreen({ t, lang, onAdd, onDone, pantry = [], onPantrySave }
 
   return (
     <div style={{ padding: "10px 20px 24px" }}>
-      <p style={{ fontFamily: "Inter, sans-serif", fontSize: 13, color: COLORS.dim, marginTop: 0, marginBottom: 16 }}>{t.barcodeHint}</p>
+      <p style={{ fontFamily: "var(--f-text)", fontSize: 13, color: COLORS.dim, marginTop: 0, marginBottom: 16 }}>{t.barcodeHint}</p>
       <div style={{ position: "relative", height: 220, borderRadius: 18, background: "linear-gradient(160deg,#1c1d20,#0e0f11)", display: "flex", alignItems: "center", justifyContent: "center", marginBottom: 18, overflow: "hidden" }}>
         {!useMlKit && (
           <video ref={videoRef} muted playsInline style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", display: camOn ? "block" : "none" }} />
@@ -8921,31 +8925,31 @@ function BarcodeScanScreen({ t, lang, onAdd, onDone, pantry = [], onPantrySave }
       </div>
 
       {status === "loading" ? (
-        <div style={{ textAlign: "center", color: COLORS.dim, fontFamily: "Inter, sans-serif", fontSize: 13, marginTop: 8 }}>{t.barcodeLoading}</div>
+        <div style={{ textAlign: "center", color: COLORS.dim, fontFamily: "var(--f-text)", fontSize: 13, marginTop: 8 }}>{t.barcodeLoading}</div>
       ) : found ? (
         <Card>
-          <div style={{ fontFamily: "Inter, sans-serif", fontSize: 12, color: COLORS.dim, marginBottom: 6 }}>{t.foundProduct}</div>
-          <div style={{ fontFamily: "Sora, sans-serif", fontSize: 16, fontWeight: 700, color: COLORS.text, marginBottom: 4 }}>{found.name}</div>
-          <div style={{ fontFamily: "Inter, sans-serif", fontSize: 12.5, color: COLORS.dim, marginBottom: 16 }}>{found.per100.kcal} kcal {t.per100g}</div>
+          <div style={{ fontFamily: "var(--f-text)", fontSize: 12, color: COLORS.dim, marginBottom: 6 }}>{t.foundProduct}</div>
+          <div style={{ fontFamily: "var(--f-display)", fontSize: 16, fontWeight: 700, color: COLORS.text, marginBottom: 4 }}>{found.name}</div>
+          <div style={{ fontFamily: "var(--f-text)", fontSize: 12.5, color: COLORS.dim, marginBottom: 16 }}>{found.per100.kcal} kcal {t.per100g}</div>
 
-          <div style={{ fontFamily: "Inter, sans-serif", fontSize: 12.5, color: COLORS.dim, marginBottom: 8 }}>{t.amount}</div>
+          <div style={{ fontFamily: "var(--f-text)", fontSize: 12.5, color: COLORS.dim, marginBottom: 8 }}>{t.amount}</div>
           <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 12 }}>
             <div onClick={() => setGrams((g) => Math.max(5, Math.round(g) - 10))} style={{ width: 34, height: 34, borderRadius: 9, background: COLORS.raised, border: `1px solid ${COLORS.border}`, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", flexShrink: 0 }}>
               <Minus size={14} color={COLORS.text} />
             </div>
             <input type="text" inputMode="decimal" value={grams || ""} onChange={(e) => setGrams(Math.max(0, Math.min(5000, Number(e.target.value) || 0)))} style={{ ...numInputStyle, width: 90, textAlign: "center", fontWeight: 700 }} />
-            <span style={{ fontFamily: "Inter, sans-serif", fontSize: 13, color: COLORS.dim }}>g</span>
+            <span style={{ fontFamily: "var(--f-text)", fontSize: 13, color: COLORS.dim }}>g</span>
             <div onClick={() => setGrams((g) => Math.min(5000, Math.round(g) + 10))} style={{ width: 34, height: 34, borderRadius: 9, background: COLORS.raised, border: `1px solid ${COLORS.border}`, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", flexShrink: 0 }}>
               <Plus size={14} color={COLORS.text} />
             </div>
           </div>
           <div style={{ display: "flex", gap: 6, marginBottom: 18 }}>
             {[50, 100, 150, 200, 250].map((g) => (
-              <div key={g} onClick={() => setGrams(g)} style={{ flex: 1, textAlign: "center", padding: "7px 0", borderRadius: 10, fontFamily: "Sora, sans-serif", fontSize: 12, fontWeight: 600, cursor: "pointer", background: grams === g ? COLORS.goldSoft : COLORS.raised, color: grams === g ? COLORS.gold : COLORS.dim, border: `1px solid ${grams === g ? COLORS.gold : COLORS.border}` }}>{g}</div>
+              <div key={g} onClick={() => setGrams(g)} style={{ flex: 1, textAlign: "center", padding: "7px 0", borderRadius: 10, fontFamily: "var(--f-display)", fontSize: 12, fontWeight: 600, cursor: "pointer", background: grams === g ? COLORS.goldSoft : COLORS.raised, color: grams === g ? COLORS.gold : COLORS.dim, border: `1px solid ${grams === g ? COLORS.gold : COLORS.border}` }}>{g}</div>
             ))}
           </div>
 
-          <div style={{ fontFamily: "Sora, sans-serif", fontSize: 13, fontWeight: 600, color: COLORS.text, marginBottom: 16 }}>{scaled.kcal} kcal · P {scaled.protein} · C {scaled.carbs} · F {scaled.fat}</div>
+          <div style={{ fontFamily: "var(--f-display)", fontSize: 13, fontWeight: 600, color: COLORS.text, marginBottom: 16 }}>{scaled.kcal} kcal · P {scaled.protein} · C {scaled.carbs} · F {scaled.fat}</div>
           <MicroLine t={t} v={scaled} />
 
           <button
@@ -8954,14 +8958,14 @@ function BarcodeScanScreen({ t, lang, onAdd, onDone, pantry = [], onPantrySave }
               onAdd({ name: found.name, kcal: scaled.kcal, protein: scaled.protein, carbs: scaled.carbs, fat: scaled.fat, fiber: scaled.fiber, sugar: scaled.sugar, salt: scaled.salt, grams });
               onDone();
             }}
-            style={{ width: "100%", background: COLORS.gold, color: COLORS.bg, border: "none", borderRadius: 14, padding: "13px 18px", fontFamily: "Sora, sans-serif", fontWeight: 700, fontSize: 14, cursor: "pointer" }}
+            style={{ width: "100%", background: COLORS.gold, color: COLORS.bg, border: "none", borderRadius: 14, padding: "13px 18px", fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 14, cursor: "pointer" }}
           >
             {t.addItem}
           </button>
           {savedMsg ? (
-            <div style={{ marginTop: 10, textAlign: "center", fontFamily: "Sora, sans-serif", fontSize: 13, fontWeight: 600, color: COLORS.gold }}>✓ {savedMsg}</div>
+            <div style={{ marginTop: 10, textAlign: "center", fontFamily: "var(--f-display)", fontSize: 13, fontWeight: 600, color: COLORS.gold }}>✓ {savedMsg}</div>
           ) : (
-            <button onClick={() => setPickP((p) => !p)} disabled={!(grams > 0)} style={{ width: "100%", marginTop: 8, background: "transparent", color: COLORS.gold, border: "1px solid " + COLORS.border, borderRadius: 14, padding: "12px 18px", fontFamily: "Sora, sans-serif", fontWeight: 600, fontSize: 13.5, cursor: "pointer" }}>
+            <button onClick={() => setPickP((p) => !p)} disabled={!(grams > 0)} style={{ width: "100%", marginTop: 8, background: "transparent", color: COLORS.gold, border: "1px solid " + COLORS.border, borderRadius: 14, padding: "12px 18px", fontFamily: "var(--f-display)", fontWeight: 600, fontSize: 13.5, cursor: "pointer" }}>
               {t.pantrySaveTo}
             </button>
           )}
@@ -8979,7 +8983,7 @@ function BarcodeScanScreen({ t, lang, onAdd, onDone, pantry = [], onPantrySave }
             />
           )}
           {camOn && (
-            <button onClick={() => { setSavedMsg(null); setPickP(false); resumeScan(); }} style={{ width: "100%", marginTop: 8, background: "transparent", color: COLORS.dim, border: "none", padding: "10px 18px", fontFamily: "Inter, sans-serif", fontWeight: 600, fontSize: 13.5, cursor: "pointer" }}>
+            <button onClick={() => { setSavedMsg(null); setPickP(false); resumeScan(); }} style={{ width: "100%", marginTop: 8, background: "transparent", color: COLORS.dim, border: "none", padding: "10px 18px", fontFamily: "var(--f-text)", fontWeight: 600, fontSize: 13.5, cursor: "pointer" }}>
               {t.scanNext}
             </button>
           )}
@@ -8987,15 +8991,15 @@ function BarcodeScanScreen({ t, lang, onAdd, onDone, pantry = [], onPantrySave }
       ) : (
         <>
           {status === "scanning" && !camOn && (
-            <div style={{ textAlign: "center", color: COLORS.dim, fontFamily: "Inter, sans-serif", fontSize: 13, marginBottom: 14 }}>{t.barcodeScanning}</div>
+            <div style={{ textAlign: "center", color: COLORS.dim, fontFamily: "var(--f-text)", fontSize: 13, marginBottom: 14 }}>{t.barcodeScanning}</div>
           )}
           {errorText && (
-            <div style={{ textAlign: "center", color: COLORS.dim, fontFamily: "Inter, sans-serif", fontSize: 13, marginBottom: 14 }}>
+            <div style={{ textAlign: "center", color: COLORS.dim, fontFamily: "var(--f-text)", fontSize: 13, marginBottom: 14 }}>
               {errorText}
             </div>
           )}
           {!camOn && status !== "scanning" && (
-            <button onClick={useMlKit ? scanReal : scanWeb} style={{ width: "100%", background: COLORS.gold, color: COLORS.bg, border: "none", borderRadius: 14, padding: "14px 18px", fontFamily: "Sora, sans-serif", fontWeight: 700, fontSize: 14, cursor: "pointer" }}>
+            <button onClick={useMlKit ? scanReal : scanWeb} style={{ width: "100%", background: COLORS.gold, color: COLORS.bg, border: "none", borderRadius: 14, padding: "14px 18px", fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 14, cursor: "pointer" }}>
               {status === "idle" ? t.scanBarcode : t.scanAgain}
             </button>
           )}
@@ -9012,7 +9016,7 @@ function BarcodeScanScreen({ t, lang, onAdd, onDone, pantry = [], onPantrySave }
             <button
               disabled={!manualCodeOk}
               onClick={() => lookupBarcode(manualCode)}
-              style={{ background: manualCodeOk ? COLORS.raised : COLORS.surface, color: manualCodeOk ? COLORS.gold : COLORS.dim, border: "1px solid " + COLORS.border, borderRadius: 12, padding: "0 16px", fontFamily: "Sora, sans-serif", fontWeight: 700, fontSize: 13, cursor: "pointer", whiteSpace: "nowrap" }}
+              style={{ background: manualCodeOk ? COLORS.raised : COLORS.surface, color: manualCodeOk ? COLORS.gold : COLORS.dim, border: "1px solid " + COLORS.border, borderRadius: 12, padding: "0 16px", fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 13, cursor: "pointer", whiteSpace: "nowrap" }}
             >
               {t.barcodeManualGo}
             </button>
@@ -9052,7 +9056,7 @@ function ReportAi({ t, lang, kind, content }) {
       setState("fail");
     }
   };
-  const tiny = { fontFamily: "Inter, sans-serif", fontSize: 11.5, color: COLORS.dim };
+  const tiny = { fontFamily: "var(--f-text)", fontSize: 11.5, color: COLORS.dim };
   if (state === "sent") return <div data-ai-report-sent style={{ ...tiny, marginTop: 4 }}>✓ {t.aiReportSent}</div>;
   if (!open) {
     return (
@@ -9063,7 +9067,7 @@ function ReportAi({ t, lang, kind, content }) {
   }
   return (
     <div data-ai-report-form style={{ marginTop: 6, padding: "10px 12px", borderRadius: 12, background: COLORS.raised, border: "1px solid " + COLORS.border, maxWidth: "92%" }}>
-      <div style={{ fontFamily: "Sora, sans-serif", fontSize: 12.5, fontWeight: 600, color: COLORS.text, marginBottom: 6 }}>{t.aiReportWhy}</div>
+      <div style={{ fontFamily: "var(--f-display)", fontSize: 12.5, fontWeight: 600, color: COLORS.text, marginBottom: 6 }}>{t.aiReportWhy}</div>
       <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 8 }}>
         {reasons.map(([k, l]) => (
           <Chip key={k} label={l} active={reason === k} onClick={() => setReason(k)} />
@@ -9071,14 +9075,14 @@ function ReportAi({ t, lang, kind, content }) {
       </div>
       <input value={note} onChange={(e) => setNote(e.target.value.slice(0, 500))} placeholder={t.aiReportNote} style={{ ...numInputStyle, width: "100%", boxSizing: "border-box", marginBottom: 8 }} />
       <div style={{ display: "flex", gap: 8 }}>
-        <button data-ai-report-send onClick={send} disabled={state === "busy"} style={{ flex: 1, background: COLORS.gold, color: COLORS.bg, border: "none", borderRadius: 10, padding: "9px 0", fontFamily: "Sora, sans-serif", fontWeight: 700, fontSize: 12.5, cursor: "pointer" }}>
+        <button data-ai-report-send onClick={send} disabled={state === "busy"} style={{ flex: 1, background: COLORS.gold, color: COLORS.bg, border: "none", borderRadius: 10, padding: "9px 0", fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 12.5, cursor: "pointer" }}>
           {state === "busy" ? "…" : t.aiReportSend}
         </button>
-        <button data-ai-report-cancel onClick={() => setOpen(false)} style={{ flex: 1, background: "transparent", color: COLORS.dim, border: "1px solid " + COLORS.border, borderRadius: 10, padding: "9px 0", fontFamily: "Sora, sans-serif", fontWeight: 600, fontSize: 12.5, cursor: "pointer" }}>
+        <button data-ai-report-cancel onClick={() => setOpen(false)} style={{ flex: 1, background: "transparent", color: COLORS.dim, border: "1px solid " + COLORS.border, borderRadius: 10, padding: "9px 0", fontFamily: "var(--f-display)", fontWeight: 600, fontSize: 12.5, cursor: "pointer" }}>
           {t.aiReportCancel}
         </button>
       </div>
-      {state === "fail" && <div data-ai-report-fail style={{ fontFamily: "Inter, sans-serif", fontSize: 12, color: COLORS.coral, marginTop: 6 }}>{t.aiReportFail}</div>}
+      {state === "fail" && <div data-ai-report-fail style={{ fontFamily: "var(--f-text)", fontSize: 12, color: COLORS.coral, marginTop: 6 }}>{t.aiReportFail}</div>}
       <div style={{ ...tiny, fontSize: 11, marginTop: 6, lineHeight: 1.4 }}>{t.aiReportPrivacy}</div>
     </div>
   );
@@ -9194,7 +9198,7 @@ function AssistantChat({ t, lang, context, hello, minHeight = 620, data = null, 
           maxWidth: "86%",
           padding: "10px 14px",
           borderRadius: 16,
-          fontFamily: "Inter, sans-serif",
+          fontFamily: "var(--f-text)",
           fontSize: 13.5,
           lineHeight: 1.5,
           whiteSpace: "pre-wrap",
@@ -9216,18 +9220,18 @@ function AssistantChat({ t, lang, context, hello, minHeight = 620, data = null, 
         {messages.length === 0 && chips.length > 0 && (
           <div data-ai-chips style={{ display: "flex", flexDirection: "column", gap: 8, margin: "4px 0 14px" }}>
             {chips.map((c) => (
-              <div key={c} data-ai-chip onClick={() => send(c)} style={{ alignSelf: "flex-start", maxWidth: "92%", padding: "9px 14px", borderRadius: 14, border: "1px solid " + COLORS.gold, background: COLORS.goldSoft, color: COLORS.gold, fontFamily: "Sora, sans-serif", fontSize: 12.5, fontWeight: 600, lineHeight: 1.35, cursor: "pointer" }}>
+              <div key={c} data-ai-chip onClick={() => send(c)} style={{ alignSelf: "flex-start", maxWidth: "92%", padding: "9px 14px", borderRadius: 14, border: "1px solid " + COLORS.gold, background: COLORS.goldSoft, color: COLORS.gold, fontFamily: "var(--f-display)", fontSize: 12.5, fontWeight: 600, lineHeight: 1.35, cursor: "pointer" }}>
                 {c}
               </div>
             ))}
           </div>
         )}
         {messages.map(bubble)}
-        {busy && <div data-ai-busy={slow ? "waking" : "thinking"} style={{ fontFamily: "Inter, sans-serif", fontSize: 12.5, color: COLORS.dim, marginBottom: 10 }}>{slow ? t.searchWaking : t.assistantThinking}</div>}
-        {error && <div style={{ fontFamily: "Inter, sans-serif", fontSize: 12.5, color: COLORS.coral, marginBottom: 10 }}>{error}</div>}
+        {busy && <div data-ai-busy={slow ? "waking" : "thinking"} style={{ fontFamily: "var(--f-text)", fontSize: 12.5, color: COLORS.dim, marginBottom: 10 }}>{slow ? t.searchWaking : t.assistantThinking}</div>}
+        {error && <div style={{ fontFamily: "var(--f-text)", fontSize: 12.5, color: COLORS.coral, marginBottom: 10 }}>{error}</div>}
         {/* Vom Coach gespeicherter Plan: ein Tipp führt direkt ins Training */}
         {planJustSaved && onShowPlan && (
-          <button data-show-coach-plan onClick={onShowPlan} style={{ display: "block", margin: "0 0 10px", background: COLORS.gold, color: COLORS.bg, border: "none", borderRadius: 12, padding: "11px 18px", fontFamily: "Sora, sans-serif", fontWeight: 700, fontSize: 13.5, cursor: "pointer" }}>
+          <button data-show-coach-plan onClick={onShowPlan} style={{ display: "block", margin: "0 0 10px", background: COLORS.gold, color: COLORS.bg, border: "none", borderRadius: 12, padding: "11px 18px", fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 13.5, cursor: "pointer" }}>
             {t.coachPlanShow}
           </button>
         )}
@@ -9256,11 +9260,11 @@ function AssistantScreen({ t, lang, data, aiOn, setAiOn, name, premium = false, 
     <div style={{ padding: "0 20px 16px" }}>
       <div data-ai-data style={{ display: "flex", alignItems: "center", gap: 12, background: COLORS.surface, border: "1px solid " + COLORS.border, borderRadius: 14, padding: "11px 14px", marginBottom: 14 }}>
         <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ fontFamily: "Sora, sans-serif", fontSize: 13, fontWeight: 600, color: COLORS.text }}>
+          <div style={{ fontFamily: "var(--f-display)", fontSize: 13, fontWeight: 600, color: COLORS.text }}>
             {t.assistantDataTitle}
-            {!premium && <span style={{ marginLeft: 6, fontFamily: "Sora, sans-serif", fontSize: 10, fontWeight: 700, color: COLORS.gold, background: COLORS.goldSoft, borderRadius: 999, padding: "2px 7px" }}>PREMIUM</span>}
+            {!premium && <span style={{ marginLeft: 6, fontFamily: "var(--f-display)", fontSize: 10, fontWeight: 700, color: COLORS.gold, background: COLORS.goldSoft, borderRadius: 999, padding: "2px 7px" }}>PREMIUM</span>}
           </div>
-          <div style={{ fontFamily: "Inter, sans-serif", fontSize: 11.5, color: COLORS.dim, marginTop: 2, lineHeight: 1.45 }}>{personal ? t.assistantDataOn : t.assistantDataOff}</div>
+          <div style={{ fontFamily: "var(--f-text)", fontSize: 11.5, color: COLORS.dim, marginTop: 2, lineHeight: 1.45 }}>{personal ? t.assistantDataOn : t.assistantDataOff}</div>
         </div>
         <Switch checked={personal} onChange={(v) => (premium ? setAiOn(v) : onUpsell())} />
       </div>
@@ -9274,8 +9278,8 @@ function PrivacyScreen({ t }) {
     <div style={{ padding: "0 20px 24px" }}>
       {t.privacySections.map((sec) => (
         <Card key={sec.h} style={{ marginBottom: 12 }}>
-          <div style={{ fontFamily: "Sora, sans-serif", fontSize: 14.5, fontWeight: 600, color: COLORS.text, marginBottom: 6 }}>{sec.h}</div>
-          <div style={{ fontFamily: "Inter, sans-serif", fontSize: 13.5, color: COLORS.dim, lineHeight: 1.55 }}>{sec.p}</div>
+          <div style={{ fontFamily: "var(--f-display)", fontSize: 14.5, fontWeight: 600, color: COLORS.text, marginBottom: 6 }}>{sec.h}</div>
+          <div style={{ fontFamily: "var(--f-text)", fontSize: 13.5, color: COLORS.dim, lineHeight: 1.55 }}>{sec.p}</div>
         </Card>
       ))}
     </div>
@@ -9338,7 +9342,7 @@ function BeforeAfter({ before, after, labelBefore, labelAfter }) {
     setPos(Math.max(0, Math.min(100, ((e.clientX - r.left) / r.width) * 100)));
   };
   const img = { position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" };
-  const pill = { position: "absolute", top: 10, padding: "4px 10px", borderRadius: 999, background: "rgba(0,0,0,0.55)", color: "#fff", fontFamily: "Sora, sans-serif", fontSize: 11, fontWeight: 600 };
+  const pill = { position: "absolute", top: 10, padding: "4px 10px", borderRadius: 999, background: "rgba(0,0,0,0.55)", color: "#fff", fontFamily: "var(--f-display)", fontSize: 11, fontWeight: 600 };
   return (
     <div
       ref={ref}
@@ -9368,19 +9372,19 @@ function WeightPath({ start, end, monthsText, labelNow, labelThen }) {
     <div data-weight-path style={{ background: COLORS.raised, borderRadius: 16, padding: "16px 14px 14px" }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end" }}>
         <div>
-          <div style={{ fontFamily: "Inter, sans-serif", fontSize: 11.5, color: COLORS.dim }}>{labelNow}</div>
-          <div style={{ fontFamily: "Sora, sans-serif", fontSize: 24, fontWeight: 700, color: COLORS.text }}>{start} <span style={{ fontSize: 13, color: COLORS.dim }}>kg</span></div>
+          <div style={{ fontFamily: "var(--f-text)", fontSize: 11.5, color: COLORS.dim }}>{labelNow}</div>
+          <div style={{ fontFamily: "var(--f-display)", fontSize: 24, fontWeight: 700, color: COLORS.text }}>{start} <span style={{ fontSize: 13, color: COLORS.dim }}>kg</span></div>
         </div>
         <div style={{ textAlign: "right" }}>
-          <div style={{ fontFamily: "Inter, sans-serif", fontSize: 11.5, color: COLORS.dim }}>{labelThen}</div>
-          <div style={{ fontFamily: "Sora, sans-serif", fontSize: 24, fontWeight: 700, color: COLORS.gold }}>{end} <span style={{ fontSize: 13, color: COLORS.dim }}>kg</span></div>
+          <div style={{ fontFamily: "var(--f-text)", fontSize: 11.5, color: COLORS.dim }}>{labelThen}</div>
+          <div style={{ fontFamily: "var(--f-display)", fontSize: 24, fontWeight: 700, color: COLORS.gold }}>{end} <span style={{ fontSize: 13, color: COLORS.dim }}>kg</span></div>
         </div>
       </div>
       <div style={{ position: "relative", height: 8, borderRadius: 4, background: "linear-gradient(90deg, " + COLORS.teal + ", " + COLORS.gold + ")", margin: "16px 6px 10px" }}>
         <span style={{ position: "absolute", left: -6, top: -4, width: 16, height: 16, borderRadius: "50%", background: COLORS.bg, border: "3px solid " + COLORS.teal }} />
         <span style={{ position: "absolute", right: -6, top: -4, width: 16, height: 16, borderRadius: "50%", background: COLORS.bg, border: "3px solid " + COLORS.gold }} />
       </div>
-      <div style={{ textAlign: "center", fontFamily: "Sora, sans-serif", fontSize: 13, fontWeight: 600, color: COLORS.text }}>{delta > 0 ? "+" : ""}{delta} kg · {monthsText}</div>
+      <div style={{ textAlign: "center", fontFamily: "var(--f-display)", fontSize: 13, fontWeight: 600, color: COLORS.text }}>{delta > 0 ? "+" : ""}{delta} kg · {monthsText}</div>
     </div>
   );
 }
@@ -9398,7 +9402,7 @@ function PotentialPreview({ t, lang, goalText = "", profile, ownGoalField = fals
   const camRef = useRef(null);
   const galRef = useRef(null);
   const goal = (ownGoalField ? localGoal : goalText).trim();
-  const small = { fontFamily: "Inter, sans-serif", fontSize: 12.5, color: COLORS.dim, lineHeight: 1.5 };
+  const small = { fontFamily: "var(--f-text)", fontSize: 12.5, color: COLORS.dim, lineHeight: 1.5 };
   const n = (s, k) => String(s).replace("{n}", k);
 
   const pick = async (e) => {
@@ -9461,7 +9465,7 @@ function PotentialPreview({ t, lang, goalText = "", profile, ownGoalField = fals
     const fat = pj.bodyFatChangePct;
     return (
       <div data-potential-result style={card}>
-        <div style={{ fontFamily: "Sora, sans-serif", fontSize: 15.5, fontWeight: 700, color: COLORS.text, marginBottom: 12 }}>{n(t.potResultTitle, saved.months)}</div>
+        <div style={{ fontFamily: "var(--f-display)", fontSize: 15.5, fontWeight: 700, color: COLORS.text, marginBottom: 12 }}>{n(t.potResultTitle, saved.months)}</div>
         {saved.after ? (
           <BeforeAfter before={saved.before} after={saved.after} labelBefore={t.potBefore} labelAfter={n(t.potAfter, saved.months)} />
         ) : saved.before ? (
@@ -9472,12 +9476,12 @@ function PotentialPreview({ t, lang, goalText = "", profile, ownGoalField = fals
         ) : (
           <WeightPath start={saved.startWeight} end={pj.weightKg} monthsText={saved.months === 1 ? t.potMonth1 : n(t.potMonthsN, saved.months)} labelNow={t.potBefore} labelThen={n(t.potAfter, saved.months)} />
         )}
-        <div style={{ fontFamily: "Inter, sans-serif", fontSize: 14, color: COLORS.text, lineHeight: 1.55, margin: "14px 0 10px" }}>{saved.summary}</div>
+        <div style={{ fontFamily: "var(--f-text)", fontSize: 14, color: COLORS.text, lineHeight: 1.55, margin: "14px 0 10px" }}>{saved.summary}</div>
         <div style={{ marginBottom: 10 }}><ReportAi t={t} lang={lang} kind="potential" content={saved.summary + "\n" + (saved.changes || []).join("\n")} /></div>
         {saved.changes && saved.changes.length > 0 && (
           <div style={{ marginBottom: 12 }}>
             {saved.changes.map((c) => (
-              <div key={c} style={{ display: "flex", gap: 8, fontFamily: "Inter, sans-serif", fontSize: 13.5, color: COLORS.text, marginBottom: 5 }}>
+              <div key={c} style={{ display: "flex", gap: 8, fontFamily: "var(--f-text)", fontSize: 13.5, color: COLORS.text, marginBottom: 5 }}>
                 <span style={{ color: COLORS.gold }}>✓</span>
                 <span>{c}</span>
               </div>
@@ -9488,44 +9492,44 @@ function PotentialPreview({ t, lang, goalText = "", profile, ownGoalField = fals
           {pj.weightKg != null && (
             <div style={{ flex: 1, background: COLORS.raised, borderRadius: 12, padding: "9px 10px" }}>
               <div style={{ ...small, fontSize: 11 }}>{t.potWeight}</div>
-              <div style={{ fontFamily: "Sora, sans-serif", fontSize: 14, fontWeight: 700, color: COLORS.text }}>{saved.startWeight ? saved.startWeight + " → " : ""}{pj.weightKg} kg</div>
+              <div style={{ fontFamily: "var(--f-display)", fontSize: 14, fontWeight: 700, color: COLORS.text }}>{saved.startWeight ? saved.startWeight + " → " : ""}{pj.weightKg} kg</div>
             </div>
           )}
           {fat != null && (
             <div style={{ flex: 1, background: COLORS.raised, borderRadius: 12, padding: "9px 10px" }}>
               <div style={{ ...small, fontSize: 11 }}>{t.potFat}</div>
-              <div style={{ fontFamily: "Sora, sans-serif", fontSize: 14, fontWeight: 700, color: COLORS.text }}>{fat > 0 ? "+" : ""}{fat} {t.potFatUnit}</div>
+              <div style={{ fontFamily: "var(--f-display)", fontSize: 14, fontWeight: 700, color: COLORS.text }}>{fat > 0 ? "+" : ""}{fat} {t.potFatUnit}</div>
             </div>
           )}
           {pj.muscle && (
             <div style={{ flex: 1, background: COLORS.raised, borderRadius: 12, padding: "9px 10px" }}>
               <div style={{ ...small, fontSize: 11 }}>{t.potMuscle}</div>
-              <div style={{ fontFamily: "Sora, sans-serif", fontSize: 12.5, fontWeight: 700, color: COLORS.text, lineHeight: 1.25 }}>{t["potMuscle_" + pj.muscle]}</div>
+              <div style={{ fontFamily: "var(--f-display)", fontSize: 12.5, fontWeight: 700, color: COLORS.text, lineHeight: 1.25 }}>{t["potMuscle_" + pj.muscle]}</div>
             </div>
           )}
         </div>
         {!saved.realistic && saved.adjustedGoal && (
           <div style={{ background: COLORS.goldSoft, border: "1px solid " + COLORS.gold, borderRadius: 12, padding: "10px 12px", marginBottom: 12 }}>
-            <div style={{ fontFamily: "Sora, sans-serif", fontSize: 12, fontWeight: 700, color: COLORS.gold, marginBottom: 3 }}>{t.potAdjusted}</div>
-            <div style={{ fontFamily: "Inter, sans-serif", fontSize: 13, color: COLORS.text, lineHeight: 1.45 }}>{saved.adjustedGoal}</div>
+            <div style={{ fontFamily: "var(--f-display)", fontSize: 12, fontWeight: 700, color: COLORS.gold, marginBottom: 3 }}>{t.potAdjusted}</div>
+            <div style={{ fontFamily: "var(--f-text)", fontSize: 13, color: COLORS.text, lineHeight: 1.45 }}>{saved.adjustedGoal}</div>
           </div>
         )}
         <div style={{ ...small, fontSize: 11.5 }}>{t.potDisclaimer}</div>
         <div style={{ ...small, fontSize: 11.5, marginTop: 4 }}>{t.potHealth}</div>
-        <div data-potential-redo onClick={() => setSaved(null)} style={{ marginTop: 12, fontFamily: "Sora, sans-serif", fontSize: 13, fontWeight: 600, color: COLORS.gold, cursor: "pointer" }}>↻ {t.potRedo}</div>
+        <div data-potential-redo onClick={() => setSaved(null)} style={{ marginTop: 12, fontFamily: "var(--f-display)", fontSize: 13, fontWeight: 600, color: COLORS.gold, cursor: "pointer" }}>↻ {t.potRedo}</div>
       </div>
     );
   }
 
   return (
     <div data-potential style={card}>
-      <div style={{ fontFamily: "Sora, sans-serif", fontSize: 15.5, fontWeight: 700, color: COLORS.text, marginBottom: 4 }}>{t.potTitle}</div>
+      <div style={{ fontFamily: "var(--f-display)", fontSize: 15.5, fontWeight: 700, color: COLORS.text, marginBottom: 4 }}>{t.potTitle}</div>
       <div style={{ ...small, marginBottom: 14 }}>{n(imageOn ? t.potSub : t.potSubNoImage, months)}</div>
 
       {ownGoalField && (
         <>
           <div style={{ ...small, marginBottom: 6 }}>{t.potGoalLabel}</div>
-          <textarea data-potential-goal value={localGoal} onChange={(e) => setLocalGoal(e.target.value)} placeholder={t.potGoalPh} rows={2} style={{ width: "100%", background: COLORS.raised, border: "1px solid " + COLORS.border, borderRadius: 12, padding: 12, color: COLORS.text, fontFamily: "Inter, sans-serif", fontSize: 14, outline: "none", resize: "none", marginBottom: 14 }} />
+          <textarea data-potential-goal value={localGoal} onChange={(e) => setLocalGoal(e.target.value)} placeholder={t.potGoalPh} rows={2} style={{ width: "100%", background: COLORS.raised, border: "1px solid " + COLORS.border, borderRadius: 12, padding: 12, color: COLORS.text, fontFamily: "var(--f-text)", fontSize: 14, outline: "none", resize: "none", marginBottom: 14 }} />
         </>
       )}
 
@@ -9535,14 +9539,14 @@ function PotentialPreview({ t, lang, goalText = "", profile, ownGoalField = fals
         <div style={{ display: "flex", gap: 12, alignItems: "center", marginBottom: 14 }}>
           <img data-potential-thumb src={photo} alt="" style={{ width: 72, height: 96, objectFit: "cover", borderRadius: 12 }} />
           <div style={{ flex: 1 }}>
-            <div style={{ fontFamily: "Sora, sans-serif", fontSize: 13, fontWeight: 600, color: COLORS.text }}>✓ {t.potPhotoOk}</div>
-            <div onClick={() => galRef.current && galRef.current.click()} style={{ marginTop: 6, fontFamily: "Sora, sans-serif", fontSize: 12.5, fontWeight: 600, color: COLORS.gold, cursor: "pointer" }}>{t.potChange}</div>
+            <div style={{ fontFamily: "var(--f-display)", fontSize: 13, fontWeight: 600, color: COLORS.text }}>✓ {t.potPhotoOk}</div>
+            <div onClick={() => galRef.current && galRef.current.click()} style={{ marginTop: 6, fontFamily: "var(--f-display)", fontSize: 12.5, fontWeight: 600, color: COLORS.gold, cursor: "pointer" }}>{t.potChange}</div>
           </div>
         </div>
       ) : (
         <div style={{ display: "flex", gap: 8, marginBottom: 14 }}>
-          <button data-potential-take onClick={() => camRef.current && camRef.current.click()} style={{ flex: 1, background: COLORS.gold, color: COLORS.bg, border: "none", borderRadius: 12, padding: "11px 8px", fontFamily: "Sora, sans-serif", fontWeight: 700, fontSize: 13, cursor: "pointer" }}>📷 {t.potPhoto}</button>
-          <button data-potential-pick onClick={() => galRef.current && galRef.current.click()} style={{ flex: 1, background: COLORS.raised, color: COLORS.gold, border: "1px solid " + COLORS.border, borderRadius: 12, padding: "11px 8px", fontFamily: "Sora, sans-serif", fontWeight: 700, fontSize: 13, cursor: "pointer" }}>{t.potGallery}</button>
+          <button data-potential-take onClick={() => camRef.current && camRef.current.click()} style={{ flex: 1, background: COLORS.gold, color: COLORS.bg, border: "none", borderRadius: 12, padding: "11px 8px", fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 13, cursor: "pointer" }}>📷 {t.potPhoto}</button>
+          <button data-potential-pick onClick={() => galRef.current && galRef.current.click()} style={{ flex: 1, background: COLORS.raised, color: COLORS.gold, border: "1px solid " + COLORS.border, borderRadius: 12, padding: "11px 8px", fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 13, cursor: "pointer" }}>{t.potGallery}</button>
         </div>
       )}
 
@@ -9562,11 +9566,11 @@ function PotentialPreview({ t, lang, goalText = "", profile, ownGoalField = fals
         <div data-potential-privacy style={{ ...small, fontSize: 12, marginBottom: 14 }}>{t.potPrivacyNoImage}</div>
       )}
 
-      <button data-potential-go onClick={run} disabled={busy} style={{ width: "100%", background: busy ? COLORS.raised : COLORS.gold, color: busy ? COLORS.dim : COLORS.bg, border: "none", borderRadius: 14, padding: "13px 16px", fontFamily: "Sora, sans-serif", fontWeight: 700, fontSize: 14, cursor: busy ? "default" : "pointer" }}>
+      <button data-potential-go onClick={run} disabled={busy} style={{ width: "100%", background: busy ? COLORS.raised : COLORS.gold, color: busy ? COLORS.dim : COLORS.bg, border: "none", borderRadius: 14, padding: "13px 16px", fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 14, cursor: busy ? "default" : "pointer" }}>
         {busy ? t.potBusyShort : t.potGo}
       </button>
       {busy && <div data-potential-busy style={{ ...small, marginTop: 10, textAlign: "center" }}>{t.potBusy}</div>}
-      {msg && <div data-potential-msg style={{ marginTop: 10, fontFamily: "Inter, sans-serif", fontSize: 13, color: COLORS.coral, lineHeight: 1.45 }}>{msg}</div>}
+      {msg && <div data-potential-msg style={{ marginTop: 10, fontFamily: "var(--f-text)", fontSize: 13, color: COLORS.coral, lineHeight: 1.45 }}>{msg}</div>}
     </div>
   );
 }
@@ -9647,8 +9651,8 @@ function PhotoScanScreen({ t, lang, onAdd, onDone }) {
   const setItemName = (i, name) => setItems((list) => list.map((it, j) => (j === i ? { ...it, name } : it)));
   const removeItem = (i) => setItems((list) => list.filter((_, j) => j !== i));
 
-  const btn = { width: "100%", background: COLORS.gold, color: COLORS.bg, border: "none", borderRadius: 14, padding: "14px 18px", fontFamily: "Sora, sans-serif", fontWeight: 700, fontSize: 14, cursor: "pointer" };
-  const msg = { textAlign: "center", color: COLORS.dim, fontFamily: "Inter, sans-serif", fontSize: 13, marginBottom: 14 };
+  const btn = { width: "100%", background: COLORS.gold, color: COLORS.bg, border: "none", borderRadius: 14, padding: "14px 18px", fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 14, cursor: "pointer" };
+  const msg = { textAlign: "center", color: COLORS.dim, fontFamily: "var(--f-text)", fontSize: 13, marginBottom: 14 };
   const round1 = (v) => Math.round(v * 10) / 10;
   const total = items.reduce(
     (a, it) => ({ grams: a.grams + it.grams, kcal: a.kcal + it.kcal, protein: round1(a.protein + it.protein), carbs: round1(a.carbs + it.carbs), fat: round1(a.fat + it.fat) }),
@@ -9668,7 +9672,7 @@ function PhotoScanScreen({ t, lang, onAdd, onDone }) {
           <button onClick={() => fileRef.current && fileRef.current.click()} style={btn}>
             {t.photoTake}
           </button>
-          <div onClick={() => galleryRef.current && galleryRef.current.click()} style={{ textAlign: "center", marginTop: 14, fontFamily: "Sora, sans-serif", fontSize: 13.5, fontWeight: 600, color: COLORS.gold, cursor: "pointer" }}>{t.photoGallery}</div>
+          <div onClick={() => galleryRef.current && galleryRef.current.click()} style={{ textAlign: "center", marginTop: 14, fontFamily: "var(--f-display)", fontSize: 13.5, fontWeight: 600, color: COLORS.gold, cursor: "pointer" }}>{t.photoGallery}</div>
         </>
       )}
 
@@ -9685,13 +9689,13 @@ function PhotoScanScreen({ t, lang, onAdd, onDone }) {
           <button onClick={() => fileRef.current && fileRef.current.click()} style={btn}>
             {t.photoAgain}
           </button>
-          <div onClick={() => galleryRef.current && galleryRef.current.click()} style={{ textAlign: "center", marginTop: 14, fontFamily: "Sora, sans-serif", fontSize: 13.5, fontWeight: 600, color: COLORS.gold, cursor: "pointer" }}>{t.photoGallery}</div>
+          <div onClick={() => galleryRef.current && galleryRef.current.click()} style={{ textAlign: "center", marginTop: 14, fontFamily: "var(--f-display)", fontSize: 13.5, fontWeight: 600, color: COLORS.gold, cursor: "pointer" }}>{t.photoGallery}</div>
         </>
       )}
 
       {status === "result" && result && (
         <Card>
-          <input value={dishName} onChange={(e) => setDishName(e.target.value)} placeholder={t.photoDishName} style={{ ...numInputStyle, width: "100%", boxSizing: "border-box", fontFamily: "Sora, sans-serif", fontSize: 16, fontWeight: 700, marginBottom: 14 }} />
+          <input value={dishName} onChange={(e) => setDishName(e.target.value)} placeholder={t.photoDishName} style={{ ...numInputStyle, width: "100%", boxSizing: "border-box", fontFamily: "var(--f-display)", fontSize: 16, fontWeight: 700, marginBottom: 14 }} />
           <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 8, marginBottom: 16 }}>
             {[
               { label: "kcal", val: total.kcal, color: COLORS.text },
@@ -9700,30 +9704,30 @@ function PhotoScanScreen({ t, lang, onAdd, onDone }) {
               { label: t.fat, val: total.fat + "g", color: COLORS.coral },
             ].map((x, i) => (
               <div key={i} style={{ background: COLORS.raised, borderRadius: 12, padding: "10px 4px", textAlign: "center" }}>
-                <div style={{ fontFamily: "Sora, sans-serif", fontSize: 14, fontWeight: 700, color: x.color }}>{x.val}</div>
-                <div style={{ fontFamily: "Inter, sans-serif", fontSize: 10, color: COLORS.dim, marginTop: 2 }}>{x.label}</div>
+                <div style={{ fontFamily: "var(--f-display)", fontSize: 14, fontWeight: 700, color: x.color }}>{x.val}</div>
+                <div style={{ fontFamily: "var(--f-text)", fontSize: 10, color: COLORS.dim, marginTop: 2 }}>{x.label}</div>
               </div>
             ))}
           </div>
-          <div style={{ fontFamily: "Inter, sans-serif", fontSize: 12, color: COLORS.dim, marginBottom: 8 }}>{t.photoEditHint}</div>
+          <div style={{ fontFamily: "var(--f-text)", fontSize: 12, color: COLORS.dim, marginBottom: 8 }}>{t.photoEditHint}</div>
           {items.map((it, i) => (
             <div key={i} style={{ display: "grid", gridTemplateColumns: "1fr 92px 22px", gap: 8, alignItems: "center", padding: "5px 0" }}>
               <div style={{ minWidth: 0 }}>
                 <input value={it.name} onChange={(e) => setItemName(i, e.target.value)} style={{ ...numInputStyle, width: "100%", boxSizing: "border-box", padding: "8px 10px", fontSize: 13 }} />
-                <div style={{ fontFamily: "Inter, sans-serif", fontSize: 11, color: COLORS.dim, marginTop: 3 }}>
+                <div style={{ fontFamily: "var(--f-text)", fontSize: 11, color: COLORS.dim, marginTop: 3 }}>
                   {it.kcal} kcal · {it.protein}P · {it.carbs}C · {it.fat}F
                 </div>
               </div>
               <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
                 <input type="text" inputMode="decimal" min="0" value={it.gramsStr} onChange={(e) => setItemGrams(i, e.target.value)} style={{ ...numInputStyle, width: "100%", boxSizing: "border-box", padding: "8px 6px", textAlign: "right" }} />
-                <span style={{ fontFamily: "Inter, sans-serif", fontSize: 12, color: COLORS.dim, minWidth: 14 }}>{it.unit}</span>
+                <span style={{ fontFamily: "var(--f-text)", fontSize: 12, color: COLORS.dim, minWidth: 14 }}>{it.unit}</span>
               </div>
               <div onClick={() => removeItem(i)} title={t.photoRemoveItem} style={{ cursor: "pointer", display: "flex", justifyContent: "center" }}>
                 <X size={16} color={COLORS.dim} />
               </div>
             </div>
           ))}
-          <div style={{ fontFamily: "Inter, sans-serif", fontSize: 11.5, color: COLORS.dim, margin: "12px 0 16px" }}>{t.photoEstimate}</div>
+          <div style={{ fontFamily: "var(--f-text)", fontSize: 11.5, color: COLORS.dim, margin: "12px 0 16px" }}>{t.photoEstimate}</div>
           <button
             disabled={items.length === 0}
             onClick={() => {
@@ -9734,7 +9738,7 @@ function PhotoScanScreen({ t, lang, onAdd, onDone }) {
           >
             {t.addItem}
           </button>
-          <div onClick={() => setStatus("idle")} style={{ textAlign: "center", marginTop: 12, fontFamily: "Sora, sans-serif", fontSize: 13, fontWeight: 600, color: COLORS.dim, cursor: "pointer" }}>
+          <div onClick={() => setStatus("idle")} style={{ textAlign: "center", marginTop: 12, fontFamily: "var(--f-display)", fontSize: 13, fontWeight: 600, color: COLORS.dim, cursor: "pointer" }}>
             {t.photoAgain}
           </div>
         </Card>
@@ -9755,9 +9759,9 @@ function StepsCard({ t, steps, source, weightKg, goal, onSaveGoal, onConnect, on
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
           <Footprints size={17} color={COLORS.gold} />
-          <span style={{ fontFamily: "Sora, sans-serif", fontSize: 15, fontWeight: 600, color: COLORS.text }}>{t.stepsTitle}</span>
+          <span style={{ fontFamily: "var(--f-display)", fontSize: 15, fontWeight: 600, color: COLORS.text }}>{t.stepsTitle}</span>
         </div>
-        <span style={{ fontFamily: "Sora, sans-serif", fontSize: 13, fontWeight: 600, color: COLORS.text, whiteSpace: "nowrap" }}>
+        <span style={{ fontFamily: "var(--f-display)", fontSize: 13, fontWeight: 600, color: COLORS.text, whiteSpace: "nowrap" }}>
           {numFmt(steps)}
           <span onClick={() => { setGoalInput(String(goal)); setEditingGoal(!editingGoal); }} style={{ color: COLORS.gold, fontWeight: 600, cursor: "pointer", textDecoration: "underline dotted" }}> / {numFmt(goal)}</span>
         </span>
@@ -9770,7 +9774,7 @@ function StepsCard({ t, steps, source, weightKg, goal, onSaveGoal, onConnect, on
               const v = parseInt(goalInput, 10);
               if (v >= 500 && v <= 100000) { onSaveGoal(v); setEditingGoal(false); }
             }}
-            style={{ background: COLORS.gold, color: COLORS.bg, border: "none", borderRadius: 10, padding: "0 16px", fontFamily: "Sora, sans-serif", fontWeight: 700, fontSize: 13, cursor: "pointer" }}
+            style={{ background: COLORS.gold, color: COLORS.bg, border: "none", borderRadius: 10, padding: "0 16px", fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 13, cursor: "pointer" }}
           >
             {t.stepsSave}
           </button>
@@ -9779,17 +9783,17 @@ function StepsCard({ t, steps, source, weightKg, goal, onSaveGoal, onConnect, on
       <div style={{ height: 10, borderRadius: 5, background: COLORS.raised, overflow: "hidden", marginBottom: 8 }}>
         <div style={{ height: "100%", width: pct + "%", background: COLORS.gold, borderRadius: 5, transition: "width .5s ease" }} />
       </div>
-      <div style={{ fontFamily: "Inter, sans-serif", fontSize: 12, color: COLORS.dim, marginBottom: source === "health" ? 0 : 10 }}>
+      <div style={{ fontFamily: "var(--f-text)", fontSize: 12, color: COLORS.dim, marginBottom: source === "health" ? 0 : 10 }}>
         ≈ {stepsKcal(steps, weightKg)} kcal {t.stepsBurned}
       </div>
       {source === "connect" && (
-        <button onClick={onConnect} style={{ width: "100%", background: COLORS.gold, color: COLORS.bg, border: "none", borderRadius: 12, padding: "10px 12px", fontFamily: "Sora, sans-serif", fontWeight: 700, fontSize: 13, cursor: "pointer" }}>
+        <button onClick={onConnect} style={{ width: "100%", background: COLORS.gold, color: COLORS.bg, border: "none", borderRadius: 12, padding: "10px 12px", fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 13, cursor: "pointer" }}>
           {t.stepsConnect}
         </button>
       )}
       {(source === "manual" || source === "unavailable") && (
         <>
-          {source === "unavailable" && <div style={{ fontFamily: "Inter, sans-serif", fontSize: 12, color: COLORS.dim, marginBottom: 8 }}>{t.stepsUnavailable}</div>}
+          {source === "unavailable" && <div style={{ fontFamily: "var(--f-text)", fontSize: 12, color: COLORS.dim, marginBottom: 8 }}>{t.stepsUnavailable}</div>}
           <div style={{ display: "flex", gap: 8 }}>
             <input type="number" inputMode="numeric" value={input} onChange={(e) => setInput(e.target.value)} placeholder={t.stepsManualPlaceholder} style={{ ...numInputStyle, flex: 1 }} />
             <button
@@ -9800,7 +9804,7 @@ function StepsCard({ t, steps, source, weightKg, goal, onSaveGoal, onConnect, on
                   setInput("");
                 }
               }}
-              style={{ background: COLORS.gold, color: COLORS.bg, border: "none", borderRadius: 10, padding: "0 16px", fontFamily: "Sora, sans-serif", fontWeight: 700, fontSize: 13, cursor: "pointer" }}
+              style={{ background: COLORS.gold, color: COLORS.bg, border: "none", borderRadius: 10, padding: "0 16px", fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 13, cursor: "pointer" }}
             >
               {t.stepsSave}
             </button>
@@ -9840,7 +9844,7 @@ function FastFoodMenu({ t, lang, chain, items, onAdd, onDelete, onDeleteChain, o
   const [toast, setToast] = useState(null);
   const [sure, setSure] = useState(false);
   const num = (v) => parseFloat(String(v).replace(",", "."));
-  const small = { fontFamily: "Inter, sans-serif", fontSize: 12.5, color: COLORS.dim };
+  const small = { fontFamily: "var(--f-text)", fontSize: 12.5, color: COLORS.dim };
   const cats = ["main", "starter", "salad", "side", "dessert", "drink"];
   const flash = (m) => {
     setToast(m);
@@ -9901,18 +9905,18 @@ function FastFoodMenu({ t, lang, chain, items, onAdd, onDelete, onDeleteChain, o
   const field = (key, ph, w) => <input data-own={key} type={key === "name" ? "text" : "number"} inputMode={key === "name" ? "text" : "decimal"} value={own[key]} onChange={(e) => setOwn({ ...own, [key]: e.target.value })} placeholder={ph} style={{ ...numInputStyle, width: w || "100%", boxSizing: "border-box", minWidth: 0 }} />;
   return (
     <div data-ffmenu style={{ padding: "0 20px 28px", position: "relative" }}>
-      <div onClick={onBack} style={{ display: "inline-flex", alignItems: "center", gap: 4, fontFamily: "Sora, sans-serif", fontSize: 12.5, fontWeight: 600, color: COLORS.gold, cursor: "pointer", marginBottom: 12 }}>
+      <div onClick={onBack} style={{ display: "inline-flex", alignItems: "center", gap: 4, fontFamily: "var(--f-display)", fontSize: 12.5, fontWeight: 600, color: COLORS.gold, cursor: "pointer", marginBottom: 12 }}>
         <ChevronLeft size={14} /> {t.ffBack}
       </div>
-      <div style={{ fontFamily: "Sora, sans-serif", fontSize: 20, fontWeight: 800, color: COLORS.text }}>{t.ffMenuTitle}</div>
+      <div style={{ fontFamily: "var(--f-display)", fontSize: 20, fontWeight: 800, color: COLORS.text }}>{t.ffMenuTitle}</div>
       <div style={{ ...small, marginBottom: 14 }}>{chain.emoji} {chain.name}</div>
 
       <Card style={{ marginBottom: 14 }}>
-        <div style={{ fontFamily: "Sora, sans-serif", fontSize: 14, fontWeight: 700, color: COLORS.text, marginBottom: 4 }}>{t.ffWorldSearch}</div>
+        <div style={{ fontFamily: "var(--f-display)", fontSize: 14, fontWeight: 700, color: COLORS.text, marginBottom: 4 }}>{t.ffWorldSearch}</div>
         <div style={{ ...small, fontSize: 11.5, lineHeight: 1.45, marginBottom: 10 }}>{t.ffWorldHint}</div>
         <div style={{ display: "flex", alignItems: "center", gap: 10, background: COLORS.raised, borderRadius: 12, padding: "10px 12px", marginBottom: 10 }}>
           <Search size={15} color={COLORS.dim} />
-          <input data-world value={q} onChange={(e) => { setQ(e.target.value); setSel(null); }} placeholder={t.ffWorldPlaceholder} style={{ flex: 1, background: "transparent", border: "none", outline: "none", color: COLORS.text, fontFamily: "Inter, sans-serif", fontSize: 14 }} />
+          <input data-world value={q} onChange={(e) => { setQ(e.target.value); setSel(null); }} placeholder={t.ffWorldPlaceholder} style={{ flex: 1, background: "transparent", border: "none", outline: "none", color: COLORS.text, fontFamily: "var(--f-text)", fontSize: 14 }} />
         </div>
         {status === "loading" && <div style={small}>{t.ffSearching}</div>}
         {status === "error" && <div style={{ ...small, color: COLORS.coral }}>{t.ffSearchError}</div>}
@@ -9920,7 +9924,7 @@ function FastFoodMenu({ t, lang, chain, items, onAdd, onDelete, onDeleteChain, o
         {!sel && res.map((r, i) => (
           <div key={i} data-world-item onClick={() => { setSel(r); setGrams(r.servingGrams > 0 ? Math.round(r.servingGrams) : 100); }} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, padding: "9px 4px", borderTop: "1px solid " + COLORS.border, cursor: "pointer" }}>
             <div style={{ minWidth: 0 }}>
-              <div style={{ fontFamily: "Inter, sans-serif", fontSize: 13.5, color: COLORS.text }}>{r.name}</div>
+              <div style={{ fontFamily: "var(--f-text)", fontSize: 13.5, color: COLORS.text }}>{r.name}</div>
               {r.brand && <div style={{ ...small, fontSize: 11 }}>{r.brand}</div>}
             </div>
             <div style={{ ...small, fontSize: 11.5, whiteSpace: "nowrap" }}>{Math.round(r.per100.kcal)} kcal / 100 {r.unit === "ml" ? "ml" : "g"}</div>
@@ -9928,7 +9932,7 @@ function FastFoodMenu({ t, lang, chain, items, onAdd, onDelete, onDeleteChain, o
         ))}
         {sel && (
           <div data-world-sel style={{ marginTop: 6, padding: 12, background: COLORS.raised, borderRadius: 12 }}>
-            <div style={{ fontFamily: "Sora, sans-serif", fontSize: 13.5, fontWeight: 700, color: COLORS.text, marginBottom: 8 }}>{sel.name}</div>
+            <div style={{ fontFamily: "var(--f-display)", fontSize: 13.5, fontWeight: 700, color: COLORS.text, marginBottom: 8 }}>{sel.name}</div>
             <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
               <input data-grams type="text" inputMode="decimal" value={grams} onChange={(e) => setGrams(Math.max(0, Math.min(3000, Number(e.target.value) || 0)))} style={{ ...numInputStyle, width: 100, textAlign: "center" }} />
               <span style={small}>{sel.unit === "ml" ? "ml" : "g"} · {t.ffPortion}</span>
@@ -9936,15 +9940,15 @@ function FastFoodMenu({ t, lang, chain, items, onAdd, onDelete, onDeleteChain, o
             <div style={{ ...small, marginBottom: 10 }}>{scaled.kcal} kcal · {t.protein} {scaled.protein} g · {t.carbs} {scaled.carbs} g · {t.fat} {scaled.fat} g</div>
             {catChips}
             <div style={{ display: "flex", gap: 8 }}>
-              <button data-world-add onClick={addFound} style={{ flex: 1, background: COLORS.gold, color: COLORS.bg, border: "none", borderRadius: 12, padding: "11px 14px", fontFamily: "Sora, sans-serif", fontWeight: 700, fontSize: 13.5, cursor: "pointer" }}>{t.ffToMenu}</button>
-              <button onClick={() => setSel(null)} style={{ background: "transparent", color: COLORS.dim, border: "1px solid " + COLORS.border, borderRadius: 12, padding: "11px 14px", fontFamily: "Sora, sans-serif", fontWeight: 600, fontSize: 13.5, cursor: "pointer" }}>{t.intakeCancel}</button>
+              <button data-world-add onClick={addFound} style={{ flex: 1, background: COLORS.gold, color: COLORS.bg, border: "none", borderRadius: 12, padding: "11px 14px", fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 13.5, cursor: "pointer" }}>{t.ffToMenu}</button>
+              <button onClick={() => setSel(null)} style={{ background: "transparent", color: COLORS.dim, border: "1px solid " + COLORS.border, borderRadius: 12, padding: "11px 14px", fontFamily: "var(--f-display)", fontWeight: 600, fontSize: 13.5, cursor: "pointer" }}>{t.intakeCancel}</button>
             </div>
           </div>
         )}
       </Card>
 
       <Card style={{ marginBottom: 14 }}>
-        <div style={{ fontFamily: "Sora, sans-serif", fontSize: 14, fontWeight: 700, color: COLORS.text, marginBottom: 10 }}>{t.ffOwnItem}</div>
+        <div style={{ fontFamily: "var(--f-display)", fontSize: 14, fontWeight: 700, color: COLORS.text, marginBottom: 10 }}>{t.ffOwnItem}</div>
         <div style={{ marginBottom: 8 }}>{field("name", t.ffOwnName)}</div>
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginBottom: 10 }}>
           {field("kcal", "kcal")}
@@ -9953,10 +9957,10 @@ function FastFoodMenu({ t, lang, chain, items, onAdd, onDelete, onDeleteChain, o
           {field("f", t.fat + " (g)")}
         </div>
         {catChips}
-        <button data-own-save disabled={!ownOk} onClick={addOwn} style={{ width: "100%", background: ownOk ? COLORS.gold : COLORS.raised, color: ownOk ? COLORS.bg : COLORS.dim, border: "none", borderRadius: 12, padding: "12px 14px", fontFamily: "Sora, sans-serif", fontWeight: 700, fontSize: 14, cursor: "pointer" }}>{t.intakeSave}</button>
+        <button data-own-save disabled={!ownOk} onClick={addOwn} style={{ width: "100%", background: ownOk ? COLORS.gold : COLORS.raised, color: ownOk ? COLORS.bg : COLORS.dim, border: "none", borderRadius: 12, padding: "12px 14px", fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 14, cursor: "pointer" }}>{t.intakeSave}</button>
       </Card>
 
-      <div style={{ fontFamily: "Sora, sans-serif", fontSize: 14, fontWeight: 700, color: COLORS.text, margin: "6px 0 8px" }}>{t.ffMyItems} ({items.length})</div>
+      <div style={{ fontFamily: "var(--f-display)", fontSize: 14, fontWeight: 700, color: COLORS.text, margin: "6px 0 8px" }}>{t.ffMyItems} ({items.length})</div>
       {items.length === 0 ? (
         <div style={{ ...small, lineHeight: 1.5, marginBottom: 14 }}>{t.ffEmptyMine}</div>
       ) : (
@@ -9964,7 +9968,7 @@ function FastFoodMenu({ t, lang, chain, items, onAdd, onDelete, onDeleteChain, o
           {items.map((x, i) => (
             <div key={x.id} data-mine-item style={{ display: "flex", alignItems: "center", gap: 10, padding: "10px 12px", borderBottom: i < items.length - 1 ? "1px solid " + COLORS.border : "none" }}>
               <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ fontFamily: "Inter, sans-serif", fontSize: 13.5, color: COLORS.text }}>{x.name}</div>
+                <div style={{ fontFamily: "var(--f-text)", fontSize: 13.5, color: COLORS.text }}>{x.name}</div>
                 <div style={{ ...small, fontSize: 11.5 }}>{t["ffCat_" + x.cat]} · {Math.round(x.kcal)} kcal · {t.protein} {Math.round(x.p * 10) / 10} g</div>
               </div>
               <div onClick={() => onDelete(x.id)} aria-label={t.delete} style={{ cursor: "pointer", padding: 6 }}>
@@ -9975,12 +9979,12 @@ function FastFoodMenu({ t, lang, chain, items, onAdd, onDelete, onDeleteChain, o
         </Card>
       )}
       {chain.mine && (
-        <div data-delete-chain onClick={() => { if (sure) onDeleteChain(); else { setSure(true); setTimeout(() => setSure(false), 3000); } }} style={{ display: "flex", alignItems: "center", gap: 6, justifyContent: "center", fontFamily: "Inter, sans-serif", fontSize: 12.5, fontWeight: sure ? 700 : 400, color: COLORS.coral, cursor: "pointer", padding: 8 }}>
+        <div data-delete-chain onClick={() => { if (sure) onDeleteChain(); else { setSure(true); setTimeout(() => setSure(false), 3000); } }} style={{ display: "flex", alignItems: "center", gap: 6, justifyContent: "center", fontFamily: "var(--f-text)", fontSize: 12.5, fontWeight: sure ? 700 : 400, color: COLORS.coral, cursor: "pointer", padding: 8 }}>
           <Trash2 size={13} /> {sure ? t.ffDeleteSure : t.ffDeleteChain}
         </div>
       )}
       {toast && (
-        <div style={{ position: "fixed", left: 20, right: 20, bottom: 96, maxWidth: 350, margin: "0 auto", background: COLORS.gold, color: COLORS.bg, borderRadius: 12, padding: "11px 16px", display: "flex", alignItems: "center", justifyContent: "center", gap: 8, fontFamily: "Sora, sans-serif", fontWeight: 700, fontSize: 13.5, zIndex: 50 }}>
+        <div style={{ position: "fixed", left: 20, right: 20, bottom: 96, maxWidth: 350, margin: "0 auto", background: COLORS.gold, color: COLORS.bg, borderRadius: 12, padding: "11px 16px", display: "flex", alignItems: "center", justifyContent: "center", gap: 8, fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 13.5, zIndex: 50 }}>
           <Check size={15} /> {toast}
         </div>
       )}
@@ -10061,7 +10065,7 @@ function FastFoodScreen({ t, lang, data, setData, goalKcal, eatenKcal, eatenProt
   const base = variants[Math.min(variantIdx, Math.max(0, variants.length - 1))] || null;
   const lines = edited || (base ? base.lines : []);
   const tot = sumLines(lines);
-  const small = { fontFamily: "Inter, sans-serif", fontSize: 12.5, color: COLORS.dim };
+  const small = { fontFamily: "var(--f-text)", fontSize: 12.5, color: COLORS.dim };
   const slots = [
     { key: "breakfast", label: t.breakfast },
     { key: "lunch", label: t.lunch },
@@ -10118,7 +10122,7 @@ function FastFoodScreen({ t, lang, data, setData, goalKcal, eatenKcal, eatenProt
   };
 
   const backLink = (label, to) => (
-    <div onClick={() => setStep(to)} style={{ display: "inline-flex", alignItems: "center", gap: 4, fontFamily: "Sora, sans-serif", fontSize: 12.5, fontWeight: 600, color: COLORS.gold, cursor: "pointer", marginBottom: 12 }}>
+    <div onClick={() => setStep(to)} style={{ display: "inline-flex", alignItems: "center", gap: 4, fontFamily: "var(--f-display)", fontSize: 12.5, fontWeight: 600, color: COLORS.gold, cursor: "pointer", marginBottom: 12 }}>
       <ChevronLeft size={14} /> {label}
     </div>
   );
@@ -10151,18 +10155,18 @@ function FastFoodScreen({ t, lang, data, setData, goalKcal, eatenKcal, eatenProt
     return (
       <div style={{ padding: "0 20px 28px" }}>
         {dots(0)}
-        <div style={{ fontFamily: "Sora, sans-serif", fontSize: 22, fontWeight: 800, color: COLORS.text, marginBottom: 4 }}>{t.ffWhere}</div>
+        <div style={{ fontFamily: "var(--f-display)", fontSize: 22, fontWeight: 800, color: COLORS.text, marginBottom: 4 }}>{t.ffWhere}</div>
         <div style={{ ...small, lineHeight: 1.5, marginBottom: 14 }}>{t.ffWhereSub}</div>
         <div style={{ display: "flex", alignItems: "center", gap: 10, background: COLORS.surface, border: "1px solid " + COLORS.border, borderRadius: 14, padding: "11px 14px", marginBottom: 10 }}>
           <Search size={16} color={COLORS.dim} />
-          <input data-chain-search value={cq} onChange={(e) => setCq(e.target.value)} placeholder={t.ffSearchChain} style={{ flex: 1, background: "transparent", border: "none", outline: "none", color: COLORS.text, fontFamily: "Inter, sans-serif", fontSize: 14 }} />
+          <input data-chain-search value={cq} onChange={(e) => setCq(e.target.value)} placeholder={t.ffSearchChain} style={{ flex: 1, background: "transparent", border: "none", outline: "none", color: COLORS.text, fontFamily: "var(--f-text)", fontSize: 14 }} />
         </div>
         {ccFF && (
           <div data-chain-country style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
             <span style={{ ...small, fontSize: 12 }}>
               {flagOf(ccFF)} {t.ffCountryNote.replace("{country}", countryName(ccFF, lang))}
             </span>
-            <span data-ff-worldwide onClick={() => setFfWorldwide((v) => !v)} style={{ marginLeft: "auto", fontFamily: "Sora, sans-serif", fontSize: 11.5, fontWeight: 600, color: ffWorldwide ? COLORS.gold : COLORS.dim, cursor: "pointer", whiteSpace: "nowrap" }}>
+            <span data-ff-worldwide onClick={() => setFfWorldwide((v) => !v)} style={{ marginLeft: "auto", fontFamily: "var(--f-display)", fontSize: 11.5, fontWeight: 600, color: ffWorldwide ? COLORS.gold : COLORS.dim, cursor: "pointer", whiteSpace: "nowrap" }}>
               {ffWorldwide ? "🌍 " + t.ffWorldwideOn : t.ffWorldwide}
             </span>
           </div>
@@ -10175,10 +10179,10 @@ function FastFoodScreen({ t, lang, data, setData, goalKcal, eatenKcal, eatenProt
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
           {shown.map((c) => (
             <div key={c.id} data-chain={c.id} onClick={() => pickChain(c)} style={{ position: "relative", borderRadius: 18, padding: "16px 14px 14px", cursor: "pointer", minHeight: 118, background: "linear-gradient(145deg, " + c.color + "38, " + c.color + "10)", border: "1px solid " + c.color + "66", display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
-              {last === c.id && <span style={{ position: "absolute", top: 10, right: 10, background: COLORS.text, color: COLORS.bg, borderRadius: 999, padding: "2px 8px", fontFamily: "Sora, sans-serif", fontSize: 9.5, fontWeight: 700, letterSpacing: 0.4, textTransform: "uppercase" }}>{t.ffLast}</span>}
+              {last === c.id && <span style={{ position: "absolute", top: 10, right: 10, background: COLORS.text, color: COLORS.bg, borderRadius: 999, padding: "2px 8px", fontFamily: "var(--f-display)", fontSize: 9.5, fontWeight: 700 }}>{t.ffLast}</span>}
               <span style={{ fontSize: 30 }}>{c.emoji}</span>
               <div>
-                <div style={{ fontFamily: "Sora, sans-serif", fontSize: 16, fontWeight: 800, color: COLORS.text, lineHeight: 1.15 }}>{c.name}</div>
+                <div style={{ fontFamily: "var(--f-display)", fontSize: 16, fontWeight: 800, color: COLORS.text, lineHeight: 1.15 }}>{c.name}</div>
                 <div style={{ ...small, fontSize: 11.5, marginTop: 3 }}>{c.items.length + ((data.custom || {})[c.id] || []).length} {t.ffItems}{c.generic ? " · " + t.ffGeneric : c.src === "dataset" ? " · " + t.ffSrcShort_dataset : ""}</div>
               </div>
             </div>
@@ -10186,18 +10190,18 @@ function FastFoodScreen({ t, lang, data, setData, goalKcal, eatenKcal, eatenProt
           {!q && (ctype === "all" || ctype === "mine") && (
             <div data-new-place onClick={() => setCreating(true)} style={{ borderRadius: 18, padding: "16px 14px 14px", cursor: "pointer", minHeight: 118, border: "1.5px dashed " + COLORS.gold, display: "flex", flexDirection: "column", justifyContent: "space-between", background: COLORS.goldSoft }}>
               <Plus size={28} color={COLORS.dim} strokeWidth={1.8} />
-              <div style={{ fontFamily: "Sora, sans-serif", fontSize: 15, fontWeight: 800, color: COLORS.gold, lineHeight: 1.2 }}>{t.ffOtherRestaurant}</div>
+              <div style={{ fontFamily: "var(--f-display)", fontSize: 15, fontWeight: 800, color: COLORS.gold, lineHeight: 1.2 }}>{t.ffOtherRestaurant}</div>
             </div>
           )}
         </div>
         {shown.length === 0 && <div style={{ ...small, textAlign: "center", marginTop: 14 }}>{t.ffNoChain}</div>}
         {creating && (
           <div data-new-place-form style={{ marginTop: 14, padding: 14, background: COLORS.surface, border: "1px solid " + COLORS.gold, borderRadius: 14 }}>
-            <div style={{ fontFamily: "Sora, sans-serif", fontSize: 14, fontWeight: 700, color: COLORS.text, marginBottom: 8 }}>{t.ffOtherRestaurant}</div>
+            <div style={{ fontFamily: "var(--f-display)", fontSize: 14, fontWeight: 700, color: COLORS.text, marginBottom: 8 }}>{t.ffOtherRestaurant}</div>
             <input data-new-name value={newName} onChange={(e) => setNewName(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") create(); }} placeholder={t.ffNewName} style={{ ...numInputStyle, width: "100%", boxSizing: "border-box", marginBottom: 10 }} />
             <div style={{ display: "flex", gap: 8 }}>
-              <button data-new-create disabled={!newName.trim()} onClick={create} style={{ flex: 1, background: newName.trim() ? COLORS.gold : COLORS.raised, color: newName.trim() ? COLORS.bg : COLORS.dim, border: "none", borderRadius: 12, padding: "11px 14px", fontFamily: "Sora, sans-serif", fontWeight: 700, fontSize: 13.5, cursor: "pointer" }}>{t.ffCreate}</button>
-              <button onClick={() => { setCreating(false); setNewName(""); }} style={{ background: "transparent", color: COLORS.dim, border: "1px solid " + COLORS.border, borderRadius: 12, padding: "11px 14px", fontFamily: "Sora, sans-serif", fontWeight: 600, fontSize: 13.5, cursor: "pointer" }}>{t.intakeCancel}</button>
+              <button data-new-create disabled={!newName.trim()} onClick={create} style={{ flex: 1, background: newName.trim() ? COLORS.gold : COLORS.raised, color: newName.trim() ? COLORS.bg : COLORS.dim, border: "none", borderRadius: 12, padding: "11px 14px", fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 13.5, cursor: "pointer" }}>{t.ffCreate}</button>
+              <button onClick={() => { setCreating(false); setNewName(""); }} style={{ background: "transparent", color: COLORS.dim, border: "1px solid " + COLORS.border, borderRadius: 12, padding: "11px 14px", fontFamily: "var(--f-display)", fontWeight: 600, fontSize: 13.5, cursor: "pointer" }}>{t.intakeCancel}</button>
             </div>
           </div>
         )}
@@ -10239,7 +10243,7 @@ function FastFoodScreen({ t, lang, data, setData, goalKcal, eatenKcal, eatenProt
       <div style={{ padding: "0 20px 28px" }}>
         {dots(1)}
         {backLink(t.ffOtherPlace, "chain")}
-        <div style={{ fontFamily: "Sora, sans-serif", fontSize: 22, fontWeight: 800, color: COLORS.text }}>{t.ffHowMuch}</div>
+        <div style={{ fontFamily: "var(--f-display)", fontSize: 22, fontWeight: 800, color: COLORS.text }}>{t.ffHowMuch}</div>
         <div style={{ ...small, marginBottom: 6 }}>{chain.emoji} {chain.name}</div>
         {chain.src === "dataset" && <div data-src-note style={{ ...small, fontSize: 11.5, lineHeight: 1.45, marginBottom: 6 }}>{t.ffSrcNote_dataset}</div>}
 
@@ -10265,8 +10269,8 @@ function FastFoodScreen({ t, lang, data, setData, goalKcal, eatenKcal, eatenProt
             <circle cx={kx} cy={ky} r="11" fill="var(--c-bg)" stroke="var(--c-gold)" strokeWidth="4" />
           </svg>
           <div style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", pointerEvents: "none" }}>
-            <div data-budget style={{ fontFamily: "Sora, sans-serif", fontSize: 50, fontWeight: 800, color: COLORS.text, lineHeight: 1 }}>{budget}</div>
-            <div style={{ fontFamily: "Sora, sans-serif", fontSize: 12, fontWeight: 700, color: COLORS.gold, letterSpacing: 1, marginTop: 4 }}>KCAL</div>
+            <div data-budget style={{ fontFamily: "var(--f-display)", fontSize: 50, fontWeight: 800, color: COLORS.text, lineHeight: 1 }}>{budget}</div>
+            <div style={{ fontFamily: "var(--f-display)", fontSize: 12, fontWeight: 700, color: COLORS.gold, letterSpacing: 1, marginTop: 4 }}>KCAL</div>
           </div>
           <div onClick={() => nudge(-50)} aria-label="-50" style={{ position: "absolute", left: 14, bottom: 8, width: 38, height: 38, borderRadius: "50%", background: COLORS.raised, border: "1px solid " + COLORS.border, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}>
             <Minus size={16} color={COLORS.text} />
@@ -10276,7 +10280,7 @@ function FastFoodScreen({ t, lang, data, setData, goalKcal, eatenKcal, eatenProt
           </div>
         </div>
 
-        <div style={{ textAlign: "center", fontFamily: "Inter, sans-serif", fontSize: 12.5, fontWeight: 600, color: over > 0 ? COLORS.coral : COLORS.gold, margin: "2px 0 14px" }}>
+        <div style={{ textAlign: "center", fontFamily: "var(--f-text)", fontSize: 12.5, fontWeight: 600, color: over > 0 ? COLORS.coral : COLORS.gold, margin: "2px 0 14px" }}>
           {over > 0 ? t.ffOver.replace("{n}", over) : t.ffFits}
         </div>
 
@@ -10289,21 +10293,21 @@ function FastFoodScreen({ t, lang, data, setData, goalKcal, eatenKcal, eatenProt
         <div onClick={() => leftKcal >= FF_MIN && setBudget(Math.min(FF_MAX, Math.round(leftKcal / 10) * 10))} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", background: COLORS.surface, border: "1px solid " + COLORS.border, borderRadius: 14, padding: "12px 14px", marginBottom: 10, cursor: leftKcal >= FF_MIN ? "pointer" : "default" }}>
           <div>
             <div style={{ ...small, fontSize: 11 }}>{t.ffLeftToday}</div>
-            <div style={{ fontFamily: "Sora, sans-serif", fontSize: 13.5, fontWeight: 600, color: COLORS.text, marginTop: 2 }}>{t.ffLeftGoal}</div>
+            <div style={{ fontFamily: "var(--f-display)", fontSize: 13.5, fontWeight: 600, color: COLORS.text, marginTop: 2 }}>{t.ffLeftGoal}</div>
           </div>
-          <div style={{ fontFamily: "Sora, sans-serif", fontSize: 15, fontWeight: 800, color: COLORS.text }}>{leftKcal} kcal</div>
+          <div style={{ fontFamily: "var(--f-display)", fontSize: 15, fontWeight: 800, color: COLORS.text }}>{leftKcal} kcal</div>
         </div>
 
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, background: COLORS.surface, border: "1px solid " + COLORS.border, borderRadius: 14, padding: "12px 14px", marginBottom: 18 }}>
           <div>
-            <div style={{ fontFamily: "Sora, sans-serif", fontSize: 13.5, fontWeight: 600, color: COLORS.text }}>{t.ffProteinFirst}</div>
+            <div style={{ fontFamily: "var(--f-display)", fontSize: 13.5, fontWeight: 600, color: COLORS.text }}>{t.ffProteinFirst}</div>
             <div style={{ ...small, fontSize: 11.5, marginTop: 2 }}>{t.ffProteinFirstSub}</div>
           </div>
           <Switch checked={proteinFirst} onChange={setProteinFirst} />
         </div>
 
-        <div data-missing-budget onClick={() => { setMenuFrom("budget"); setStep("menu"); }} style={{ textAlign: "center", fontFamily: "Sora, sans-serif", fontSize: 12.5, fontWeight: 600, color: COLORS.gold, cursor: "pointer", marginBottom: 14 }}>＋ {t.ffMissing}</div>
-        <button data-calc onClick={calc} style={{ width: "100%", background: COLORS.gold, color: COLORS.bg, border: "none", borderRadius: 14, padding: "15px 16px", fontFamily: "Sora, sans-serif", fontWeight: 700, fontSize: 15, cursor: "pointer" }}>
+        <div data-missing-budget onClick={() => { setMenuFrom("budget"); setStep("menu"); }} style={{ textAlign: "center", fontFamily: "var(--f-display)", fontSize: 12.5, fontWeight: 600, color: COLORS.gold, cursor: "pointer", marginBottom: 14 }}>＋ {t.ffMissing}</div>
+        <button data-calc onClick={calc} style={{ width: "100%", background: COLORS.gold, color: COLORS.bg, border: "none", borderRadius: 14, padding: "15px 16px", fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 15, cursor: "pointer" }}>
           {t.ffCalc}
         </button>
       </div>
@@ -10317,8 +10321,8 @@ function FastFoodScreen({ t, lang, data, setData, goalKcal, eatenKcal, eatenProt
         <div style={{ padding: "0 20px 28px" }}>
           {dots(2)}
           {backLink(t.ffBackBudget, "budget")}
-          <div data-empty-menu style={{ textAlign: "center", color: COLORS.dim, fontFamily: "Inter, sans-serif", fontSize: 14, lineHeight: 1.6, marginTop: 30 }}>{t.ffEmptyMine}</div>
-          <button onClick={() => { setMenuFrom("budget"); setStep("menu"); }} style={{ width: "100%", marginTop: 16, background: COLORS.gold, color: COLORS.bg, border: "none", borderRadius: 14, padding: "14px 16px", fontFamily: "Sora, sans-serif", fontWeight: 700, fontSize: 14.5, cursor: "pointer" }}>{t.ffMissing}</button>
+          <div data-empty-menu style={{ textAlign: "center", color: COLORS.dim, fontFamily: "var(--f-text)", fontSize: 14, lineHeight: 1.6, marginTop: 30 }}>{t.ffEmptyMine}</div>
+          <button onClick={() => { setMenuFrom("budget"); setStep("menu"); }} style={{ width: "100%", marginTop: 16, background: COLORS.gold, color: COLORS.bg, border: "none", borderRadius: 14, padding: "14px 16px", fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 14.5, cursor: "pointer" }}>{t.ffMissing}</button>
         </div>
       );
     }
@@ -10327,7 +10331,7 @@ function FastFoodScreen({ t, lang, data, setData, goalKcal, eatenKcal, eatenProt
       <div style={{ padding: "0 20px 28px" }}>
         {dots(2)}
         {backLink(t.ffBackBudget, "budget")}
-        <div style={{ textAlign: "center", color: COLORS.dim, fontFamily: "Inter, sans-serif", fontSize: 14, lineHeight: 1.6, marginTop: 30 }}>
+        <div style={{ textAlign: "center", color: COLORS.dim, fontFamily: "var(--f-text)", fontSize: 14, lineHeight: 1.6, marginTop: 30 }}>
           {t.ffNothing.replace("{n}", budget).replace("{m}", small0)}
         </div>
       </div>
@@ -10339,11 +10343,11 @@ function FastFoodScreen({ t, lang, data, setData, goalKcal, eatenKcal, eatenProt
   const overBudget = tot.kcal > budget;
   const bar = (label, text, pct, color) => (
     <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 7 }}>
-      <span style={{ width: 96, fontFamily: "Sora, sans-serif", fontSize: 11.5, fontWeight: 700, color }}>{label}</span>
+      <span style={{ width: 96, fontFamily: "var(--f-display)", fontSize: 11.5, fontWeight: 700, color }}>{label}</span>
       <div style={{ flex: 1, height: 7, borderRadius: 4, background: COLORS.raised, overflow: "hidden" }}>
         <div style={{ width: Math.min(100, pct) + "%", height: "100%", borderRadius: 4, background: color }} />
       </div>
-      <span style={{ width: 86, textAlign: "right", fontFamily: "Inter, sans-serif", fontSize: 11.5, color: COLORS.dim, whiteSpace: "nowrap" }}>{text}</span>
+      <span style={{ width: 86, textAlign: "right", fontFamily: "var(--f-text)", fontSize: 11.5, color: COLORS.dim, whiteSpace: "nowrap" }}>{text}</span>
     </div>
   );
   const afterK = Math.round(eatenKcal + tot.kcal);
@@ -10354,10 +10358,10 @@ function FastFoodScreen({ t, lang, data, setData, goalKcal, eatenKcal, eatenProt
     <div style={{ padding: "0 20px 28px" }}>
       {dots(2)}
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 12 }}>
-        <div onClick={() => setStep("budget")} style={{ display: "inline-flex", alignItems: "center", gap: 4, fontFamily: "Sora, sans-serif", fontSize: 12.5, fontWeight: 600, color: COLORS.gold, cursor: "pointer" }}>
+        <div onClick={() => setStep("budget")} style={{ display: "inline-flex", alignItems: "center", gap: 4, fontFamily: "var(--f-display)", fontSize: 12.5, fontWeight: 600, color: COLORS.gold, cursor: "pointer" }}>
           <ChevronLeft size={14} /> {chain.name} · {budget} kcal
         </div>
-        <div onClick={() => setOrderView((v) => !v)} style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "5px 11px", borderRadius: 999, background: orderView ? COLORS.gold : COLORS.raised, color: orderView ? COLORS.bg : COLORS.dim, fontFamily: "Sora, sans-serif", fontSize: 11.5, fontWeight: 600, cursor: "pointer" }}>
+        <div onClick={() => setOrderView((v) => !v)} style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "5px 11px", borderRadius: 999, background: orderView ? COLORS.gold : COLORS.raised, color: orderView ? COLORS.bg : COLORS.dim, fontFamily: "var(--f-display)", fontSize: 11.5, fontWeight: 600, cursor: "pointer" }}>
           {t.ffOrderView}
         </div>
       </div>
@@ -10365,7 +10369,7 @@ function FastFoodScreen({ t, lang, data, setData, goalKcal, eatenKcal, eatenProt
       {variants.length > 1 && (
         <div style={{ display: "flex", alignItems: "stretch", gap: 8, marginBottom: 10 }}>
           {variants.map((v, i) => (
-            <div key={v.key} data-variant={i} onClick={() => { setVariantIdx(i); setEdited(null); setDone(false); }} style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", textAlign: "center", padding: "7px 4px", borderRadius: 10, fontFamily: "Sora, sans-serif", fontSize: 11, fontWeight: 600, lineHeight: 1.25, cursor: "pointer", background: i === variantIdx ? COLORS.gold : COLORS.surface, color: i === variantIdx ? COLORS.bg : COLORS.dim, border: "1px solid " + (i === variantIdx ? COLORS.gold : COLORS.border) }}>
+            <div key={v.key} data-variant={i} onClick={() => { setVariantIdx(i); setEdited(null); setDone(false); }} style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", textAlign: "center", padding: "7px 4px", borderRadius: 10, fontFamily: "var(--f-display)", fontSize: 11, fontWeight: 600, lineHeight: 1.25, cursor: "pointer", background: i === variantIdx ? COLORS.gold : COLORS.surface, color: i === variantIdx ? COLORS.bg : COLORS.dim, border: "1px solid " + (i === variantIdx ? COLORS.gold : COLORS.border) }}>
               {i + 1}/{variants.length} · {t[v.label]}
             </div>
           ))}
@@ -10373,12 +10377,12 @@ function FastFoodScreen({ t, lang, data, setData, goalKcal, eatenKcal, eatenProt
       )}
 
       <Card style={{ padding: "16px 16px 12px", marginBottom: 12 }}>
-        <div style={{ fontFamily: "Sora, sans-serif", fontSize: 10.5, fontWeight: 700, letterSpacing: 0.8, color: COLORS.coral, textTransform: "uppercase" }}>{t[base.label]}</div>
+        <div style={{ fontFamily: "var(--f-display)", fontSize: 13, fontWeight: 600, letterSpacing: 0.8, color: COLORS.coral }}>{t[base.label]}</div>
         <div style={{ ...small, fontSize: 11.5, marginTop: 2 }}>{t.ffFitsIn.replace("{n}", budget)}</div>
         <div style={{ textAlign: "center", margin: "10px 0 4px" }}>
-          <span data-protein style={{ fontFamily: "Sora, sans-serif", fontSize: 52, fontWeight: 800, color: COLORS.coral, lineHeight: 1 }}>{Math.round(tot.p)}</span>
-          <span style={{ fontFamily: "Sora, sans-serif", fontSize: 18, fontWeight: 800, color: COLORS.coral }}> g</span>
-          <div style={{ fontFamily: "Sora, sans-serif", fontSize: 10.5, fontWeight: 700, letterSpacing: 1, color: COLORS.dim }}>{t.protein.toUpperCase()}</div>
+          <span data-protein style={{ fontFamily: "var(--f-display)", fontSize: 52, fontWeight: 800, color: COLORS.coral, lineHeight: 1 }}>{Math.round(tot.p)}</span>
+          <span style={{ fontFamily: "var(--f-display)", fontSize: 18, fontWeight: 800, color: COLORS.coral }}> g</span>
+          <div style={{ fontFamily: "var(--f-display)", fontSize: 10.5, fontWeight: 700, letterSpacing: 1, color: COLORS.dim }}>{t.protein.toUpperCase()}</div>
           <div data-kcal style={{ ...small, marginTop: 4, color: overBudget ? COLORS.coral : COLORS.dim }}>{Math.round(tot.kcal)} {t.ffOf} {budget} kcal</div>
         </div>
 
@@ -10386,11 +10390,11 @@ function FastFoodScreen({ t, lang, data, setData, goalKcal, eatenKcal, eatenProt
           <div style={{ marginTop: 10, borderTop: "1px solid " + COLORS.border, paddingTop: 10 }}>
             <div style={{ ...small, fontSize: 11.5, marginBottom: 8 }}>{t.ffOrderHint}</div>
             {lines.map((l) => (
-              <div key={l.it.id} style={{ fontFamily: "Sora, sans-serif", fontSize: 19, fontWeight: 700, color: COLORS.text, padding: "7px 0", borderBottom: "1px solid " + COLORS.border }}>
+              <div key={l.it.id} style={{ fontFamily: "var(--f-display)", fontSize: 19, fontWeight: 700, color: COLORS.text, padding: "7px 0", borderBottom: "1px solid " + COLORS.border }}>
                 {l.qty}× {nm(l.it)}
               </div>
             ))}
-            <div style={{ fontFamily: "Sora, sans-serif", fontSize: 19, fontWeight: 700, color: COLORS.text, padding: "7px 0" }}>1× {t.ffWater}</div>
+            <div style={{ fontFamily: "var(--f-display)", fontSize: 19, fontWeight: 700, color: COLORS.text, padding: "7px 0" }}>1× {t.ffWater}</div>
           </div>
         ) : (
           <div style={{ marginTop: 8 }}>
@@ -10400,31 +10404,31 @@ function FastFoodScreen({ t, lang, data, setData, goalKcal, eatenKcal, eatenProt
                   <span onClick={() => changeQty(l.it.id, -1)} aria-label={t.delete} style={{ width: 24, height: 24, borderRadius: 7, background: COLORS.raised, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}>
                     {l.qty === 1 ? <X size={12} color={COLORS.dim} /> : <Minus size={12} color={COLORS.text} />}
                   </span>
-                  <span style={{ minWidth: 20, textAlign: "center", fontFamily: "Sora, sans-serif", fontSize: 13, fontWeight: 700, color: COLORS.text }}>{l.qty}×</span>
+                  <span style={{ minWidth: 20, textAlign: "center", fontFamily: "var(--f-display)", fontSize: 13, fontWeight: 700, color: COLORS.text }}>{l.qty}×</span>
                   <span onClick={() => changeQty(l.it.id, 1)} aria-label="+" style={{ width: 24, height: 24, borderRadius: 7, background: COLORS.raised, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}>
                     <Plus size={12} color={COLORS.text} />
                   </span>
                 </div>
-                <div style={{ flex: 1, minWidth: 0, fontFamily: "Sora, sans-serif", fontSize: 13, fontWeight: 600, color: COLORS.text }}>{nm(l.it)}</div>
+                <div style={{ flex: 1, minWidth: 0, fontFamily: "var(--f-display)", fontSize: 13, fontWeight: 600, color: COLORS.text }}>{nm(l.it)}</div>
                 <div style={{ textAlign: "right", flexShrink: 0 }}>
-                  <div style={{ fontFamily: "Sora, sans-serif", fontSize: 12.5, fontWeight: 700, color: COLORS.text }}>{Math.round(l.it.kcal * l.qty)} kcal</div>
-                  <div style={{ fontFamily: "Inter, sans-serif", fontSize: 11, fontWeight: 600, color: COLORS.coral }}>{ffR1(l.it.p * l.qty)} g {t.protein}</div>
+                  <div style={{ fontFamily: "var(--f-display)", fontSize: 12.5, fontWeight: 700, color: COLORS.text }}>{Math.round(l.it.kcal * l.qty)} kcal</div>
+                  <div style={{ fontFamily: "var(--f-text)", fontSize: 11, fontWeight: 600, color: COLORS.coral }}>{ffR1(l.it.p * l.qty)} g {t.protein}</div>
                 </div>
               </div>
             ))}
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "9px 0", borderTop: "1px solid " + COLORS.border }}>
-              <span style={{ fontFamily: "Sora, sans-serif", fontSize: 13, fontWeight: 600, color: COLORS.text }}>{t.ffWater}</span>
+              <span style={{ fontFamily: "var(--f-display)", fontSize: 13, fontWeight: 600, color: COLORS.text }}>{t.ffWater}</span>
               <span style={{ ...small, fontSize: 11.5 }}>{t.ffFreeDrink}</span>
             </div>
-            <div onClick={() => setAdding((a) => !a)} data-add style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 6, padding: "10px 0 4px", borderTop: "1px solid " + COLORS.border, color: COLORS.gold, fontFamily: "Sora, sans-serif", fontSize: 12.5, fontWeight: 600, cursor: "pointer" }}>
+            <div onClick={() => setAdding((a) => !a)} data-add style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 6, padding: "10px 0 4px", borderTop: "1px solid " + COLORS.border, color: COLORS.gold, fontFamily: "var(--f-display)", fontSize: 12.5, fontWeight: 600, cursor: "pointer" }}>
               <Plus size={14} /> {t.ffAddItem}
             </div>
-            <div data-missing onClick={() => { setMenuFrom("result"); setStep("menu"); }} style={{ textAlign: "center", padding: "6px 0 2px", fontFamily: "Sora, sans-serif", fontSize: 12, fontWeight: 600, color: COLORS.dim, cursor: "pointer" }}>＋ {t.ffMissing}</div>
+            <div data-missing onClick={() => { setMenuFrom("result"); setStep("menu"); }} style={{ textAlign: "center", padding: "6px 0 2px", fontFamily: "var(--f-display)", fontSize: 12, fontWeight: 600, color: COLORS.dim, cursor: "pointer" }}>＋ {t.ffMissing}</div>
             {adding && (
               <div style={{ marginTop: 6 }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 8, background: COLORS.raised, borderRadius: 10, padding: "8px 10px", marginBottom: 6 }}>
                   <Search size={14} color={COLORS.dim} />
-                  <input data-add-search value={addQ} onChange={(e) => setAddQ(e.target.value)} placeholder={t.ffAddSearch} style={{ flex: 1, minWidth: 0, background: "transparent", border: "none", outline: "none", color: COLORS.text, fontFamily: "Inter, sans-serif", fontSize: 13 }} />
+                  <input data-add-search value={addQ} onChange={(e) => setAddQ(e.target.value)} placeholder={t.ffAddSearch} style={{ flex: 1, minWidth: 0, background: "transparent", border: "none", outline: "none", color: COLORS.text, fontFamily: "var(--f-text)", fontSize: 13 }} />
                 </div>
                 {groups.map((g0) => {
                   const aq = addQ.trim().toLowerCase();
@@ -10433,14 +10437,14 @@ function FastFoodScreen({ t, lang, data, setData, goalKcal, eatenKcal, eatenProt
                   const g = { ...g0, items: aq || addAll ? hits : hits.slice(0, 6), more: !aq && !addAll ? Math.max(0, hits.length - 6) : 0 };
                   return g.items.length === 0 ? null : (
                   <div key={g.k} style={{ marginBottom: 8 }}>
-                    <div style={{ ...small, fontSize: 10.5, fontWeight: 700, letterSpacing: 0.6, textTransform: "uppercase", margin: "6px 0 4px" }}>{t["ffCat_" + g.k]}</div>
+                    <div style={{ ...small, fontSize: 13, fontWeight: 600, margin: "6px 0 4px" }}>{t["ffCat_" + g.k]}</div>
                     {g.items.map((it) => (
                       <div key={it.id} onClick={() => addItem(it)} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, padding: "8px 10px", borderRadius: 10, background: COLORS.raised, marginBottom: 5, cursor: "pointer" }}>
-                        <span style={{ fontFamily: "Inter, sans-serif", fontSize: 12.5, color: COLORS.text }}>{nm(it)}</span>
+                        <span style={{ fontFamily: "var(--f-text)", fontSize: 12.5, color: COLORS.text }}>{nm(it)}</span>
                         <span style={{ ...small, fontSize: 11.5, whiteSpace: "nowrap" }}>{it.kcal} kcal · {ffR1(it.p)} g P</span>
                       </div>
                     ))}
-                    {g.more > 0 && <div data-add-more onClick={() => setAddAll(true)} style={{ textAlign: "center", padding: "4px 0", fontFamily: "Sora, sans-serif", fontSize: 12, fontWeight: 600, color: COLORS.gold, cursor: "pointer" }}>{t.ffShowAll.replace("{n}", g.more)}</div>}
+                    {g.more > 0 && <div data-add-more onClick={() => setAddAll(true)} style={{ textAlign: "center", padding: "4px 0", fontFamily: "var(--f-display)", fontSize: 12, fontWeight: 600, color: COLORS.gold, cursor: "pointer" }}>{t.ffShowAll.replace("{n}", g.more)}</div>}
                   </div>
                   );
                 })}
@@ -10451,7 +10455,7 @@ function FastFoodScreen({ t, lang, data, setData, goalKcal, eatenKcal, eatenProt
       </Card>
 
       <Card style={{ padding: "14px 16px 10px", marginBottom: 12 }}>
-        <div style={{ fontFamily: "Sora, sans-serif", fontSize: 10.5, fontWeight: 700, letterSpacing: 0.8, color: COLORS.dim, textTransform: "uppercase", marginBottom: 10 }}>{t.ffSum}</div>
+        <div style={{ fontFamily: "var(--f-display)", fontSize: 13, fontWeight: 600, letterSpacing: 0.8, color: COLORS.dim, marginBottom: 10 }}>{t.ffSum}</div>
         {bar("kcal", Math.round(tot.kcal) + " / " + budget, (tot.kcal / budget) * 100, overBudget ? COLORS.coral : COLORS.gold)}
         {bar(t.protein, Math.round(tot.p) + " g · " + pShare + " %", pShare, COLORS.teal)}
         {bar(t.carbs, Math.round(tot.c) + " g · " + cShare + " %", cShare, COLORS.gold)}
@@ -10467,7 +10471,7 @@ function FastFoodScreen({ t, lang, data, setData, goalKcal, eatenKcal, eatenProt
           <Chip key={sl.key} label={sl.label} active={slot === sl.key} onClick={() => setSlot(sl.key)} />
         ))}
       </div>
-      <button data-log disabled={!lines.length} onClick={log} style={{ width: "100%", background: done ? COLORS.raised : COLORS.gold, color: done ? COLORS.gold : COLORS.bg, border: "none", borderRadius: 14, padding: "15px 16px", fontFamily: "Sora, sans-serif", fontWeight: 700, fontSize: 15, cursor: "pointer", opacity: lines.length ? 1 : 0.5 }}>
+      <button data-log disabled={!lines.length} onClick={log} style={{ width: "100%", background: done ? COLORS.raised : COLORS.gold, color: done ? COLORS.gold : COLORS.bg, border: "none", borderRadius: 14, padding: "15px 16px", fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 15, cursor: "pointer", opacity: lines.length ? 1 : 0.5 }}>
         {done ? "✓ " + t.ffLogged : t.ffLog + " · " + Math.round(tot.kcal) + " kcal"}
       </button>
       <div style={{ ...small, fontSize: 11, lineHeight: 1.5, marginTop: 14 }}>{t.ffDisclaimer}</div>
@@ -10505,7 +10509,7 @@ function PantryPicker({ t, lang, pantry, onSave }) {
   const ok = name.trim().length > 0;
   return (
     <div style={{ marginTop: 10, padding: 12, background: COLORS.raised, borderRadius: 12 }}>
-      <div style={{ fontFamily: "Inter, sans-serif", fontSize: 12.5, color: COLORS.dim, marginBottom: 8 }}>{t.pantryChooseFolder}</div>
+      <div style={{ fontFamily: "var(--f-text)", fontSize: 12.5, color: COLORS.dim, marginBottom: 8 }}>{t.pantryChooseFolder}</div>
       {pantry.length > 0 ? (
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 10 }}>
           {pantry.map((f) => (
@@ -10572,7 +10576,7 @@ function PantryScreen({ t, lang, pantry, initialSlot, openId, onAddTo, onCreateF
   };
   const suggestions = (PANTRY_SUGGEST[lang] || PANTRY_SUGGEST.en).filter((s) => !pantry.some((f) => f.name.toLowerCase() === s.toLowerCase()));
   const kcalOf = (f) => f.items.reduce((s, it) => s + pantryFood(it, amountOf(it)).kcal, 0);
-  const small = { fontFamily: "Inter, sans-serif", fontSize: 12.5, color: COLORS.dim };
+  const small = { fontFamily: "var(--f-text)", fontSize: 12.5, color: COLORS.dim };
   const box = { width: 32, height: 32, borderRadius: 9, background: COLORS.raised, border: "1px solid " + COLORS.border, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", flexShrink: 0 };
 
   return (
@@ -10588,7 +10592,7 @@ function PantryScreen({ t, lang, pantry, initialSlot, openId, onAddTo, onCreateF
 
       {pantry.length > 0 && (
         <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: 8 }}>
-          <span onClick={() => { setEdit((e) => !e); setSure(null); setRenaming(null); }} style={{ fontFamily: "Sora, sans-serif", fontSize: 12.5, fontWeight: 600, color: COLORS.gold, cursor: "pointer" }}>
+          <span onClick={() => { setEdit((e) => !e); setSure(null); setRenaming(null); }} style={{ fontFamily: "var(--f-display)", fontSize: 12.5, fontWeight: 600, color: COLORS.gold, cursor: "pointer" }}>
             {edit ? t.pantryDone : t.pantryEdit}
           </span>
         </div>
@@ -10612,7 +10616,7 @@ function PantryScreen({ t, lang, pantry, initialSlot, openId, onAddTo, onCreateF
                     style={{ ...numInputStyle, width: "100%", boxSizing: "border-box" }}
                   />
                 ) : (
-                  <div style={{ fontFamily: "Sora, sans-serif", fontSize: 15, fontWeight: 700, color: COLORS.text }}>{f.name}</div>
+                  <div style={{ fontFamily: "var(--f-display)", fontSize: 15, fontWeight: 700, color: COLORS.text }}>{f.name}</div>
                 )}
                 <div style={{ ...small, fontSize: 12, marginTop: 2 }}>
                   {f.items.length} {f.items.length === 1 ? t.pantryItemOne : t.pantryItemMany}
@@ -10633,7 +10637,7 @@ function PantryScreen({ t, lang, pantry, initialSlot, openId, onAddTo, onCreateF
                     return (
                       <div key={it.id} style={{ display: "flex", alignItems: "center", gap: 8, padding: "10px 4px", borderBottom: i < f.items.length - 1 ? "1px solid " + COLORS.border : "none" }}>
                         <div style={{ flex: 1, minWidth: 0 }}>
-                          <div style={{ fontFamily: "Inter, sans-serif", fontSize: 14, color: COLORS.text, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{it.name}</div>
+                          <div style={{ fontFamily: "var(--f-text)", fontSize: 14, color: COLORS.text, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{it.name}</div>
                           <div style={{ ...small, fontSize: 11.5, marginTop: 2 }}>{pantryFood(it, g).kcal} kcal</div>
                         </div>
                         {edit ? (
@@ -10661,21 +10665,21 @@ function PantryScreen({ t, lang, pantry, initialSlot, openId, onAddTo, onCreateF
                 )}
 
                 {!edit && f.items.length > 1 && (
-                  <button onClick={() => addAll(f)} style={{ width: "100%", marginTop: 12, background: COLORS.goldSoft, color: COLORS.gold, border: "1px solid " + COLORS.gold, borderRadius: 12, padding: "11px 14px", fontFamily: "Sora, sans-serif", fontWeight: 700, fontSize: 13.5, cursor: "pointer" }}>
+                  <button onClick={() => addAll(f)} style={{ width: "100%", marginTop: 12, background: COLORS.goldSoft, color: COLORS.gold, border: "1px solid " + COLORS.gold, borderRadius: 12, padding: "11px 14px", fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 13.5, cursor: "pointer" }}>
                     {t.pantryAddAll} · {kcalOf(f)} kcal
                   </button>
                 )}
 
                 <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, marginTop: 14 }}>
-                  <span onClick={() => onAddFoods(f.id)} style={{ fontFamily: "Sora, sans-serif", fontSize: 13, fontWeight: 600, color: COLORS.gold, cursor: "pointer" }}>{t.pantryAddFoods}</span>
+                  <span onClick={() => onAddFoods(f.id)} style={{ fontFamily: "var(--f-display)", fontSize: 13, fontWeight: 600, color: COLORS.gold, cursor: "pointer" }}>{t.pantryAddFoods}</span>
                   {!edit && f.items.length > 0 && (
-                    <span onClick={() => onShare({ t: "pantry", f: { name: f.name, emoji: f.emoji, items: f.items.map((it) => ({ n: it.name, p: it.per100, u: it.unit, g: it.grams })) } }, t.shareTypePantry)} style={{ display: "inline-flex", alignItems: "center", gap: 4, fontFamily: "Inter, sans-serif", fontSize: 12.5, color: COLORS.dim, cursor: "pointer" }}>
+                    <span onClick={() => onShare({ t: "pantry", f: { name: f.name, emoji: f.emoji, items: f.items.map((it) => ({ n: it.name, p: it.per100, u: it.unit, g: it.grams })) } }, t.shareTypePantry)} style={{ display: "inline-flex", alignItems: "center", gap: 4, fontFamily: "var(--f-text)", fontSize: 12.5, color: COLORS.dim, cursor: "pointer" }}>
                       <Share2 size={13} /> {t.shareButton}
                     </span>
                   )}
                   {edit && (
                     <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-                      <span onClick={() => setRenaming({ id: f.id, name: f.name })} style={{ display: "flex", alignItems: "center", gap: 4, fontFamily: "Inter, sans-serif", fontSize: 12.5, color: COLORS.dim, cursor: "pointer" }}>
+                      <span onClick={() => setRenaming({ id: f.id, name: f.name })} style={{ display: "flex", alignItems: "center", gap: 4, fontFamily: "var(--f-text)", fontSize: 12.5, color: COLORS.dim, cursor: "pointer" }}>
                         <Pencil size={13} /> {t.pantryRename}
                       </span>
                       <span
@@ -10688,7 +10692,7 @@ function PantryScreen({ t, lang, pantry, initialSlot, openId, onAddTo, onCreateF
                             setTimeout(() => setSure((s) => (s === f.id ? null : s)), 3000);
                           }
                         }}
-                        style={{ display: "flex", alignItems: "center", gap: 4, fontFamily: "Inter, sans-serif", fontSize: 12.5, fontWeight: sure === f.id ? 700 : 400, color: COLORS.coral, cursor: "pointer" }}
+                        style={{ display: "flex", alignItems: "center", gap: 4, fontFamily: "var(--f-text)", fontSize: 12.5, fontWeight: sure === f.id ? 700 : 400, color: COLORS.coral, cursor: "pointer" }}
                       >
                         <Trash2 size={13} /> {sure === f.id ? t.pantryDeleteSure : t.pantryDeleteFolder}
                       </span>
@@ -10702,7 +10706,7 @@ function PantryScreen({ t, lang, pantry, initialSlot, openId, onAddTo, onCreateF
       })}
 
       <Card style={{ marginTop: pantry.length ? 4 : 0 }}>
-        <div style={{ fontFamily: "Sora, sans-serif", fontSize: 14, fontWeight: 700, color: COLORS.text, marginBottom: 10 }}>{t.pantryNewFolder}</div>
+        <div style={{ fontFamily: "var(--f-display)", fontSize: 14, fontWeight: 700, color: COLORS.text, marginBottom: 10 }}>{t.pantryNewFolder}</div>
         {suggestions.length > 0 && (
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 12 }}>
             {suggestions.map((s) => (
@@ -10717,15 +10721,15 @@ function PantryScreen({ t, lang, pantry, initialSlot, openId, onAddTo, onCreateF
         </div>
         <div style={{ display: "flex", gap: 8 }}>
           <input value={name} onChange={(e) => setName(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") create(name); }} placeholder={t.pantryFolderName} style={{ ...numInputStyle, flex: 1, minWidth: 0 }} />
-          <button disabled={!name.trim()} onClick={() => create(name)} style={{ background: name.trim() ? COLORS.gold : COLORS.raised, color: name.trim() ? COLORS.bg : COLORS.dim, border: "none", borderRadius: 10, padding: "0 16px", fontFamily: "Sora, sans-serif", fontWeight: 700, fontSize: 13, cursor: "pointer" }}>
+          <button disabled={!name.trim()} onClick={() => create(name)} style={{ background: name.trim() ? COLORS.gold : COLORS.raised, color: name.trim() ? COLORS.bg : COLORS.dim, border: "none", borderRadius: 10, padding: "0 16px", fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 13, cursor: "pointer" }}>
             {t.pantryCreate}
           </button>
         </div>
       </Card>
 
       {toast && (
-        <div style={{ position: "fixed", left: 20, right: 20, bottom: 90, maxWidth: 350, margin: "0 auto", background: COLORS.gold, color: COLORS.bg, borderRadius: 12, padding: "11px 16px", display: "flex", alignItems: "center", gap: 8, fontFamily: "Sora, sans-serif", fontSize: 13, fontWeight: 600, boxShadow: "0 10px 24px rgba(0,0,0,0.3)", zIndex: 50 }}>
-          <Check size={15} /> {toast} — {t.addedToast}
+        <div style={{ position: "fixed", left: 20, right: 20, bottom: 90, maxWidth: 350, margin: "0 auto", background: COLORS.gold, color: COLORS.bg, borderRadius: 12, padding: "11px 16px", display: "flex", alignItems: "center", gap: 8, fontFamily: "var(--f-display)", fontSize: 13, fontWeight: 600, boxShadow: "0 10px 24px rgba(0,0,0,0.3)", zIndex: 50 }}>
+          <Check size={15} /> {toast}. {t.addedToast}
         </div>
       )}
     </div>
@@ -10753,7 +10757,7 @@ function MyMealsScreen({ t, myMeals, onSave, onDelete, onAddTo, initialSlot = "s
   );
   return (
     <div style={{ padding: "0 20px 24px" }}>
-      <div style={{ fontFamily: "Inter, sans-serif", fontSize: 13, color: COLORS.dim, marginBottom: 12 }}>{t.myMealsHint}</div>
+      <div style={{ fontFamily: "var(--f-text)", fontSize: 13, color: COLORS.dim, marginBottom: 12 }}>{t.myMealsHint}</div>
       <Card style={{ marginBottom: 16 }}>
         <input value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} placeholder={t.myMealName} style={{ ...numInputStyle, width: "100%", boxSizing: "border-box", marginBottom: 8 }} />
         <div style={{ display: "flex", gap: 8, marginBottom: 8 }}>
@@ -10764,11 +10768,11 @@ function MyMealsScreen({ t, myMeals, onSave, onDelete, onAddTo, initialSlot = "s
           {field("carbs", t.carbs + " g")}
           {field("fat", t.fat + " g")}
         </div>
-        <button onClick={save} style={{ width: "100%", background: COLORS.gold, color: COLORS.bg, border: "none", borderRadius: 12, padding: "12px 16px", fontFamily: "Sora, sans-serif", fontWeight: 700, fontSize: 14, cursor: "pointer" }}>
+        <button onClick={save} style={{ width: "100%", background: COLORS.gold, color: COLORS.bg, border: "none", borderRadius: 12, padding: "12px 16px", fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 14, cursor: "pointer" }}>
           {t.myMealSave}
         </button>
       </Card>
-      <div style={{ fontFamily: "Sora, sans-serif", fontSize: 13, fontWeight: 600, color: COLORS.dim, marginBottom: 8 }}>{t.myMealsPick}</div>
+      <div style={{ fontFamily: "var(--f-display)", fontSize: 13, fontWeight: 600, color: COLORS.dim, marginBottom: 8 }}>{t.myMealsPick}</div>
       <div style={{ display: "flex", gap: 8, marginBottom: 12, overflowX: "auto" }}>
         {slots.map((sl) => (
           <Chip key={sl.key} label={sl.label} active={slot === sl.key} onClick={() => setSlot(sl.key)} />
@@ -10776,7 +10780,7 @@ function MyMealsScreen({ t, myMeals, onSave, onDelete, onAddTo, initialSlot = "s
       </div>
       <Card style={{ padding: 4 }}>
         {myMeals.length === 0 ? (
-          <div style={{ padding: 12, fontFamily: "Inter, sans-serif", fontSize: 13, color: COLORS.dim }}>{t.myMealsEmpty}</div>
+          <div style={{ padding: 12, fontFamily: "var(--f-text)", fontSize: 13, color: COLORS.dim }}>{t.myMealsEmpty}</div>
         ) : (
           myMeals.map((m, i) => (
             <div
@@ -10789,8 +10793,8 @@ function MyMealsScreen({ t, myMeals, onSave, onDelete, onAddTo, initialSlot = "s
               style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "12px", borderBottom: i < myMeals.length - 1 ? "1px solid " + COLORS.border : "none", cursor: "pointer" }}
             >
               <div>
-                <div style={{ fontFamily: "Inter, sans-serif", fontSize: 14, color: COLORS.text }}>{m.name}</div>
-                <div style={{ fontFamily: "Inter, sans-serif", fontSize: 11.5, color: COLORS.dim, marginTop: 2 }}>
+                <div style={{ fontFamily: "var(--f-text)", fontSize: 14, color: COLORS.text }}>{m.name}</div>
+                <div style={{ fontFamily: "var(--f-text)", fontSize: 11.5, color: COLORS.dim, marginTop: 2 }}>
                   {m.kcal} kcal · {m.protein}g P · {m.carbs}g C · {m.fat}g F
                 </div>
               </div>
@@ -10813,8 +10817,8 @@ function MyMealsScreen({ t, myMeals, onSave, onDelete, onAddTo, initialSlot = "s
         )}
       </Card>
       {toast && (
-        <div style={{ position: "fixed", left: 20, right: 20, bottom: 90, background: COLORS.gold, color: COLORS.bg, borderRadius: 12, padding: "11px 16px", display: "flex", alignItems: "center", gap: 8, fontFamily: "Sora, sans-serif", fontSize: 13, fontWeight: 600, boxShadow: "0 10px 24px rgba(0,0,0,0.3)", zIndex: 50 }}>
-          <Check size={15} /> {toast} — {t.addedToast}
+        <div style={{ position: "fixed", left: 20, right: 20, bottom: 90, background: COLORS.gold, color: COLORS.bg, borderRadius: 12, padding: "11px 16px", display: "flex", alignItems: "center", gap: 8, fontFamily: "var(--f-display)", fontSize: 13, fontWeight: 600, boxShadow: "0 10px 24px rgba(0,0,0,0.3)", zIndex: 50 }}>
+          <Check size={15} /> {toast}. {t.addedToast}
         </div>
       )}
     </div>
@@ -10841,11 +10845,11 @@ function CheatScreen({ t, cheats, onAdd, onDelete, onUpdate = () => {}, premium 
   const row = (r, dim) => (
     <div key={r.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "12px", borderBottom: "1px solid " + COLORS.border, opacity: dim ? 0.55 : 1 }}>
       <div>
-        <div style={{ fontFamily: "Inter, sans-serif", fontSize: 14, color: COLORS.text }}>
+        <div style={{ fontFamily: "var(--f-text)", fontSize: 14, color: COLORS.text }}>
           {r.type === "day" ? t.cheatDay : t.cheatMeal}
           {r.note ? <span style={{ color: COLORS.dim }}> · {r.note}</span> : null}
         </div>
-        <div style={{ fontFamily: "Inter, sans-serif", fontSize: 11.5, color: COLORS.dim, marginTop: 2 }}>
+        <div style={{ fontFamily: "var(--f-text)", fontSize: 11.5, color: COLORS.dim, marginTop: 2 }}>
           {new Date(r.date + "T00:00").toLocaleDateString()} · {dim ? t.cheatPast : label(r)}
         </div>
       </div>
@@ -10856,13 +10860,13 @@ function CheatScreen({ t, cheats, onAdd, onDelete, onUpdate = () => {}, premium 
   );
   return (
     <div style={{ padding: "0 20px 24px" }}>
-      <div style={{ fontFamily: "Inter, sans-serif", fontSize: 13, color: COLORS.dim, marginBottom: 12 }}>{t.cheatTip}</div>
+      <div style={{ fontFamily: "var(--f-text)", fontSize: 13, color: COLORS.dim, marginBottom: 12 }}>{t.cheatTip}</div>
       <Card style={{ marginBottom: 16 }}>
         <div style={{ display: "flex", gap: 8, marginBottom: 16 }}>
           <Chip label={t.cheatMeal} active={type === "meal"} onClick={() => setType("meal")} />
           <Chip label={t.cheatDay} active={type === "day"} onClick={() => setType("day")} />
         </div>
-        <div style={{ fontFamily: "Inter, sans-serif", fontSize: 12.5, color: COLORS.dim, marginBottom: 6 }}>{t.dateLabel}</div>
+        <div style={{ fontFamily: "var(--f-text)", fontSize: 12.5, color: COLORS.dim, marginBottom: 6 }}>{t.dateLabel}</div>
         <input
           type="date"
           value={date}
@@ -10870,9 +10874,9 @@ function CheatScreen({ t, cheats, onAdd, onDelete, onUpdate = () => {}, premium 
           onChange={(e) => setDate(e.target.value)}
           style={{ ...numInputStyle, width: "100%", boxSizing: "border-box", marginBottom: 14, colorScheme: "dark" }}
         />
-        <div style={{ fontFamily: "Inter, sans-serif", fontSize: 12.5, color: COLORS.dim, marginBottom: 6 }}>{t.cheatNote}</div>
+        <div style={{ fontFamily: "var(--f-text)", fontSize: 12.5, color: COLORS.dim, marginBottom: 6 }}>{t.cheatNote}</div>
         <input value={note} onChange={(e) => setNote(e.target.value)} style={{ ...numInputStyle, width: "100%", boxSizing: "border-box", marginBottom: 14 }} />
-        <button onClick={add} disabled={!date} style={{ width: "100%", opacity: date ? 1 : 0.5, background: COLORS.gold, color: COLORS.bg, border: "none", borderRadius: 12, padding: "12px 16px", fontFamily: "Sora, sans-serif", fontWeight: 700, fontSize: 14, cursor: date ? "pointer" : "default" }}>
+        <button onClick={add} disabled={!date} style={{ width: "100%", opacity: date ? 1 : 0.5, background: COLORS.gold, color: COLORS.bg, border: "none", borderRadius: 12, padding: "12px 16px", fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 14, cursor: date ? "pointer" : "default" }}>
           {t.cheatAdd}
         </button>
       </Card>
@@ -10892,7 +10896,7 @@ function CheatScreen({ t, cheats, onAdd, onDelete, onUpdate = () => {}, premium 
         (() => {
           const nextDay = upcoming.find((r) => r.type === "day");
           if (!nextDay)
-            return <div style={{ fontFamily: "Inter, sans-serif", fontSize: 12.5, color: COLORS.dim, marginTop: 16, lineHeight: 1.45 }}>{t.cheatNoDay}</div>;
+            return <div style={{ fontFamily: "var(--f-text)", fontSize: 12.5, color: COLORS.dim, marginTop: 16, lineHeight: 1.45 }}>{t.cheatNoDay}</div>;
           const extra = nextDay.extra || 800;
           const comp = Math.round(extra / 6 / 10) * 10; // auf 6 Tage rund um den Cheat verteilt
           const compSteps = weightKg > 0 ? Math.round(extra / 2 / (0.00057 * weightKg) / 500) * 500 : 10000;
@@ -10900,25 +10904,25 @@ function CheatScreen({ t, cheats, onAdd, onDelete, onUpdate = () => {}, premium 
             <Card data-cheat-plan style={{ marginTop: 16 }}>
               <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 4 }}>
                 <Star size={15} color={COLORS.gold} />
-                <span style={{ fontFamily: "Sora, sans-serif", fontSize: 14.5, fontWeight: 700, color: COLORS.text }}>{t.cheatPlanTitle}</span>
+                <span style={{ fontFamily: "var(--f-display)", fontSize: 14.5, fontWeight: 700, color: COLORS.text }}>{t.cheatPlanTitle}</span>
               </div>
-              <div style={{ fontFamily: "Inter, sans-serif", fontSize: 12.5, color: COLORS.dim, marginBottom: 10 }}>
+              <div style={{ fontFamily: "var(--f-text)", fontSize: 12.5, color: COLORS.dim, marginBottom: 10 }}>
                 {new Date(nextDay.date + "T00:00").toLocaleDateString()}
               </div>
-              <div style={{ fontFamily: "Inter, sans-serif", fontSize: 12.5, color: COLORS.dim, marginBottom: 7 }}>{t.cheatExtra}</div>
+              <div style={{ fontFamily: "var(--f-text)", fontSize: 12.5, color: COLORS.dim, marginBottom: 7 }}>{t.cheatExtra}</div>
               <div style={{ display: "flex", gap: 8, marginBottom: 12 }}>
                 {[500, 800, 1200].map((v) => (
                   <Chip key={v} label={"+" + v} active={extra === v} onClick={() => onUpdate(nextDay.id, { extra: v })} />
                 ))}
               </div>
-              <div style={{ background: COLORS.goldSoft, borderRadius: 12, padding: "10px 12px", fontFamily: "Sora, sans-serif", fontSize: 13, fontWeight: 700, color: COLORS.text, marginBottom: 12 }}>
+              <div style={{ background: COLORS.goldSoft, borderRadius: 12, padding: "10px 12px", fontFamily: "var(--f-display)", fontSize: 13, fontWeight: 700, color: COLORS.text, marginBottom: 12 }}>
                 {t.cheatComp.replace("{a}", comp)}
               </div>
-              <div style={{ fontFamily: "Sora, sans-serif", fontSize: 12.5, fontWeight: 700, color: COLORS.dim, textTransform: "uppercase", letterSpacing: 0.5, marginBottom: 7 }}>{t.cheatTipsTitle}</div>
+              <div style={{ fontFamily: "var(--f-display)", fontSize: 13, fontWeight: 600, color: COLORS.dim, marginBottom: 7 }}>{t.cheatTipsTitle}</div>
               {[t.cheatTip1.replace("{p}", proteinTarget > 0 ? Math.round(proteinTarget) : 150), t.cheatTip2.replace("{s}", numFmt(compSteps)), t.cheatTip3].map((tip, i) => (
                 <div key={i} style={{ display: "flex", gap: 8, alignItems: "flex-start", marginBottom: i < 2 ? 6 : 0 }}>
-                  <span style={{ color: COLORS.gold, fontFamily: "Sora, sans-serif", fontWeight: 700, fontSize: 12.5 }}>•</span>
-                  <span style={{ fontFamily: "Inter, sans-serif", fontSize: 12.5, color: COLORS.text, lineHeight: 1.45 }}>{tip}</span>
+                  <span style={{ color: COLORS.gold, fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 12.5 }}>•</span>
+                  <span style={{ fontFamily: "var(--f-text)", fontSize: 12.5, color: COLORS.text, lineHeight: 1.45 }}>{tip}</span>
                 </div>
               ))}
             </Card>
@@ -11071,15 +11075,15 @@ function RecipesScreen({ t, lang, onAdd, onDone, customRecipes = [], onSaveRecip
       {mode === "form" && !selected ? (
         <>
           <Card style={{ marginBottom: 14 }}>
-            <div style={{ fontFamily: "Sora, sans-serif", fontSize: 14, fontWeight: 600, color: COLORS.text, marginBottom: 4 }}>{t.importTitle}</div>
-            <div style={{ fontFamily: "Inter, sans-serif", fontSize: 12, color: COLORS.dim, marginBottom: 8, lineHeight: 1.45 }}>{t.importHint}</div>
-            <textarea value={impText} onChange={(e) => setImpText(e.target.value)} placeholder={t.importPlaceholder} rows={3} style={{ ...numInputStyle, width: "100%", boxSizing: "border-box", resize: "vertical", marginBottom: 10, fontFamily: "Inter, sans-serif" }} />
-            <button onClick={() => importRecipe()} disabled={impBusy || !impText.trim()} style={{ width: "100%", background: impBusy || !impText.trim() ? COLORS.raised : COLORS.gold, color: impBusy || !impText.trim() ? COLORS.dim : COLORS.bg, border: "none", borderRadius: 12, padding: "11px 16px", fontFamily: "Sora, sans-serif", fontWeight: 700, fontSize: 13.5, cursor: impBusy ? "default" : "pointer" }}>
+            <div style={{ fontFamily: "var(--f-display)", fontSize: 14, fontWeight: 600, color: COLORS.text, marginBottom: 4 }}>{t.importTitle}</div>
+            <div style={{ fontFamily: "var(--f-text)", fontSize: 12, color: COLORS.dim, marginBottom: 8, lineHeight: 1.45 }}>{t.importHint}</div>
+            <textarea value={impText} onChange={(e) => setImpText(e.target.value)} placeholder={t.importPlaceholder} rows={3} style={{ ...numInputStyle, width: "100%", boxSizing: "border-box", resize: "vertical", marginBottom: 10, fontFamily: "var(--f-text)" }} />
+            <button onClick={() => importRecipe()} disabled={impBusy || !impText.trim()} style={{ width: "100%", background: impBusy || !impText.trim() ? COLORS.raised : COLORS.gold, color: impBusy || !impText.trim() ? COLORS.dim : COLORS.bg, border: "none", borderRadius: 12, padding: "11px 16px", fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 13.5, cursor: impBusy ? "default" : "pointer" }}>
               {impBusy ? t.importBusy : t.importGo}
             </button>
-            {impError && <div style={{ fontFamily: "Inter, sans-serif", fontSize: 12.5, color: COLORS.coral, marginTop: 8, lineHeight: 1.45 }}>{impError}</div>}
+            {impError && <div style={{ fontFamily: "var(--f-text)", fontSize: 12.5, color: COLORS.coral, marginTop: 8, lineHeight: 1.45 }}>{impError}</div>}
             {impInfo && (
-              <div style={{ fontFamily: "Inter, sans-serif", fontSize: 12.5, color: COLORS.dim, marginTop: 8, lineHeight: 1.45 }}>
+              <div style={{ fontFamily: "var(--f-text)", fontSize: 12.5, color: COLORS.dim, marginTop: 8, lineHeight: 1.45 }}>
                 ✓ {t.importFound}: {form.name} · {impInfo.servings} {t.importPortions} · {impInfo.estimated ? t.importEstimated : t.importFromSource}
               </div>
             )}
@@ -11087,19 +11091,19 @@ function RecipesScreen({ t, lang, onAdd, onDone, customRecipes = [], onSaveRecip
           </Card>
 
           <Card style={{ marginBottom: 14 }}>
-            <div style={{ fontFamily: "Sora, sans-serif", fontSize: 14, fontWeight: 600, color: COLORS.text, marginBottom: 8 }}>{t.recipeCreateAi}</div>
-            <textarea value={aiPrompt} onChange={(e) => setAiPrompt(e.target.value)} placeholder={t.recipeAiPrompt} rows={2} style={{ ...numInputStyle, width: "100%", boxSizing: "border-box", resize: "vertical", marginBottom: 10, fontFamily: "Inter, sans-serif" }} />
-            <button onClick={generate} disabled={aiBusy || !aiPrompt.trim()} style={{ width: "100%", background: aiBusy || !aiPrompt.trim() ? COLORS.raised : COLORS.gold, color: aiBusy || !aiPrompt.trim() ? COLORS.dim : COLORS.bg, border: "none", borderRadius: 12, padding: "11px 16px", fontFamily: "Sora, sans-serif", fontWeight: 700, fontSize: 13.5, cursor: aiBusy ? "default" : "pointer" }}>
+            <div style={{ fontFamily: "var(--f-display)", fontSize: 14, fontWeight: 600, color: COLORS.text, marginBottom: 8 }}>{t.recipeCreateAi}</div>
+            <textarea value={aiPrompt} onChange={(e) => setAiPrompt(e.target.value)} placeholder={t.recipeAiPrompt} rows={2} style={{ ...numInputStyle, width: "100%", boxSizing: "border-box", resize: "vertical", marginBottom: 10, fontFamily: "var(--f-text)" }} />
+            <button onClick={generate} disabled={aiBusy || !aiPrompt.trim()} style={{ width: "100%", background: aiBusy || !aiPrompt.trim() ? COLORS.raised : COLORS.gold, color: aiBusy || !aiPrompt.trim() ? COLORS.dim : COLORS.bg, border: "none", borderRadius: 12, padding: "11px 16px", fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 13.5, cursor: aiBusy ? "default" : "pointer" }}>
               {aiBusy ? t.recipeAiBusy : t.recipeAiGo}
             </button>
-            {aiError && <div style={{ fontFamily: "Inter, sans-serif", fontSize: 12.5, color: COLORS.coral, marginTop: 8 }}>{aiError}</div>}
+            {aiError && <div style={{ fontFamily: "var(--f-text)", fontSize: 12.5, color: COLORS.coral, marginTop: 8 }}>{aiError}</div>}
             {/* Mehrere Vorschläge: antippen füllt das Formular mit dem jeweiligen Rezept */}
             {aiChoices.length > 1 && (
               <div data-ai-choices style={{ display: "flex", gap: 8, marginTop: 10, overflowX: "auto", paddingBottom: 2 }}>
                 {aiChoices.map((c, i) => (
                   <div key={i} onClick={() => applyAiChoice(c, i)} style={{ flexShrink: 0, maxWidth: 170, padding: "9px 12px", borderRadius: 12, cursor: "pointer", background: aiChoiceIdx === i ? COLORS.goldSoft : COLORS.raised, border: `1.5px solid ${aiChoiceIdx === i ? COLORS.gold : COLORS.border}` }}>
-                    <div style={{ fontFamily: "Sora, sans-serif", fontSize: 12, fontWeight: 700, color: COLORS.text, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{c.name}</div>
-                    <div style={{ fontFamily: "Inter, sans-serif", fontSize: 10.5, color: COLORS.dim, marginTop: 2 }}>{c.kcal} kcal · P {c.protein} g</div>
+                    <div style={{ fontFamily: "var(--f-display)", fontSize: 12, fontWeight: 700, color: COLORS.text, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{c.name}</div>
+                    <div style={{ fontFamily: "var(--f-text)", fontSize: 10.5, color: COLORS.dim, marginTop: 2 }}>{c.kcal} kcal · P {c.protein} g</div>
                   </div>
                 ))}
               </div>
@@ -11136,8 +11140,8 @@ function RecipesScreen({ t, lang, onAdd, onDone, customRecipes = [], onSaveRecip
               <Chip label={t.recipeImageOwn} active={false} onClick={() => ownPhotoRef.current && ownPhotoRef.current.click()} />
               {form.image && <Chip label={t.recipeImageRemove} active={false} onClick={() => setForm({ ...form, image: "" })} />}
             </div>
-            <textarea value={form.ingredients} onChange={(e) => setForm({ ...form, ingredients: e.target.value })} placeholder={t.recipeIngredientsHint} rows={5} style={{ ...numInputStyle, width: "100%", boxSizing: "border-box", resize: "vertical", marginBottom: 10, fontFamily: "Inter, sans-serif" }} />
-            <button onClick={saveForm} style={{ width: "100%", background: COLORS.gold, color: COLORS.bg, border: "none", borderRadius: 12, padding: "12px 16px", fontFamily: "Sora, sans-serif", fontWeight: 700, fontSize: 14, cursor: "pointer" }}>
+            <textarea value={form.ingredients} onChange={(e) => setForm({ ...form, ingredients: e.target.value })} placeholder={t.recipeIngredientsHint} rows={5} style={{ ...numInputStyle, width: "100%", boxSizing: "border-box", resize: "vertical", marginBottom: 10, fontFamily: "var(--f-text)" }} />
+            <button onClick={saveForm} style={{ width: "100%", background: COLORS.gold, color: COLORS.bg, border: "none", borderRadius: 12, padding: "12px 16px", fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 14, cursor: "pointer" }}>
               {t.recipeSave}
             </button>
             {num(form.kcal) > 0 && (
@@ -11148,25 +11152,25 @@ function RecipesScreen({ t, lang, onAdd, onDone, customRecipes = [], onSaveRecip
                   setToast(nm);
                   setTimeout(() => setToast(null), 1400);
                 }}
-                style={{ width: "100%", marginTop: 8, background: "transparent", color: COLORS.gold, border: "1px solid " + COLORS.border, borderRadius: 12, padding: "11px 16px", fontFamily: "Sora, sans-serif", fontWeight: 600, fontSize: 13.5, cursor: "pointer" }}
+                style={{ width: "100%", marginTop: 8, background: "transparent", color: COLORS.gold, border: "1px solid " + COLORS.border, borderRadius: 12, padding: "11px 16px", fontFamily: "var(--f-display)", fontWeight: 600, fontSize: 13.5, cursor: "pointer" }}
               >
                 {t.recipeLogNow}
               </button>
             )}
-            <div onClick={() => setMode("list")} style={{ textAlign: "center", marginTop: 12, fontFamily: "Sora, sans-serif", fontSize: 13, color: COLORS.dim, cursor: "pointer" }}>{t.recipeCancel}</div>
+            <div onClick={() => setMode("list")} style={{ textAlign: "center", marginTop: 12, fontFamily: "var(--f-display)", fontSize: 13, color: COLORS.dim, cursor: "pointer" }}>{t.recipeCancel}</div>
           </Card>
         </>
       ) : !selected ? (
         <>
           <div style={{ display: "flex", gap: 8, marginBottom: 14 }}>
-            <button onClick={() => setMode("form")} style={{ flex: 1, background: COLORS.goldSoft, border: "1px solid " + COLORS.gold, color: COLORS.gold, borderRadius: 12, padding: "10px 8px", fontFamily: "Sora, sans-serif", fontWeight: 600, fontSize: 12.5, cursor: "pointer" }}>
+            <button onClick={() => setMode("form")} style={{ flex: 1, background: COLORS.goldSoft, border: "1px solid " + COLORS.gold, color: COLORS.gold, borderRadius: 12, padding: "10px 8px", fontFamily: "var(--f-display)", fontWeight: 600, fontSize: 12.5, cursor: "pointer" }}>
               {t.recipeCreateAi}
             </button>
-            <button onClick={() => setMode("form")} style={{ flex: 1, background: COLORS.raised, border: "1px solid " + COLORS.border, color: COLORS.gold, borderRadius: 12, padding: "10px 8px", fontFamily: "Sora, sans-serif", fontWeight: 600, fontSize: 12.5, cursor: "pointer" }}>
+            <button onClick={() => setMode("form")} style={{ flex: 1, background: COLORS.raised, border: "1px solid " + COLORS.border, color: COLORS.gold, borderRadius: 12, padding: "10px 8px", fontFamily: "var(--f-display)", fontWeight: 600, fontSize: 12.5, cursor: "pointer" }}>
               + {t.recipeCreateOwn}
             </button>
           </div>
-          <button onClick={() => setMode("form")} style={{ width: "100%", marginBottom: 14, background: COLORS.surface, border: "1px solid " + COLORS.border, color: COLORS.text, borderRadius: 12, padding: "11px 14px", fontFamily: "Sora, sans-serif", fontWeight: 600, fontSize: 13, cursor: "pointer" }}>
+          <button onClick={() => setMode("form")} style={{ width: "100%", marginBottom: 14, background: COLORS.surface, border: "1px solid " + COLORS.border, color: COLORS.text, borderRadius: 12, padding: "11px 14px", fontFamily: "var(--f-display)", fontWeight: 600, fontSize: 13, cursor: "pointer" }}>
             {t.importTitle}
           </button>
           <div style={{ display: "flex", gap: 8, marginBottom: 14, overflowX: "auto", paddingBottom: 2 }}>
@@ -11175,7 +11179,7 @@ function RecipesScreen({ t, lang, onAdd, onDone, customRecipes = [], onSaveRecip
             ))}
           </div>
           <Card style={{ padding: 4, maxHeight: 480, overflowY: "auto" }}>
-            {results.length === 0 && <div style={{ padding: 12, fontFamily: "Inter, sans-serif", fontSize: 13, color: COLORS.dim }}>{t.noResults}</div>}
+            {results.length === 0 && <div style={{ padding: 12, fontFamily: "var(--f-text)", fontSize: 13, color: COLORS.dim }}>{t.noResults}</div>}
             {results.map((r, i) => (
               <div
                 key={r.key}
@@ -11184,8 +11188,8 @@ function RecipesScreen({ t, lang, onAdd, onDone, customRecipes = [], onSaveRecip
               >
                 {r.image && <img src={r.image} alt="" loading="lazy" style={{ width: 46, height: 46, borderRadius: 10, objectFit: "cover", objectPosition: "left top", marginRight: 12, flexShrink: 0, background: COLORS.raised }} onError={(e) => { e.currentTarget.style.display = "none"; }} />}
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ fontFamily: "Inter, sans-serif", fontSize: 14, color: COLORS.text }}>{r.custom ? "★ " : ""}{lang === "de" ? r.nameDe : r.name}</div>
-                  <div style={{ fontFamily: "Inter, sans-serif", fontSize: 11.5, color: COLORS.dim, marginTop: 2 }}>
+                  <div style={{ fontFamily: "var(--f-text)", fontSize: 14, color: COLORS.text }}>{r.custom ? "★ " : ""}{lang === "de" ? r.nameDe : r.name}</div>
+                  <div style={{ fontFamily: "var(--f-text)", fontSize: 11.5, color: COLORS.dim, marginTop: 2 }}>
                     {r.kcal} kcal {t.perServing}
                   </div>
                 </div>
@@ -11205,12 +11209,12 @@ function RecipesScreen({ t, lang, onAdd, onDone, customRecipes = [], onSaveRecip
             </div>
           )}
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 4 }}>
-            <div style={{ fontFamily: "Sora, sans-serif", fontSize: 17, fontWeight: 700, color: COLORS.text }}>{lang === "de" ? selected.nameDe : selected.name}</div>
+            <div style={{ fontFamily: "var(--f-display)", fontSize: 17, fontWeight: 700, color: COLORS.text }}>{lang === "de" ? selected.nameDe : selected.name}</div>
             <div onClick={() => setSelected(null)} style={{ cursor: "pointer" }}>
               <X size={18} color={COLORS.dim} />
             </div>
           </div>
-          <div style={{ fontFamily: "Inter, sans-serif", fontSize: 12, color: COLORS.dim, marginBottom: 20 }}>
+          <div style={{ fontFamily: "var(--f-text)", fontSize: 12, color: COLORS.dim, marginBottom: 20 }}>
             {selected.kcal} kcal {t.perServing}
           </div>
 
@@ -11222,23 +11226,23 @@ function RecipesScreen({ t, lang, onAdd, onDone, customRecipes = [], onSaveRecip
               { label: t.fat, val: selected.fat + "g", color: COLORS.coral },
             ].map((s, i) => (
               <div key={i} style={{ background: COLORS.raised, borderRadius: 12, padding: "10px 4px", textAlign: "center" }}>
-                <div style={{ fontFamily: "Sora, sans-serif", fontSize: 14, fontWeight: 700, color: s.color }}>{s.val}</div>
-                <div style={{ fontFamily: "Inter, sans-serif", fontSize: 10, color: COLORS.dim, marginTop: 2 }}>{s.label}</div>
+                <div style={{ fontFamily: "var(--f-display)", fontSize: 14, fontWeight: 700, color: s.color }}>{s.val}</div>
+                <div style={{ fontFamily: "var(--f-text)", fontSize: 10, color: COLORS.dim, marginTop: 2 }}>{s.label}</div>
               </div>
             ))}
           </div>
 
-          <div style={{ fontFamily: "Sora, sans-serif", fontSize: 13, fontWeight: 600, color: COLORS.dim, marginBottom: 10 }}>{t.ingredients}</div>
+          <div style={{ fontFamily: "var(--f-display)", fontSize: 13, fontWeight: 600, color: COLORS.dim, marginBottom: 10 }}>{t.ingredients}</div>
           <div style={{ marginBottom: 22 }}>
             {(lang === "de" ? selected.ingredientsDe : selected.ingredients).map((ing, i) => (
-              <div key={i} style={{ display: "flex", alignItems: "center", gap: 8, padding: "6px 0", fontFamily: "Inter, sans-serif", fontSize: 13.5, color: COLORS.text }}>
+              <div key={i} style={{ display: "flex", alignItems: "center", gap: 8, padding: "6px 0", fontFamily: "var(--f-text)", fontSize: 13.5, color: COLORS.text }}>
                 <div style={{ width: 5, height: 5, borderRadius: "50%", background: COLORS.gold, flexShrink: 0 }} />
                 {ing}
               </div>
             ))}
           </div>
 
-          <button onClick={confirmAdd} style={{ width: "100%", background: COLORS.gold, color: COLORS.bg, border: "none", borderRadius: 14, padding: "14px 18px", fontFamily: "Sora, sans-serif", fontWeight: 700, fontSize: 14, cursor: "pointer" }}>
+          <button onClick={confirmAdd} style={{ width: "100%", background: COLORS.gold, color: COLORS.bg, border: "none", borderRadius: 14, padding: "14px 18px", fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 14, cursor: "pointer" }}>
             {t.logRecipe}
           </button>
           <button
@@ -11246,7 +11250,7 @@ function RecipesScreen({ t, lang, onAdd, onDone, customRecipes = [], onSaveRecip
               const ing = (lang === "de" ? selected.ingredientsDe : selected.ingredients) || [];
               onShare({ t: "recipe", r: { name: lang === "de" ? selected.nameDe : selected.name, category: selected.category, kcal: selected.kcal, protein: selected.protein, carbs: selected.carbs, fat: selected.fat, i: ing } }, t.shareTypeRecipe);
             }}
-            style={{ width: "100%", marginTop: 8, background: "transparent", color: COLORS.gold, border: "1px solid " + COLORS.border, borderRadius: 14, padding: "12px 18px", fontFamily: "Sora, sans-serif", fontWeight: 600, fontSize: 13.5, cursor: "pointer" }}
+            style={{ width: "100%", marginTop: 8, background: "transparent", color: COLORS.gold, border: "1px solid " + COLORS.border, borderRadius: 14, padding: "12px 18px", fontFamily: "var(--f-display)", fontWeight: 600, fontSize: 13.5, cursor: "pointer" }}
           >
             {t.shareRecipeBtn}
           </button>
@@ -11256,7 +11260,7 @@ function RecipesScreen({ t, lang, onAdd, onDone, customRecipes = [], onSaveRecip
                 onDeleteRecipe(selected.key);
                 setSelected(null);
               }}
-              style={{ textAlign: "center", marginTop: 14, fontFamily: "Sora, sans-serif", fontSize: 13, color: COLORS.coral, cursor: "pointer" }}
+              style={{ textAlign: "center", marginTop: 14, fontFamily: "var(--f-display)", fontSize: 13, color: COLORS.coral, cursor: "pointer" }}
             >
               {t.recipeDelete}
             </div>
@@ -11265,7 +11269,7 @@ function RecipesScreen({ t, lang, onAdd, onDone, customRecipes = [], onSaveRecip
         <Card style={{ marginTop: 14 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 12 }}>
             <MessageCircle size={16} color={COLORS.gold} />
-            <span style={{ fontFamily: "Sora, sans-serif", fontSize: 13.5, fontWeight: 600, color: COLORS.text }}>{t.recipeAskTitle}</span>
+            <span style={{ fontFamily: "var(--f-display)", fontSize: 13.5, fontWeight: 600, color: COLORS.text }}>{t.recipeAskTitle}</span>
           </div>
           <AssistantChat
             key={selected.key}
@@ -11280,8 +11284,8 @@ function RecipesScreen({ t, lang, onAdd, onDone, customRecipes = [], onSaveRecip
       )}
 
       {toast && (
-        <div style={{ position: "absolute", left: 20, right: 20, bottom: 14, background: COLORS.gold, color: COLORS.bg, borderRadius: 12, padding: "11px 16px", display: "flex", alignItems: "center", gap: 8, fontFamily: "Sora, sans-serif", fontSize: 13, fontWeight: 600, boxShadow: "0 10px 24px rgba(0,0,0,0.3)" }}>
-          <Check size={15} /> {toast} — {t.addedToast}
+        <div style={{ position: "absolute", left: 20, right: 20, bottom: 14, background: COLORS.gold, color: COLORS.bg, borderRadius: 12, padding: "11px 16px", display: "flex", alignItems: "center", gap: 8, fontFamily: "var(--f-display)", fontSize: 13, fontWeight: 600, boxShadow: "0 10px 24px rgba(0,0,0,0.3)" }}>
+          <Check size={15} /> {toast}. {t.addedToast}
         </div>
       )}
     </div>
@@ -11378,7 +11382,7 @@ function useNewVersion() {
 
 function UpdateBanner({ t }) {
   return (
-    <div data-update-banner style={{ position: "fixed", top: "calc(env(safe-area-inset-top) + 8px)", left: 12, right: 12, maxWidth: 366, margin: "0 auto", background: COLORS.gold, color: COLORS.bg, borderRadius: 12, padding: "9px 10px 9px 14px", display: "flex", alignItems: "center", gap: 10, fontFamily: "Sora, sans-serif", fontSize: 13, fontWeight: 600, boxShadow: "0 10px 24px rgba(0,0,0,0.3)", zIndex: 1200 }}>
+    <div data-update-banner style={{ position: "fixed", top: "calc(env(safe-area-inset-top) + 8px)", left: 12, right: 12, maxWidth: 366, margin: "0 auto", background: COLORS.gold, color: COLORS.bg, borderRadius: 12, padding: "9px 10px 9px 14px", display: "flex", alignItems: "center", gap: 10, fontFamily: "var(--f-display)", fontSize: 13, fontWeight: 600, boxShadow: "0 10px 24px rgba(0,0,0,0.3)", zIndex: 1200 }}>
       <span style={{ flex: 1 }}>{t.updateAvail}</span>
       <span data-update-now onClick={() => window.location.reload()} style={{ cursor: "pointer", background: COLORS.bg, color: COLORS.gold, borderRadius: 8, padding: "6px 12px", fontSize: 12 }}>
         {t.updateNow}
@@ -11435,12 +11439,12 @@ function ExerciseVideoRow({ t, lang, exKey, name, onShare }) {
     setBusy(false);
     search();
   };
-  const btn = { flex: 1, background: COLORS.raised, border: "1px solid " + COLORS.border, borderRadius: 12, padding: "11px 10px", fontFamily: "Sora, sans-serif", fontWeight: 600, fontSize: 13, cursor: "pointer" };
+  const btn = { flex: 1, background: COLORS.raised, border: "1px solid " + COLORS.border, borderRadius: 12, padding: "11px 10px", fontFamily: "var(--f-display)", fontWeight: 600, fontSize: 13, cursor: "pointer" };
   return (
     <>
       {v && (
         <Card style={{ marginBottom: 14 }}>
-          <div style={{ fontFamily: "Sora, sans-serif", fontSize: 14, fontWeight: 600, color: COLORS.text, marginBottom: 10 }}>▶ {t.libVideoTitle}</div>
+          <div style={{ fontFamily: "var(--f-display)", fontSize: 14, fontWeight: 600, color: COLORS.text, marginBottom: 10 }}>▶ {t.libVideoTitle}</div>
           <div style={{ position: "relative", paddingTop: "56.25%", borderRadius: 12, overflow: "hidden", background: "#000" }}>
             <iframe
               data-video
@@ -11452,10 +11456,10 @@ function ExerciseVideoRow({ t, lang, exKey, name, onShare }) {
               style={{ position: "absolute", inset: 0, width: "100%", height: "100%", border: 0 }}
             />
           </div>
-          <div style={{ fontFamily: "Inter, sans-serif", fontSize: 12, color: COLORS.dim, margin: "8px 0 6px", lineHeight: 1.4 }}>{v.title}{v.channel ? " · " + v.channel : ""}</div>
+          <div style={{ fontFamily: "var(--f-text)", fontSize: 12, color: COLORS.dim, margin: "8px 0 6px", lineHeight: 1.4 }}>{v.title}{v.channel ? " · " + v.channel : ""}</div>
           <div style={{ display: "flex", justifyContent: "space-between" }}>
-            <span onClick={() => window.open("https://www.youtube.com/watch?v=" + v.id, "_blank", "noopener")} style={{ fontFamily: "Sora, sans-serif", fontSize: 12.5, fontWeight: 600, color: COLORS.gold, cursor: "pointer" }}>{t.libVideoOpenYt}</span>
-            <span onClick={() => setV(null)} style={{ fontFamily: "Sora, sans-serif", fontSize: 12.5, fontWeight: 600, color: COLORS.dim, cursor: "pointer" }}>{t.libVideoClose}</span>
+            <span onClick={() => window.open("https://www.youtube.com/watch?v=" + v.id, "_blank", "noopener")} style={{ fontFamily: "var(--f-display)", fontSize: 12.5, fontWeight: 600, color: COLORS.gold, cursor: "pointer" }}>{t.libVideoOpenYt}</span>
+            <span onClick={() => setV(null)} style={{ fontFamily: "var(--f-display)", fontSize: 12.5, fontWeight: 600, color: COLORS.dim, cursor: "pointer" }}>{t.libVideoClose}</span>
           </div>
         </Card>
       )}
@@ -11480,7 +11484,7 @@ function ExerciseDemo({ t, lang, media, item, bare = false, muscles = null }) {
   const steps = (lang === "de" ? item.de : item.en) || [];
   const url = (n) => media.base + item.id + "/" + n + ".jpg";
   const chips = [EQUIP_LABELS[item.eq] && EQUIP_LABELS[item.eq][l], LEVEL_LABELS[item.lv] && LEVEL_LABELS[item.lv][l]].filter(Boolean);
-  const small = { fontFamily: "Inter, sans-serif", fontSize: 12, color: COLORS.dim };
+  const small = { fontFamily: "var(--f-text)", fontSize: 12, color: COLORS.dim };
   const inner = (
     <>
       {imgOk && (
@@ -11497,14 +11501,14 @@ function ExerciseDemo({ t, lang, media, item, bare = false, muscles = null }) {
       {chips.length > 0 && (
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 12 }}>
           {chips.map((c) => (
-            <span key={c} style={{ background: COLORS.raised, border: "1px solid " + COLORS.border, borderRadius: 999, padding: "4px 10px", fontFamily: "Inter, sans-serif", fontSize: 12, color: COLORS.text }}>{c}</span>
+            <span key={c} style={{ background: COLORS.raised, border: "1px solid " + COLORS.border, borderRadius: 999, padding: "4px 10px", fontFamily: "var(--f-text)", fontSize: 12, color: COLORS.text }}>{c}</span>
           ))}
         </div>
       )}
       <div>
         {steps.map((s, i) => (
-          <div key={i} style={{ display: "flex", gap: 10, padding: "5px 0", fontFamily: "Inter, sans-serif", fontSize: 13.5, color: COLORS.text, lineHeight: 1.45 }}>
-            <span style={{ width: 20, height: 20, borderRadius: "50%", background: COLORS.goldSoft, color: COLORS.gold, fontFamily: "Sora, sans-serif", fontSize: 11.5, fontWeight: 700, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, marginTop: 1 }}>{i + 1}</span>
+          <div key={i} style={{ display: "flex", gap: 10, padding: "5px 0", fontFamily: "var(--f-text)", fontSize: 13.5, color: COLORS.text, lineHeight: 1.45 }}>
+            <span style={{ width: 20, height: 20, borderRadius: "50%", background: COLORS.goldSoft, color: COLORS.gold, fontFamily: "var(--f-display)", fontSize: 11.5, fontWeight: 700, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, marginTop: 1 }}>{i + 1}</span>
             <span>{s}</span>
           </div>
         ))}
@@ -11516,7 +11520,7 @@ function ExerciseDemo({ t, lang, media, item, bare = false, muscles = null }) {
     <div data-demo-photo>{inner}</div>
   ) : (
     <Card style={{ marginBottom: 14 }}>
-      <div style={{ fontFamily: "Sora, sans-serif", fontSize: 14, fontWeight: 600, color: COLORS.text, marginBottom: 10 }}>{t.libHowTo}</div>
+      <div style={{ fontFamily: "var(--f-display)", fontSize: 14, fontWeight: 600, color: COLORS.text, marginBottom: 10 }}>{t.libHowTo}</div>
       {inner}
     </Card>
   );
@@ -11673,18 +11677,18 @@ function AnatomyChart({ t, primary = [], secondary = [], heat = null, label = ""
     };
   }, []);
   useEffect(apply, [key, heatKey, picked]);
-  const btn = { background: "#1d2126", color: "#E6EAED", border: "1px solid #2a2f36", borderRadius: 999, padding: "6px 14px", fontFamily: "Sora, sans-serif", fontSize: 12, fontWeight: 600, cursor: "pointer" };
+  const btn = { background: "#1d2126", color: "#E6EAED", border: "1px solid #2a2f36", borderRadius: 999, padding: "6px 14px", fontFamily: "var(--f-display)", fontSize: 12, fontWeight: 600, cursor: "pointer" };
   const name = picked && MUSCLE_NAMES[picked] ? MUSCLE_NAMES[picked][isDE(t) ? "de" : "en"] : null;
   return (
     <div data-anatomy-chart data-anatomy-3d={status} style={{ position: "relative" }}>
       <div ref={host} role="img" aria-label={label} style={{ width: "100%", height, borderRadius: 12, overflow: "hidden", background: "radial-gradient(ellipse at 50% 40%, #2b2f35, #0b0c0e 75%)" }} />
       {status !== "ready" && (
-        <div style={{ position: "absolute", left: 0, right: 0, top: 0, height, display: "grid", placeItems: "center", padding: 16, textAlign: "center", fontFamily: "Inter, sans-serif", fontSize: 12.5, color: "#A9B1B7" }}>
+        <div style={{ position: "absolute", left: 0, right: 0, top: 0, height, display: "grid", placeItems: "center", padding: 16, textAlign: "center", fontFamily: "var(--f-text)", fontSize: 12.5, color: "#A9B1B7" }}>
           {status === "loading" ? t.body3dLoading : t.body3dError}
         </div>
       )}
       {name && (
-        <span data-anatomy-picked style={{ position: "absolute", left: 10, top: 10, background: "#F59E0B", color: "#0b0c0e", borderRadius: 999, padding: "4px 12px", fontFamily: "Sora, sans-serif", fontSize: 12, fontWeight: 700 }}>
+        <span data-anatomy-picked style={{ position: "absolute", left: 10, top: 10, background: "#F59E0B", color: "#0b0c0e", borderRadius: 999, padding: "4px 12px", fontFamily: "var(--f-display)", fontSize: 12, fontWeight: 700 }}>
           {name}
         </span>
       )}
@@ -11692,7 +11696,7 @@ function AnatomyChart({ t, primary = [], secondary = [], heat = null, label = ""
         <button type="button" data-anatomy-view="front" style={btn} onClick={() => viewer.current && viewer.current.setView(0, 0.08, true)}>{t.libFront}</button>
         <button type="button" data-anatomy-view="back" style={btn} onClick={() => viewer.current && viewer.current.setView(Math.PI, 0.08, true)}>{t.libBack}</button>
       </div>
-      <div style={{ textAlign: "center", fontFamily: "Inter, sans-serif", fontSize: 11, color: "#7d858d", margin: "6px 0 2px" }}>{t.body3dHint}</div>
+      <div style={{ textAlign: "center", fontFamily: "var(--f-text)", fontSize: 11, color: "#7d858d", margin: "6px 0 2px" }}>{t.body3dHint}</div>
     </div>
   );
 }
@@ -11746,7 +11750,7 @@ function BodyTile({ label, active, onClick, ids }) {
       <div style={{ display: "flex", justifyContent: "center" }}>
         <BodyIcon primary={ids} width={22} />
       </div>
-      <div style={{ marginTop: 4, fontFamily: "Sora, sans-serif", fontSize: 10.5, fontWeight: 600, color: active ? COLORS.gold : "#A9B1B7", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{label}</div>
+      <div style={{ marginTop: 4, fontFamily: "var(--f-display)", fontSize: 10.5, fontWeight: 600, color: active ? COLORS.gold : "#A9B1B7", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{label}</div>
     </div>
   );
 }
@@ -11772,11 +11776,11 @@ function MuscleRankCard({ t, workoutHistory }) {
   const dim = "#A9B1B7";
   return (
     <div data-rank-card style={{ background: "#0b0c0e", borderRadius: 18, padding: "14px 14px 6px", marginBottom: 18 }}>
-      <div style={{ fontFamily: "Sora, sans-serif", fontSize: 15, fontWeight: 700, color: "#F1F4F5" }}>{t.rankTitle}</div>
-      <div style={{ fontFamily: "Inter, sans-serif", fontSize: 11.5, lineHeight: 1.4, color: dim, margin: "3px 0 10px" }}>{t.rankSub}</div>
+      <div style={{ fontFamily: "var(--f-display)", fontSize: 15, fontWeight: 700, color: "#F1F4F5" }}>{t.rankTitle}</div>
+      <div style={{ fontFamily: "var(--f-text)", fontSize: 11.5, lineHeight: 1.4, color: dim, margin: "3px 0 10px" }}>{t.rankSub}</div>
       <AnatomyChart t={t} heat={heat} label={t.rankTitle} />
       <div style={{ height: 8 }} />
-      {total === 0 && <div data-rank-empty style={{ fontFamily: "Inter, sans-serif", fontSize: 12.5, lineHeight: 1.45, color: dim, marginBottom: 10 }}>{t.rankEmpty}</div>}
+      {total === 0 && <div data-rank-empty style={{ fontFamily: "var(--f-text)", fontSize: 12.5, lineHeight: 1.45, color: dim, marginBottom: 10 }}>{t.rankEmpty}</div>}
       {RANK_GROUPS.map((g) => {
         const p = pts[g.key] || 0;
         const r = tierFor(p);
@@ -11784,8 +11788,8 @@ function MuscleRankCard({ t, workoutHistory }) {
         return (
           <div key={g.key} data-rank-row={g.key} data-rank-tier={r.tier.key} style={{ padding: "8px 0", borderTop: "1px solid #1d2126" }}>
             <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 10 }}>
-              <span style={{ fontFamily: "Sora, sans-serif", fontSize: 13.5, fontWeight: 600, color: "#F1F4F5" }}>{groupLabel[g.key]}</span>
-              <span style={{ fontFamily: "Sora, sans-serif", fontSize: 11.5, fontWeight: 700, letterSpacing: 0.6, textTransform: "uppercase", color: r.tier.color }}>
+              <span style={{ fontFamily: "var(--f-display)", fontSize: 13.5, fontWeight: 600, color: "#F1F4F5" }}>{groupLabel[g.key]}</span>
+              <span style={{ fontFamily: "var(--f-display)", fontSize: 13, fontWeight: 600, color: r.tier.color }}>
                 {t["rank_" + r.tier.key]} · {r.next ? shown + "/" + r.next.min : shown}
               </span>
             </div>
@@ -11919,14 +11923,14 @@ function ExerciseLibrary({ t, lang, mode, onAdd, onFinishPicking, personalBests 
     };
     return (
       <div style={{ padding: "0 20px 24px" }}>
-        <div data-lib-back onClick={() => setSelected(null)} style={{ display: "inline-flex", alignItems: "center", gap: 4, fontFamily: "Sora, sans-serif", fontSize: 12.5, fontWeight: 600, color: COLORS.gold, cursor: "pointer", marginBottom: 12 }}>
+        <div data-lib-back onClick={() => setSelected(null)} style={{ display: "inline-flex", alignItems: "center", gap: 4, fontFamily: "var(--f-display)", fontSize: 12.5, fontWeight: 600, color: COLORS.gold, cursor: "pointer", marginBottom: 12 }}>
           <ChevronLeft size={14} /> {t.libBackToList}
         </div>
         <Card style={{ marginBottom: 14 }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
             <div>
-              <div style={{ fontFamily: "Sora, sans-serif", fontSize: 18, fontWeight: 700, color: COLORS.text }}>{nameOf(selected)}</div>
-              <div style={{ fontFamily: "Inter, sans-serif", fontSize: 12, color: COLORS.gold, marginTop: 3 }}>{muscles.find((m) => m.key === selected.muscle)?.label}</div>
+              <div style={{ fontFamily: "var(--f-display)", fontSize: 18, fontWeight: 700, color: COLORS.text }}>{nameOf(selected)}</div>
+              <div style={{ fontFamily: "var(--f-text)", fontSize: 12, color: COLORS.gold, marginTop: 3 }}>{muscles.find((m) => m.key === selected.muscle)?.label}</div>
             </div>
             <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
               <span onClick={() => onToggleFav(selected.key)} aria-label={t.libFavs} style={{ cursor: "pointer", fontSize: 22, lineHeight: 1, color: favs.includes(selected.key) ? COLORS.gold : COLORS.dim }}>
@@ -11937,10 +11941,10 @@ function ExerciseLibrary({ t, lang, mode, onAdd, onFinishPicking, personalBests 
               </div>
             </div>
           </div>
-          <div style={{ fontFamily: "Inter, sans-serif", fontSize: 13.5, color: COLORS.dim, margin: "12px 0" }}>{cueOf(selected)}</div>
+          <div style={{ fontFamily: "var(--f-text)", fontSize: 13.5, color: COLORS.dim, margin: "12px 0" }}>{cueOf(selected)}</div>
           <div style={{ display: "flex", gap: 16, flexWrap: "wrap" }}>
-            {best ? <div style={{ fontFamily: "Sora, sans-serif", fontSize: 14, fontWeight: 700, color: COLORS.gold }}>{t.exerciseBest}: {best} kg</div> : null}
-            {maxReps ? <div style={{ fontFamily: "Sora, sans-serif", fontSize: 14, fontWeight: 700, color: COLORS.teal }}>{t.exerciseMaxReps}: {maxReps}</div> : null}
+            {best ? <div style={{ fontFamily: "var(--f-display)", fontSize: 14, fontWeight: 700, color: COLORS.gold }}>{t.exerciseBest}: {best} kg</div> : null}
+            {maxReps ? <div style={{ fontFamily: "var(--f-display)", fontSize: 14, fontWeight: 700, color: COLORS.teal }}>{t.exerciseMaxReps}: {maxReps}</div> : null}
           </div>
         </Card>
 
@@ -11970,7 +11974,7 @@ function ExerciseLibrary({ t, lang, mode, onAdd, onFinishPicking, personalBests 
           const arrow = (ex, dir) => (
             <div data-lib-prev={dir === "prev" ? (ex ? ex.key : "") : undefined} data-lib-next={dir === "next" ? (ex ? ex.key : "") : undefined} onClick={() => go(ex)} style={{ flex: 1, display: "flex", alignItems: "center", gap: 6, justifyContent: dir === "prev" ? "flex-start" : "flex-end", cursor: ex ? "pointer" : "default", opacity: ex ? 1 : 0.35, minWidth: 0 }}>
               {dir === "prev" && <ChevronLeft size={16} color={COLORS.gold} style={{ flexShrink: 0 }} />}
-              <span style={{ fontFamily: "Sora, sans-serif", fontSize: 12.5, fontWeight: 600, color: COLORS.text, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{ex ? nameOf(ex) : "–"}</span>
+              <span style={{ fontFamily: "var(--f-display)", fontSize: 12.5, fontWeight: 600, color: COLORS.text, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{ex ? nameOf(ex) : "–"}</span>
               {dir === "next" && <ChevronLeft size={16} color={COLORS.gold} style={{ transform: "rotate(180deg)", flexShrink: 0 }} />}
             </div>
           );
@@ -11979,12 +11983,12 @@ function ExerciseLibrary({ t, lang, mode, onAdd, onFinishPicking, personalBests 
               <Card style={{ marginBottom: 14, padding: "12px 14px" }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                   {arrow(prev, "prev")}
-                  <div data-lib-pos style={{ fontFamily: "Inter, sans-serif", fontSize: 11.5, color: COLORS.dim, flexShrink: 0 }}>{idx >= 0 ? idx + 1 + " / " + pool.length : ""}</div>
+                  <div data-lib-pos style={{ fontFamily: "var(--f-text)", fontSize: 11.5, color: COLORS.dim, flexShrink: 0 }}>{idx >= 0 ? idx + 1 + " / " + pool.length : ""}</div>
                   {arrow(next, "next")}
                 </div>
                 <div style={{ position: "relative", marginTop: 10 }}>
                   <Search size={15} color={COLORS.dim} style={{ position: "absolute", left: 12, top: 13 }} />
-                  <input data-lib-switch-input value={swQ} onChange={(e) => setSwQ(e.target.value)} placeholder={t.libSwitchHint} aria-label={t.libSwitch} style={{ ...numInputStyle, width: "100%", boxSizing: "border-box", paddingLeft: 36, fontFamily: "Inter, sans-serif", fontSize: 13.5 }} />
+                  <input data-lib-switch-input value={swQ} onChange={(e) => setSwQ(e.target.value)} placeholder={t.libSwitchHint} aria-label={t.libSwitch} style={{ ...numInputStyle, width: "100%", boxSizing: "border-box", paddingLeft: 36, fontFamily: "var(--f-text)", fontSize: 13.5 }} />
                 </div>
                 {hits.length > 0 && (
                   <div style={{ marginTop: 8 }}>
@@ -11992,15 +11996,15 @@ function ExerciseLibrary({ t, lang, mode, onAdd, onFinishPicking, personalBests 
                       <div key={ex.key} data-lib-switch-item={ex.key} onClick={() => go(ex)} style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 4px", borderTop: "1px solid " + COLORS.border, cursor: "pointer" }}>
                         <BodyThumb ex={ex} small />
                         <div style={{ flex: 1, minWidth: 0 }}>
-                          <div style={{ fontFamily: "Sora, sans-serif", fontSize: 13.5, fontWeight: 600, color: COLORS.text }}>{nameOf(ex)}</div>
-                          <div style={{ fontFamily: "Inter, sans-serif", fontSize: 11.5, color: COLORS.dim }}>{muscles.find((m) => m.key === ex.muscle)?.label}</div>
+                          <div style={{ fontFamily: "var(--f-display)", fontSize: 13.5, fontWeight: 600, color: COLORS.text }}>{nameOf(ex)}</div>
+                          <div style={{ fontFamily: "var(--f-text)", fontSize: 11.5, color: COLORS.dim }}>{muscles.find((m) => m.key === ex.muscle)?.label}</div>
                         </div>
                         <ChevronLeft size={14} color={COLORS.dim} style={{ transform: "rotate(180deg)", flexShrink: 0 }} />
                       </div>
                     ))}
                   </div>
                 )}
-                {q && hits.length === 0 && <div data-lib-switch-none style={{ fontFamily: "Inter, sans-serif", fontSize: 12, color: COLORS.dim, marginTop: 8 }}>{t.libNoResults}</div>}
+                {q && hits.length === 0 && <div data-lib-switch-none style={{ fontFamily: "var(--f-text)", fontSize: 12, color: COLORS.dim, marginTop: 8 }}>{t.libNoResults}</div>}
               </Card>
             </div>
           );
@@ -12010,7 +12014,7 @@ function ExerciseLibrary({ t, lang, mode, onAdd, onFinishPicking, personalBests 
           const mus = exerciseMuscles(selected);
           const names = (ids) => ids.map((id) => MUSCLE_NAMES[id][lang === "de" ? "de" : "en"]).join(", ");
           const board = [{ name: meLabel || t.duelYou, kg: personalBests[selected.key] || 0, me: true }, ...rivals.map((r) => ({ name: r.name, kg: (r.bests && r.bests[selected.key]) || 0 }))].filter((r) => r.kg > 0).sort((a, b) => b.kg - a.kg);
-          const small = { fontFamily: "Inter, sans-serif", fontSize: 12.5, color: COLORS.dim };
+          const small = { fontFamily: "var(--f-text)", fontSize: 12.5, color: COLORS.dim };
           return (
             <>
               {(() => {
@@ -12019,7 +12023,7 @@ function ExerciseLibrary({ t, lang, mode, onAdd, onFinishPicking, personalBests 
                 // the animated demo GIF only; the photo is the fallback for an exercise without one
                 const tab = gif ? "gif" : item ? "photo" : null;
                 const tipLine = (
-                  <div data-tip style={{ marginTop: 8, fontFamily: "Inter, sans-serif", fontSize: 12.5, lineHeight: 1.45, color: COLORS.dim }}>
+                  <div data-tip style={{ marginTop: 8, fontFamily: "var(--f-text)", fontSize: 12.5, lineHeight: 1.45, color: COLORS.dim }}>
                     <div><Lightbulb size={14} color={COLORS.gold} style={{ verticalAlign: -2, marginRight: 2 }} /> {cueOf(selected)}</div>
                     <div><span style={{ color: COLORS.gold, fontWeight: 700 }}>●</span> {t.libRedMeans} {names(mus.primary)}</div>
                   </div>
@@ -12027,7 +12031,7 @@ function ExerciseLibrary({ t, lang, mode, onAdd, onFinishPicking, personalBests 
                 return (
                   <Card style={{ marginBottom: 14 }}>
                     <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, marginBottom: 10 }}>
-                      <div style={{ fontFamily: "Sora, sans-serif", fontSize: 14, fontWeight: 600, color: COLORS.text }}>{t.libAnim}</div>
+                      <div style={{ fontFamily: "var(--f-display)", fontSize: 14, fontWeight: 600, color: COLORS.text }}>{t.libAnim}</div>
                     </div>
                     {tab === "photo" && item ? (
                       <>
@@ -12046,10 +12050,10 @@ function ExerciseLibrary({ t, lang, mode, onAdd, onFinishPicking, personalBests 
               })()}
               {(mus.primary.length > 0 || mus.secondary.length > 0) && (
                 <Card style={{ marginBottom: 14 }}>
-                  <div style={{ fontFamily: "Sora, sans-serif", fontSize: 14, fontWeight: 600, color: COLORS.text, marginBottom: 8 }}>{t.libTargetMuscles}</div>
+                  <div style={{ fontFamily: "var(--f-display)", fontSize: 14, fontWeight: 600, color: COLORS.text, marginBottom: 8 }}>{t.libTargetMuscles}</div>
                   <div data-anatomy-panel style={{ background: "#0b0c0e", borderRadius: 16, padding: "12px 10px 8px", marginBottom: 12 }}>
                     <div style={{ display: "flex", justifyContent: "center", marginBottom: 8 }}>
-                      <span data-anatomy-pill style={{ background: COLORS.gold, color: COLORS.bg, borderRadius: 8, padding: "5px 14px", fontFamily: "Sora, sans-serif", fontSize: 12.5, fontWeight: 700, letterSpacing: 0.6, textTransform: "uppercase" }}>
+                      <span data-anatomy-pill style={{ background: COLORS.gold, color: COLORS.bg, borderRadius: 8, padding: "5px 14px", fontFamily: "var(--f-display)", fontSize: 13, fontWeight: 600 }}>
                         {(muscles.find((m) => m.key === selected.muscle) || {}).label}
                       </span>
                     </div>
@@ -12070,12 +12074,12 @@ function ExerciseLibrary({ t, lang, mode, onAdd, onFinishPicking, personalBests 
               <ExerciseVideoRow t={t} lang={lang} exKey={selected.key} name={nameOf(selected)} onShare={() => onShareEx(selected.key, nameOf(selected))} />
               {board.some((r) => !r.me) && (
                 <Card style={{ marginBottom: 14 }}>
-                  <div style={{ fontFamily: "Sora, sans-serif", fontSize: 14, fontWeight: 600, color: COLORS.text, marginBottom: 10 }}>{t.libBoard}</div>
+                  <div style={{ fontFamily: "var(--f-display)", fontSize: 14, fontWeight: 600, color: COLORS.text, marginBottom: 10 }}>{t.libBoard}</div>
                   {board.map((r, i) => (
                     <div key={i} style={{ display: "flex", alignItems: "center", gap: 10, padding: "7px 0", borderTop: i ? "1px solid " + COLORS.border : "none" }}>
-                      <span style={{ width: 22, fontFamily: "Sora, sans-serif", fontSize: 14, fontWeight: 700, color: i === 0 ? COLORS.gold : COLORS.dim }}>{i + 1}</span>
-                      <span style={{ flex: 1, fontFamily: "Inter, sans-serif", fontSize: 14, color: COLORS.text, fontWeight: r.me ? 700 : 400 }}>{r.name}</span>
-                      <span style={{ fontFamily: "Sora, sans-serif", fontSize: 14, fontWeight: 700, color: r.me ? COLORS.gold : COLORS.text }}>{r.kg} kg</span>
+                      <span style={{ width: 22, fontFamily: "var(--f-display)", fontSize: 14, fontWeight: 700, color: i === 0 ? COLORS.gold : COLORS.dim }}>{i + 1}</span>
+                      <span style={{ flex: 1, fontFamily: "var(--f-text)", fontSize: 14, color: COLORS.text, fontWeight: r.me ? 700 : 400 }}>{r.name}</span>
+                      <span style={{ fontFamily: "var(--f-display)", fontSize: 14, fontWeight: 700, color: r.me ? COLORS.gold : COLORS.text }}>{r.kg} kg</span>
                     </div>
                   ))}
                 </Card>
@@ -12085,29 +12089,29 @@ function ExerciseLibrary({ t, lang, mode, onAdd, onFinishPicking, personalBests 
         })()}
 
         <Card style={{ marginBottom: 14 }}>
-          <div style={{ fontFamily: "Sora, sans-serif", fontSize: 14, fontWeight: 600, color: COLORS.text, marginBottom: 12 }}>{t.exerciseLogTitle}</div>
+          <div style={{ fontFamily: "var(--f-display)", fontSize: 14, fontWeight: 600, color: COLORS.text, marginBottom: 12 }}>{t.exerciseLogTitle}</div>
           <div style={{ display: "flex", gap: 8, marginBottom: 12 }}>
             <input type="text" inputMode="decimal" min="0" value={wInput} onChange={(e) => setWInput(e.target.value)} placeholder={isCardio ? t.minutesLabel : "kg"} style={{ ...numInputStyle, flex: 1 }} />
             {!isCardio && <input type="number" inputMode="numeric" min="0" value={rInput} onChange={(e) => setRInput(e.target.value)} placeholder={t.reps} style={{ ...numInputStyle, flex: 1 }} />}
           </div>
-          <button onClick={save} style={{ width: "100%", background: COLORS.gold, color: COLORS.bg, border: "none", borderRadius: 12, padding: "12px 16px", fontFamily: "Sora, sans-serif", fontWeight: 700, fontSize: 14, cursor: "pointer" }}>
+          <button onClick={save} style={{ width: "100%", background: COLORS.gold, color: COLORS.bg, border: "none", borderRadius: 12, padding: "12px 16px", fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 14, cursor: "pointer" }}>
             {saved ? t.exerciseSaved : t.stepsSave}
           </button>
         </Card>
 
         {chartPoints.length >= 2 && (
           <Card style={{ marginBottom: 14 }}>
-            <div style={{ fontFamily: "Sora, sans-serif", fontSize: 14, fontWeight: 600, color: COLORS.text, marginBottom: 6 }}>{t.exerciseChart}</div>
+            <div style={{ fontFamily: "var(--f-display)", fontSize: 14, fontWeight: 600, color: COLORS.text, marginBottom: 6 }}>{t.exerciseChart}</div>
             <LineChart points={chartPoints} color={COLORS.gold} unit={isCardio ? "min" : "kg"} />
           </Card>
         )}
         <Card>
-          <div style={{ fontFamily: "Sora, sans-serif", fontSize: 14, fontWeight: 600, color: COLORS.text, marginBottom: 10 }}>{t.exerciseHistory}</div>
+          <div style={{ fontFamily: "var(--f-display)", fontSize: 14, fontWeight: 600, color: COLORS.text, marginBottom: 10 }}>{t.exerciseHistory}</div>
           {history.length === 0 ? (
-            <div style={{ fontFamily: "Inter, sans-serif", fontSize: 13, color: COLORS.dim }}>{t.noHistory}</div>
+            <div style={{ fontFamily: "var(--f-text)", fontSize: 13, color: COLORS.dim }}>{t.noHistory}</div>
           ) : (
             history.map((h, i) => (
-              <div key={i} style={{ display: "flex", justifyContent: "space-between", gap: 10, padding: "6px 0", fontFamily: "Inter, sans-serif", fontSize: 13, color: COLORS.text }}>
+              <div key={i} style={{ display: "flex", justifyContent: "space-between", gap: 10, padding: "6px 0", fontFamily: "var(--f-text)", fontSize: 13, color: COLORS.text }}>
                 <span style={{ color: COLORS.dim, whiteSpace: "nowrap" }}>{new Date(h.dateISO).toLocaleDateString(localeOf(lang))}</span>
                 <span style={{ textAlign: "right" }}>{h.text}</span>
               </div>
@@ -12122,7 +12126,7 @@ function ExerciseLibrary({ t, lang, mode, onAdd, onFinishPicking, personalBests 
     <div style={{ padding: "0 20px 24px" }}>
       <div style={{ display: "flex", alignItems: "center", gap: 10, background: COLORS.surface, border: "1px solid " + COLORS.border, borderRadius: 14, padding: "11px 14px", marginBottom: 14 }}>
         <Search size={16} color={COLORS.dim} />
-        <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t.libSearchPlaceholder} style={{ flex: 1, background: "transparent", border: "none", outline: "none", color: COLORS.text, fontFamily: "Inter, sans-serif", fontSize: 13.5 }} />
+        <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t.libSearchPlaceholder} style={{ flex: 1, background: "transparent", border: "none", outline: "none", color: COLORS.text, fontFamily: "var(--f-text)", fontSize: 13.5 }} />
       </div>
 
       {gender !== "diverse" && (
@@ -12138,7 +12142,7 @@ function ExerciseLibrary({ t, lang, mode, onAdd, onFinishPicking, personalBests 
       </div>
 
       {results.length === 0 ? (
-        <div style={{ textAlign: "center", color: COLORS.dim, fontFamily: "Inter, sans-serif", fontSize: 13, marginTop: 24, padding: "0 12px" }}>{t.libNoResults}</div>
+        <div style={{ textAlign: "center", color: COLORS.dim, fontFamily: "var(--f-text)", fontSize: 13, marginTop: 24, padding: "0 12px" }}>{t.libNoResults}</div>
       ) : (
       <Card style={{ padding: 4, marginBottom: mode === "pick" ? 16 : 0 }}>
         {shown.map((ex, i) => (
@@ -12150,8 +12154,8 @@ function ExerciseLibrary({ t, lang, mode, onAdd, onFinishPicking, personalBests 
             <div style={{ display: "flex", alignItems: "center", gap: 12, minWidth: 0 }}>
               <BodyThumb ex={ex} />
               <div>
-                <div style={{ fontFamily: "Inter, sans-serif", fontSize: 14, color: COLORS.text }}>{nameOf(ex)}</div>
-                <div style={{ fontFamily: "Inter, sans-serif", fontSize: 11.5, color: COLORS.dim, marginTop: 2 }}>{cueOf(ex)}</div>
+                <div style={{ fontFamily: "var(--f-text)", fontSize: 14, color: COLORS.text }}>{nameOf(ex)}</div>
+                <div style={{ fontFamily: "var(--f-text)", fontSize: 11.5, color: COLORS.dim, marginTop: 2 }}>{cueOf(ex)}</div>
               </div>
             </div>
             {mode === "pick" ? (
@@ -12173,7 +12177,7 @@ function ExerciseLibrary({ t, lang, mode, onAdd, onFinishPicking, personalBests 
       )}
 
       {mode === "pick" && results.length > 0 && (
-        <button onClick={onFinishPicking} style={{ width: "100%", background: COLORS.gold, color: COLORS.bg, border: "none", borderRadius: 14, padding: "14px 18px", fontFamily: "Sora, sans-serif", fontWeight: 700, fontSize: 14, cursor: "pointer" }}>
+        <button onClick={onFinishPicking} style={{ width: "100%", background: COLORS.gold, color: COLORS.bg, border: "none", borderRadius: 14, padding: "14px 18px", fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 14, cursor: "pointer" }}>
           {t.finishPicking}
         </button>
       )}
@@ -12241,13 +12245,13 @@ function PlanBuilder({ t, lang, name, setName, days, setDays, selectedDay, setSe
   const firstWd = (d) => { const w = wdsOf(d); return w.length ? Math.min(...w.map((x) => WEEKDAY_ORDER.indexOf(x))) : 99; };
   const cards = [...days].sort((a, b) => firstWd(a) - firstWd(b));
   const canSave = selWds.length > 0;
-  const label = { fontFamily: "Sora, sans-serif", fontSize: 13, fontWeight: 700, color: COLORS.text, marginBottom: 10 };
+  const label = { fontFamily: "var(--f-display)", fontSize: 13, fontWeight: 700, color: COLORS.text, marginBottom: 10 };
 
   return (
     <div data-plan-builder style={{ padding: "0 20px 24px" }}>
       {days.length === 0 && (
         <div data-plan-templates style={{ marginBottom: 20 }}>
-          <div style={{ fontFamily: "Sora, sans-serif", fontSize: 13, fontWeight: 600, color: COLORS.dim, marginBottom: 8 }}>{t.tplTitle}</div>
+          <div style={{ fontFamily: "var(--f-display)", fontSize: 13, fontWeight: 600, color: COLORS.dim, marginBottom: 8 }}>{t.tplTitle}</div>
           {PLAN_TEMPLATES.map((p) => {
             const L = p[lang === "de" ? "de" : "en"];
             return (
@@ -12265,16 +12269,16 @@ function PlanBuilder({ t, lang, name, setName, days, setDays, selectedDay, setSe
                 }}
                 style={{ background: COLORS.surface, border: "1px solid " + COLORS.border, borderRadius: 14, padding: "12px 14px", marginBottom: 8, cursor: "pointer" }}
               >
-                <div style={{ fontFamily: "Sora, sans-serif", fontSize: 14, fontWeight: 700, color: COLORS.text }}>{L.name}</div>
-                <div style={{ fontFamily: "Inter, sans-serif", fontSize: 12.5, color: COLORS.dim, marginTop: 2 }}>{L.sub}</div>
+                <div style={{ fontFamily: "var(--f-display)", fontSize: 14, fontWeight: 700, color: COLORS.text }}>{L.name}</div>
+                <div style={{ fontFamily: "var(--f-text)", fontSize: 12.5, color: COLORS.dim, marginTop: 2 }}>{L.sub}</div>
               </div>
             );
           })}
-          <div style={{ fontFamily: "Inter, sans-serif", fontSize: 12.5, color: COLORS.dim, margin: "14px 0 4px" }}>{t.tplOr}</div>
+          <div style={{ fontFamily: "var(--f-text)", fontSize: 12.5, color: COLORS.dim, margin: "14px 0 4px" }}>{t.tplOr}</div>
         </div>
       )}
       {days.length > 0 && (
-        <div data-plan-back onClick={() => { setDays([]); setName(""); setSelectedDay(null); setSame(false); }} style={{ display: "inline-flex", alignItems: "center", gap: 6, fontFamily: "Sora, sans-serif", fontSize: 12.5, fontWeight: 600, color: COLORS.gold, cursor: "pointer", marginBottom: 12 }}>
+        <div data-plan-back onClick={() => { setDays([]); setName(""); setSelectedDay(null); setSame(false); }} style={{ display: "inline-flex", alignItems: "center", gap: 6, fontFamily: "var(--f-display)", fontSize: 12.5, fontWeight: 600, color: COLORS.gold, cursor: "pointer", marginBottom: 12 }}>
           ← {t.tplTitle}
         </div>
       )}
@@ -12290,7 +12294,7 @@ function PlanBuilder({ t, lang, name, setName, days, setDays, selectedDay, setSe
         {WEEKDAY_ORDER.map((wd) => {
           const on = selWds.includes(wd);
           return (
-            <div key={wd} data-pb-wd={wd} onClick={() => toggleWd(wd)} style={{ textAlign: "center", padding: "11px 0", borderRadius: 12, cursor: "pointer", fontFamily: "Sora, sans-serif", fontSize: 12.5, fontWeight: 700, color: on ? COLORS.bg : COLORS.text, background: on ? COLORS.gold : COLORS.raised, border: "1px solid " + (on ? COLORS.gold : COLORS.border) }}>
+            <div key={wd} data-pb-wd={wd} onClick={() => toggleWd(wd)} style={{ textAlign: "center", padding: "11px 0", borderRadius: 12, cursor: "pointer", fontFamily: "var(--f-display)", fontSize: 12.5, fontWeight: 700, color: on ? COLORS.bg : COLORS.text, background: on ? COLORS.gold : COLORS.raised, border: "1px solid " + (on ? COLORS.gold : COLORS.border) }}>
               {wdShort(wd, lang).slice(0, 2)}
             </div>
           );
@@ -12301,7 +12305,7 @@ function PlanBuilder({ t, lang, name, setName, days, setDays, selectedDay, setSe
       {selWds.length > 1 && (
         <div data-pb-mode style={{ display: "flex", background: COLORS.raised, borderRadius: 12, padding: 3, marginBottom: 16 }}>
           {[[false, t.pbDiff], [true, t.pbSame]].map(([v, l]) => (
-            <div key={String(v)} data-pb-mode-opt={v ? "same" : "diff"} onClick={() => setMode(v)} style={{ flex: 1, textAlign: "center", padding: "9px 6px", borderRadius: 10, cursor: "pointer", fontFamily: "Sora, sans-serif", fontSize: 12, fontWeight: 700, color: same === v ? COLORS.bg : COLORS.dim, background: same === v ? COLORS.gold : "transparent" }}>
+            <div key={String(v)} data-pb-mode-opt={v ? "same" : "diff"} onClick={() => setMode(v)} style={{ flex: 1, textAlign: "center", padding: "9px 6px", borderRadius: 10, cursor: "pointer", fontFamily: "var(--f-display)", fontSize: 12, fontWeight: 700, color: same === v ? COLORS.bg : COLORS.dim, background: same === v ? COLORS.gold : "transparent" }}>
               {l}
             </div>
           ))}
@@ -12309,29 +12313,29 @@ function PlanBuilder({ t, lang, name, setName, days, setDays, selectedDay, setSe
       )}
 
       {/* 4. Pro Trainingstag: Name + Übungen */}
-      {selWds.length === 0 && <div style={{ fontFamily: "Inter, sans-serif", fontSize: 12.5, color: COLORS.dim, marginBottom: 16 }}>{t.pbPickDays}</div>}
+      {selWds.length === 0 && <div style={{ fontFamily: "var(--f-text)", fontSize: 12.5, color: COLORS.dim, marginBottom: 16 }}>{t.pbPickDays}</div>}
       {cards.map((d) => {
         const w = wdsOf(d);
         const head = !w.length ? t.pbOther : same && w.length > 1 ? t.pbEveryDay + " · " + w.sort((a, b) => WEEKDAY_ORDER.indexOf(a) - WEEKDAY_ORDER.indexOf(b)).map((x) => wdShort(x, lang)).join(", ") : w.map((x) => wdLong(x, lang)).join(", ");
         return (
           <div key={d.id} data-pb-day={d.id}><Card style={{ marginBottom: 12 }}>
             <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
-              <span style={{ flex: 1, fontFamily: "Sora, sans-serif", fontSize: 14.5, fontWeight: 800, color: COLORS.gold }}>{head}</span>
+              <span style={{ flex: 1, fontFamily: "var(--f-display)", fontSize: 14.5, fontWeight: 800, color: COLORS.gold }}>{head}</span>
               {!w.length && <Trash2 size={15} color={COLORS.dim} onClick={() => setDays(days.filter((x) => x.id !== d.id))} style={{ cursor: "pointer" }} />}
             </div>
-            <input data-pb-dayname value={d.name} onChange={(e) => patchDay(d.id, { name: e.target.value.slice(0, 40) })} placeholder={t.pbDayNamePh} style={{ width: "100%", boxSizing: "border-box", background: COLORS.raised, border: "1px solid " + COLORS.border, borderRadius: 10, padding: "9px 12px", color: COLORS.text, fontFamily: "Inter, sans-serif", fontSize: 13.5, marginBottom: 10, outline: "none" }} />
+            <input data-pb-dayname value={d.name} onChange={(e) => patchDay(d.id, { name: e.target.value.slice(0, 40) })} placeholder={t.pbDayNamePh} style={{ width: "100%", boxSizing: "border-box", background: COLORS.raised, border: "1px solid " + COLORS.border, borderRadius: 10, padding: "9px 12px", color: COLORS.text, fontFamily: "var(--f-text)", fontSize: 13.5, marginBottom: 10, outline: "none" }} />
             {d.exercises.length === 0 ? (
-              <div style={{ fontFamily: "Inter, sans-serif", fontSize: 12.5, color: COLORS.dim, marginBottom: 8 }}>{t.pbNoEx}</div>
+              <div style={{ fontFamily: "var(--f-text)", fontSize: 12.5, color: COLORS.dim, marginBottom: 8 }}>{t.pbNoEx}</div>
             ) : (
               d.exercises.map((ex, i) => (
                 <div key={i} data-pb-ex style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 2px", borderTop: i ? "1px solid " + COLORS.border : "none" }}>
-                  <span style={{ width: 18, fontFamily: "Sora, sans-serif", fontSize: 12, fontWeight: 700, color: COLORS.dim }}>{i + 1}</span>
-                  <span style={{ flex: 1, fontFamily: "Inter, sans-serif", fontSize: 13.5, color: COLORS.text }}>{lang === "de" ? ex.nameDe : ex.name}</span>
+                  <span style={{ width: 18, fontFamily: "var(--f-display)", fontSize: 12, fontWeight: 700, color: COLORS.dim }}>{i + 1}</span>
+                  <span style={{ flex: 1, fontFamily: "var(--f-text)", fontSize: 13.5, color: COLORS.text }}>{lang === "de" ? ex.nameDe : ex.name}</span>
                   <X size={15} color={COLORS.dim} onClick={() => removeExercise(d.id, i)} style={{ cursor: "pointer", flexShrink: 0 }} />
                 </div>
               ))
             )}
-            <div data-pb-add onClick={() => { setSelectedDay(d.id); onOpenLibraryForDay(d.id); }} style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 6, marginTop: 8, padding: "9px 0", borderRadius: 10, background: COLORS.raised, cursor: "pointer", fontFamily: "Sora, sans-serif", fontSize: 13, fontWeight: 600, color: COLORS.gold }}>
+            <div data-pb-add onClick={() => { setSelectedDay(d.id); onOpenLibraryForDay(d.id); }} style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 6, marginTop: 8, padding: "9px 0", borderRadius: 10, background: COLORS.raised, cursor: "pointer", fontFamily: "var(--f-display)", fontSize: 13, fontWeight: 600, color: COLORS.gold }}>
               <Plus size={14} /> {t.addExerciseToDay}
             </div>
           </Card></div>
@@ -12351,7 +12355,7 @@ function PlanBuilder({ t, lang, name, setName, days, setDays, selectedDay, setSe
           setSaved(true);
           setTimeout(() => setSaved(false), 1200);
         }}
-        style={{ width: "100%", marginTop: 6, background: !canSave ? COLORS.raised : COLORS.gold, color: !canSave ? COLORS.dim : COLORS.bg, border: "none", borderRadius: 14, padding: "14px 18px", fontFamily: "Sora, sans-serif", fontWeight: 700, fontSize: 14, cursor: !canSave ? "default" : "pointer" }}
+        style={{ width: "100%", marginTop: 6, background: !canSave ? COLORS.raised : COLORS.gold, color: !canSave ? COLORS.dim : COLORS.bg, border: "none", borderRadius: 14, padding: "14px 18px", fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 14, cursor: !canSave ? "default" : "pointer" }}
       >
         {saved ? t.planSaved : t.savePlan}
       </button>
@@ -12464,10 +12468,10 @@ function BackupCard({ t, lang = "de", premium = false, onUpsell = () => {} }) {
       flash(t.backupBad);
     }
   };
-  const btn = { flex: 1, background: COLORS.raised, border: "1px solid " + COLORS.border, color: COLORS.gold, borderRadius: 10, padding: "10px 6px", fontFamily: "Sora, sans-serif", fontWeight: 600, fontSize: 12, cursor: "pointer" };
+  const btn = { flex: 1, background: COLORS.raised, border: "1px solid " + COLORS.border, color: COLORS.gold, borderRadius: 10, padding: "10px 6px", fontFamily: "var(--f-display)", fontWeight: 600, fontSize: 12, cursor: "pointer" };
   return (
     <div style={{ padding: "13px 4px", borderTop: "1px solid " + COLORS.border }}>
-      <div style={{ fontFamily: "Inter, sans-serif", fontSize: 14, color: COLORS.text, marginBottom: 10 }}>{t.backupTitle}</div>
+      <div style={{ fontFamily: "var(--f-text)", fontSize: 14, color: COLORS.text, marginBottom: 10 }}>{t.backupTitle}</div>
       <button onClick={shareFile} style={{ ...btn, width: "100%", flex: "none", marginBottom: 8, background: COLORS.gold, color: COLORS.bg, border: "none" }}>{t.backupShare}</button>
       <div style={{ display: "flex", gap: 8, marginBottom: 8 }}>
         <button onClick={exportFile} style={btn}>{t.backupExport}</button>
@@ -12475,7 +12479,7 @@ function BackupCard({ t, lang = "de", premium = false, onUpsell = () => {} }) {
       </div>
       <button onClick={() => fileRef.current && fileRef.current.click()} style={{ ...btn, width: "100%", flex: "none" }}>{t.backupImport}</button>
       <input ref={fileRef} type="file" accept="application/json,.json" onChange={onImport} style={{ display: "none" }} />
-      <div style={{ fontFamily: "Inter, sans-serif", fontSize: 12.5, color: COLORS.dim, margin: "14px 0 8px" }}>{t.csvTitle}</div>
+      <div style={{ fontFamily: "var(--f-text)", fontSize: 12.5, color: COLORS.dim, margin: "14px 0 8px" }}>{t.csvTitle}</div>
       {/* CSV-Export ist Premium; das normale Backup (JSON) bleibt für alle kostenlos */}
       {premium ? (
         <div style={{ display: "flex", gap: 8 }}>
@@ -12486,7 +12490,7 @@ function BackupCard({ t, lang = "de", premium = false, onUpsell = () => {} }) {
       ) : (
         <PremiumLock t={t} label={t.csvTitle} onUpsell={onUpsell} />
       )}
-      {msg && <div style={{ fontFamily: "Inter, sans-serif", fontSize: 12.5, color: COLORS.gold, marginTop: 8 }}>{msg}</div>}
+      {msg && <div style={{ fontFamily: "var(--f-text)", fontSize: 12.5, color: COLORS.gold, marginTop: 8 }}>{msg}</div>}
     </div>
   );
 }
@@ -12500,43 +12504,43 @@ function ConnectionsScreen({ t, info, native, onConnect }) {
   ];
   return (
     <div style={{ padding: "0 20px 24px" }}>
-      <div style={{ fontFamily: "Inter, sans-serif", fontSize: 13, color: COLORS.dim, marginBottom: 14, lineHeight: 1.5 }}>{t.connIntro}</div>
+      <div style={{ fontFamily: "var(--f-text)", fontSize: 13, color: COLORS.dim, marginBottom: 14, lineHeight: 1.5 }}>{t.connIntro}</div>
       <Card style={{ marginBottom: 16 }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, marginBottom: 10 }}>
-          <div style={{ fontFamily: "Sora, sans-serif", fontSize: 15, fontWeight: 700, color: COLORS.text, minWidth: 0 }}>{native ? HEALTH_STORE_NAME : "Health Connect / Apple Health"}</div>
-          <span style={{ fontFamily: "Sora, sans-serif", fontSize: 12, fontWeight: 700, whiteSpace: "nowrap", flexShrink: 0, color: info.connected ? COLORS.gold : COLORS.dim }}>{info.connected ? "● " + t.connStatusOn : "○ " + t.connStatusOff}</span>
+          <div style={{ fontFamily: "var(--f-display)", fontSize: 15, fontWeight: 700, color: COLORS.text, minWidth: 0 }}>{native ? HEALTH_STORE_NAME : "Health Connect / Apple Health"}</div>
+          <span style={{ fontFamily: "var(--f-display)", fontSize: 12, fontWeight: 700, whiteSpace: "nowrap", flexShrink: 0, color: info.connected ? COLORS.gold : COLORS.dim }}>{info.connected ? "● " + t.connStatusOn : "○ " + t.connStatusOff}</span>
         </div>
-        {!native && <div style={{ fontFamily: "Inter, sans-serif", fontSize: 12.5, color: COLORS.dim, marginBottom: 12 }}>{t.connWebOnly}</div>}
-        {native && info.unavailable && <div style={{ fontFamily: "Inter, sans-serif", fontSize: 12.5, color: COLORS.coral, marginBottom: 12 }}>{t.connUnavailable}</div>}
+        {!native && <div style={{ fontFamily: "var(--f-text)", fontSize: 12.5, color: COLORS.dim, marginBottom: 12 }}>{t.connWebOnly}</div>}
+        {native && info.unavailable && <div style={{ fontFamily: "var(--f-text)", fontSize: 12.5, color: COLORS.coral, marginBottom: 12 }}>{t.connUnavailable}</div>}
         {native && info.lastError && !info.connected && (
           /* Der echte Fehlertext des Systems — macht "verbinden geht nicht" diagnostizierbar */
-          <div data-health-error style={{ fontFamily: "Inter, sans-serif", fontSize: 11.5, color: COLORS.coral, marginBottom: 12, wordBreak: "break-word" }}>{info.lastError}</div>
+          <div data-health-error style={{ fontFamily: "var(--f-text)", fontSize: 11.5, color: COLORS.coral, marginBottom: 12, wordBreak: "break-word" }}>{info.lastError}</div>
         )}
-        <div style={{ fontFamily: "Sora, sans-serif", fontSize: 12.5, fontWeight: 600, color: COLORS.dim, marginBottom: 6 }}>{t.connData}</div>
+        <div style={{ fontFamily: "var(--f-display)", fontSize: 12.5, fontWeight: 600, color: COLORS.dim, marginBottom: 6 }}>{t.connData}</div>
         {rows.map((r) => {
           const on = info.granted.includes(r.key);
           return (
-            <div key={r.key} style={{ display: "flex", justifyContent: "space-between", padding: "7px 0", fontFamily: "Inter, sans-serif", fontSize: 13.5, color: COLORS.text }}>
+            <div key={r.key} style={{ display: "flex", justifyContent: "space-between", padding: "7px 0", fontFamily: "var(--f-text)", fontSize: 13.5, color: COLORS.text }}>
               <span>{r.label}</span>
               <span style={{ color: on ? COLORS.gold : COLORS.dim }}>{on ? "✓" : t.connDenied}</span>
             </div>
           );
         })}
-        <div style={{ fontFamily: "Inter, sans-serif", fontSize: 12, color: COLORS.dim, margin: "10px 0 12px" }}>
+        <div style={{ fontFamily: "var(--f-text)", fontSize: 12, color: COLORS.dim, margin: "10px 0 12px" }}>
           {t.connLast}: {info.lastSync ? new Date(info.lastSync).toLocaleString() : t.connNever}
         </div>
         <button
           onClick={onConnect}
           disabled={!native}
-          style={{ width: "100%", background: native ? COLORS.gold : COLORS.raised, color: native ? COLORS.bg : COLORS.dim, border: "none", borderRadius: 12, padding: "12px 16px", fontFamily: "Sora, sans-serif", fontWeight: 700, fontSize: 14, cursor: native ? "pointer" : "default" }}
+          style={{ width: "100%", background: native ? COLORS.gold : COLORS.raised, color: native ? COLORS.bg : COLORS.dim, border: "none", borderRadius: 12, padding: "12px 16px", fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 14, cursor: native ? "pointer" : "default" }}
         >
           {info.connected ? t.connSync : t.connConnect}
         </button>
       </Card>
 
       <Card style={{ marginBottom: 12 }}>
-        <div style={{ fontFamily: "Sora, sans-serif", fontSize: 14, fontWeight: 600, color: COLORS.text, marginBottom: 6 }}>{t.connOthersTitle}</div>
-        <div style={{ fontFamily: "Inter, sans-serif", fontSize: 13, color: COLORS.dim, lineHeight: 1.5 }}>{!native ? t.connOthersWeb : isIos ? t.connOthersIos : t.connOthersAndroid}</div>
+        <div style={{ fontFamily: "var(--f-display)", fontSize: 14, fontWeight: 600, color: COLORS.text, marginBottom: 6 }}>{t.connOthersTitle}</div>
+        <div style={{ fontFamily: "var(--f-text)", fontSize: 13, color: COLORS.dim, lineHeight: 1.5 }}>{!native ? t.connOthersWeb : isIos ? t.connOthersIos : t.connOthersAndroid}</div>
       </Card>
       {/* Hinweis entfernt: die iPhone-App existiert inzwischen (TestFlight seit 20.11.26) */}
     </div>
@@ -12547,7 +12551,7 @@ function SettingsGroup({ title, children }) {
   const kids = Children.toArray(children);
   return (
     <div style={{ marginBottom: 22 }}>
-      {title && <div style={{ fontFamily: "Sora, sans-serif", fontSize: 11.5, fontWeight: 600, color: COLORS.dim, textTransform: "uppercase", letterSpacing: 0.8, margin: "0 6px 8px" }}>{title}</div>}
+      {title && <div style={{ fontFamily: "var(--f-display)", fontSize: 13, fontWeight: 600, color: COLORS.dim, margin: "0 6px 8px" }}>{title}</div>}
       <Card style={{ padding: 0, overflow: "hidden" }}>{kids.map((k, i) => cloneElement(k, { first: i === 0 }))}</Card>
     </div>
   );
@@ -12767,15 +12771,15 @@ function ShareImportModal({ t, lang, item, onImport, onClose }) {
   return (
     <div onClick={onClose} style={{ position: "fixed", inset: 0, background: "rgba(22,26,29,0.6)", zIndex: 1000, display: "flex", alignItems: "center", justifyContent: "center", padding: 24 }}>
       <div onClick={(e) => e.stopPropagation()} style={{ background: COLORS.bg, borderRadius: 24, padding: "24px 22px", width: "100%", maxWidth: 340 }}>
-        <div style={{ fontFamily: "Inter, sans-serif", fontSize: 12.5, color: COLORS.dim }}>{t.shareFrom.replace("{n}", item.from || "?")}</div>
-        <div style={{ fontFamily: "Sora, sans-serif", fontSize: 19, fontWeight: 800, color: COLORS.text, margin: "4px 0 10px" }}>{typeLabel}</div>
+        <div style={{ fontFamily: "var(--f-text)", fontSize: 12.5, color: COLORS.dim }}>{t.shareFrom.replace("{n}", item.from || "?")}</div>
+        <div style={{ fontFamily: "var(--f-display)", fontSize: 19, fontWeight: 800, color: COLORS.text, margin: "4px 0 10px" }}>{typeLabel}</div>
         {lines.map((l, i) => (
-          <div key={i} style={{ fontFamily: i === 0 ? "Sora, sans-serif" : "Inter, sans-serif", fontSize: i === 0 ? 14 : 13, fontWeight: i === 0 ? 600 : 400, color: i === 0 ? COLORS.text : COLORS.dim, marginBottom: 3 }}>{l}</div>
+          <div key={i} style={{ fontFamily: i === 0 ? "var(--f-display)" : "var(--f-text)", fontSize: i === 0 ? 14 : 13, fontWeight: i === 0 ? 600 : 400, color: i === 0 ? COLORS.text : COLORS.dim, marginBottom: 3 }}>{l}</div>
         ))}
-        {item.t === "plan" && <div style={{ fontFamily: "Inter, sans-serif", fontSize: 12, color: COLORS.coral, marginTop: 8 }}>{t.sharePlanReplace}</div>}
+        {item.t === "plan" && <div style={{ fontFamily: "var(--f-text)", fontSize: 12, color: COLORS.coral, marginTop: 8 }}>{t.sharePlanReplace}</div>}
         {needsSlot && (
           <>
-            <div style={{ fontFamily: "Inter, sans-serif", fontSize: 12.5, color: COLORS.dim, margin: "14px 0 8px" }}>{t.myMealsPick}</div>
+            <div style={{ fontFamily: "var(--f-text)", fontSize: 12.5, color: COLORS.dim, margin: "14px 0 8px" }}>{t.myMealsPick}</div>
             <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
               {slots.map((sl) => (
                 <Chip key={sl.key} label={sl.label} active={slot === sl.key} onClick={() => setSlot(sl.key)} />
@@ -12785,7 +12789,7 @@ function ShareImportModal({ t, lang, item, onImport, onClose }) {
         )}
         {item.t === "recipe" && (
           <>
-            <div style={{ fontFamily: "Inter, sans-serif", fontSize: 12.5, color: COLORS.dim, margin: "14px 0 8px" }}>{t.sharePortions}</div>
+            <div style={{ fontFamily: "var(--f-text)", fontSize: 12.5, color: COLORS.dim, margin: "14px 0 8px" }}>{t.sharePortions}</div>
             <div data-portions style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
               {[0.5, 1, 1.5, 2, 3].map((p) => (
                 <Chip key={p} label={dec(p) + "×"} active={portions === p} onClick={() => setPortions(p)} />
@@ -12793,10 +12797,10 @@ function ShareImportModal({ t, lang, item, onImport, onClose }) {
             </div>
           </>
         )}
-        <button onClick={() => onImport(item, slot, portions)} style={{ width: "100%", marginTop: 18, background: COLORS.gold, color: COLORS.bg, border: "none", borderRadius: 14, padding: "14px 18px", fontFamily: "Sora, sans-serif", fontWeight: 700, fontSize: 14.5, cursor: "pointer" }}>
+        <button onClick={() => onImport(item, slot, portions)} style={{ width: "100%", marginTop: 18, background: COLORS.gold, color: COLORS.bg, border: "none", borderRadius: 14, padding: "14px 18px", fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 14.5, cursor: "pointer" }}>
           {item.t === "ex" ? t.libAddFav : t.shareImport}
         </button>
-        <button onClick={onClose} style={{ width: "100%", marginTop: 8, background: "transparent", color: COLORS.dim, border: "none", padding: "10px 18px", fontFamily: "Inter, sans-serif", fontWeight: 600, fontSize: 13.5, cursor: "pointer" }}>
+        <button onClick={onClose} style={{ width: "100%", marginTop: 8, background: "transparent", color: COLORS.dim, border: "none", padding: "10px 18px", fontFamily: "var(--f-text)", fontWeight: 600, fontSize: 13.5, cursor: "pointer" }}>
           {t.shareDiscard}
         </button>
       </div>
@@ -12840,7 +12844,7 @@ function duelScore(mine, theirs) {
 function AvatarCircle({ url, name, size = 40, ring = COLORS.border }) {
   if (url) return <img src={url} alt="" style={{ width: size, height: size, borderRadius: "50%", objectFit: "cover", flexShrink: 0, border: `2px solid ${ring}` }} />;
   return (
-    <div style={{ width: size, height: size, borderRadius: "50%", flexShrink: 0, background: COLORS.raised, border: `2px solid ${ring}`, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "Sora, sans-serif", fontSize: size * 0.42, fontWeight: 700, color: COLORS.dim }}>
+    <div style={{ width: size, height: size, borderRadius: "50%", flexShrink: 0, background: COLORS.raised, border: `2px solid ${ring}`, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "var(--f-display)", fontSize: size * 0.42, fontWeight: 700, color: COLORS.dim }}>
       {(String(name || "?").trim()[0] || "?").toUpperCase()}
     </div>
   );
@@ -12860,7 +12864,7 @@ function FriendsScreen({ t, lang, myName, setMyName, myAvatar = null, myStats, r
       setMsg(null);
     } else setMsg(t.friendsBadCode);
   };
-  const small = { fontFamily: "Inter, sans-serif", fontSize: 12.5, color: COLORS.dim };
+  const small = { fontFamily: "var(--f-text)", fontSize: 12.5, color: COLORS.dim };
   // ohne Namen sieht der Freund nur "?" — darum vor dem Teilen nach dem Namen fragen
   const [nameMissing, setNameMissing] = useState(false);
   const needName = () => {
@@ -12891,15 +12895,15 @@ function FriendsScreen({ t, lang, myName, setMyName, myAvatar = null, myStats, r
             [myStats.days + "/7", t.duelTracked],
           ].map(([v, l], i) => (
             <div key={i} style={{ background: COLORS.raised, borderRadius: 12, padding: "9px 4px", textAlign: "center" }}>
-              <div style={{ fontFamily: "Sora, sans-serif", fontSize: 15, fontWeight: 700, color: COLORS.text }}>{v}</div>
+              <div style={{ fontFamily: "var(--f-display)", fontSize: 15, fontWeight: 700, color: COLORS.text }}>{v}</div>
               <div style={{ ...small, fontSize: 10.5, marginTop: 2 }}>{l}</div>
             </div>
           ))}
         </div>
-        <button onClick={() => (needName() ? null : onShareMine())} style={{ width: "100%", background: COLORS.gold, color: COLORS.bg, border: "none", borderRadius: 12, padding: "12px 16px", fontFamily: "Sora, sans-serif", fontWeight: 700, fontSize: 14, cursor: "pointer" }}>
+        <button onClick={() => (needName() ? null : onShareMine())} style={{ width: "100%", background: COLORS.gold, color: COLORS.bg, border: "none", borderRadius: 12, padding: "12px 16px", fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 14, cursor: "pointer" }}>
           {t.friendsShareMine}
         </button>
-        <button data-share-history onClick={() => (needName() ? null : onShareHistory())} disabled={!myHistoryCount} style={{ width: "100%", marginTop: 8, background: COLORS.raised, color: myHistoryCount ? COLORS.gold : COLORS.dim, border: "1px solid " + COLORS.border, borderRadius: 12, padding: "11px 16px", fontFamily: "Sora, sans-serif", fontWeight: 700, fontSize: 13.5, cursor: myHistoryCount ? "pointer" : "default", display: "flex", alignItems: "center", justifyContent: "center", gap: 7 }}>
+        <button data-share-history onClick={() => (needName() ? null : onShareHistory())} disabled={!myHistoryCount} style={{ width: "100%", marginTop: 8, background: COLORS.raised, color: myHistoryCount ? COLORS.gold : COLORS.dim, border: "1px solid " + COLORS.border, borderRadius: 12, padding: "11px 16px", fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 13.5, cursor: myHistoryCount ? "pointer" : "default", display: "flex", alignItems: "center", justifyContent: "center", gap: 7 }}>
           <Share2 size={14} /> {t.friendsShareHistory}{myHistoryCount ? " (" + Math.min(10, myHistoryCount) + ")" : ""}
         </button>
       </Card>
@@ -12907,10 +12911,10 @@ function FriendsScreen({ t, lang, myName, setMyName, myAvatar = null, myStats, r
       {/* Kurz erklärt in 3 Schritten — nur solange noch kein Duell läuft, damit jeder draus kommt */}
       {rivals.length === 0 && (
         <Card data-friends-how style={{ marginBottom: 14 }}>
-          <div style={{ fontFamily: "Sora, sans-serif", fontSize: 14, fontWeight: 700, color: COLORS.text, marginBottom: 10 }}>{t.friendsHowTitle}</div>
+          <div style={{ fontFamily: "var(--f-display)", fontSize: 14, fontWeight: 700, color: COLORS.text, marginBottom: 10 }}>{t.friendsHowTitle}</div>
           {[t.friendsHow1, t.friendsHow2, t.friendsHow3].map((s, i) => (
             <div key={i} style={{ display: "flex", gap: 10, alignItems: "flex-start", marginBottom: i < 2 ? 10 : 0 }}>
-              <div style={{ width: 22, height: 22, borderRadius: "50%", flexShrink: 0, background: COLORS.goldSoft, color: COLORS.gold, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "Sora, sans-serif", fontSize: 12, fontWeight: 700 }}>{i + 1}</div>
+              <div style={{ width: 22, height: 22, borderRadius: "50%", flexShrink: 0, background: COLORS.goldSoft, color: COLORS.gold, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "var(--f-display)", fontSize: 12, fontWeight: 700 }}>{i + 1}</div>
               <div style={{ ...small, lineHeight: 1.45, paddingTop: 2 }}>{s}</div>
             </div>
           ))}
@@ -12920,9 +12924,9 @@ function FriendsScreen({ t, lang, myName, setMyName, myAvatar = null, myStats, r
       {/* Angefragte Seite: Stand zurückschicken, damit BEIDE das Duell sehen */}
       {needsReply && (
         <Card data-duel-reply style={{ marginBottom: 14, border: `1.5px solid ${COLORS.gold}` }}>
-          <div style={{ fontFamily: "Sora, sans-serif", fontSize: 14, fontWeight: 700, color: COLORS.text, marginBottom: 4 }}>{t.friendsReplyTitle}</div>
+          <div style={{ fontFamily: "var(--f-display)", fontSize: 14, fontWeight: 700, color: COLORS.text, marginBottom: 4 }}>{t.friendsReplyTitle}</div>
           <div style={{ ...small, lineHeight: 1.45, marginBottom: 10 }}>{t.friendsReplyHint}</div>
-          <button onClick={() => (needName() ? null : onShareMine())} style={{ width: "100%", background: COLORS.gold, color: COLORS.bg, border: "none", borderRadius: 12, padding: "11px 16px", fontFamily: "Sora, sans-serif", fontWeight: 700, fontSize: 13.5, cursor: "pointer" }}>
+          <button onClick={() => (needName() ? null : onShareMine())} style={{ width: "100%", background: COLORS.gold, color: COLORS.bg, border: "none", borderRadius: 12, padding: "11px 16px", fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 13.5, cursor: "pointer" }}>
             {t.friendsShareMine}
           </button>
         </Card>
@@ -12933,10 +12937,10 @@ function FriendsScreen({ t, lang, myName, setMyName, myAvatar = null, myStats, r
         <Card data-duel-pending style={{ marginBottom: 14, border: `1.5px dashed ${COLORS.border}` }}>
           <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 8 }}>
             <AvatarCircle url={myAvatar} name={myName || t.duelYou} size={38} ring={COLORS.gold} />
-            <span style={{ fontFamily: "Sora, sans-serif", fontSize: 14, fontWeight: 700, color: COLORS.dim }}>vs</span>
+            <span style={{ fontFamily: "var(--f-display)", fontSize: 14, fontWeight: 700, color: COLORS.dim }}>vs</span>
             <AvatarCircle url={null} name="?" size={38} />
             <div style={{ flex: 1, minWidth: 0 }}>
-              <div style={{ fontFamily: "Sora, sans-serif", fontSize: 14, fontWeight: 700, color: COLORS.text }}>⏳ {t.friendsPendingTitle}</div>
+              <div style={{ fontFamily: "var(--f-display)", fontSize: 14, fontWeight: 700, color: COLORS.text }}>⏳ {t.friendsPendingTitle}</div>
               <div style={{ ...small, fontSize: 11.5 }}>{t.friendsAsOf.replace("{d}", ageText(duelSent.ts))}</div>
             </div>
           </div>
@@ -12946,7 +12950,7 @@ function FriendsScreen({ t, lang, myName, setMyName, myAvatar = null, myStats, r
       )}
 
       <Card data-challenge style={{ marginBottom: 14 }}>
-        <div style={{ fontFamily: "Sora, sans-serif", fontSize: 14, fontWeight: 700, color: COLORS.text }}>{t.chalTitle}</div>
+        <div style={{ fontFamily: "var(--f-display)", fontSize: 14, fontWeight: 700, color: COLORS.text }}>{t.chalTitle}</div>
         <div style={{ ...small, marginTop: 2, marginBottom: 12 }}>{t.chalGoal.replace("{tr}", CHALLENGE_GOAL.tr).replace("{d}", CHALLENGE_GOAL.days)}</div>
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginBottom: 12 }}>
           {[
@@ -12957,7 +12961,7 @@ function FriendsScreen({ t, lang, myName, setMyName, myAvatar = null, myStats, r
           ].map((side, i) =>
             side ? (
               <div key={i} style={{ background: COLORS.raised, borderRadius: 12, padding: "10px 12px", opacity: side.stale ? 0.6 : 1 }}>
-                <div style={{ fontFamily: "Sora, sans-serif", fontSize: 12.5, fontWeight: 700, color: COLORS.text, marginBottom: 4 }}>
+                <div style={{ fontFamily: "var(--f-display)", fontSize: 12.5, fontWeight: 700, color: COLORS.text, marginBottom: 4 }}>
                   {side.done ? "✓ " : ""}{side.name}
                 </div>
                 <div style={{ ...small, fontSize: 12 }}>
@@ -12973,7 +12977,7 @@ function FriendsScreen({ t, lang, myName, setMyName, myAvatar = null, myStats, r
             )
           )}
         </div>
-        <button data-share-challenge onClick={() => (needName() ? null : onShareChallenge())} style={{ width: "100%", background: COLORS.raised, color: COLORS.gold, border: "1px solid " + COLORS.border, borderRadius: 12, padding: "11px 16px", fontFamily: "Sora, sans-serif", fontWeight: 700, fontSize: 13.5, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 7 }}>
+        <button data-share-challenge onClick={() => (needName() ? null : onShareChallenge())} style={{ width: "100%", background: COLORS.raised, color: COLORS.gold, border: "1px solid " + COLORS.border, borderRadius: 12, padding: "11px 16px", fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 13.5, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 7 }}>
           <Share2 size={14} /> {t.chalShare}
         </button>
         {challenge && (
@@ -12982,8 +12986,8 @@ function FriendsScreen({ t, lang, myName, setMyName, myAvatar = null, myStats, r
       </Card>
 
       <Card style={{ marginBottom: 18 }}>
-        <textarea value={text} onChange={(e) => { setText(e.target.value); setMsg(null); }} placeholder={t.friendsPaste} rows={2} style={{ ...numInputStyle, width: "100%", boxSizing: "border-box", resize: "vertical", marginBottom: 10, fontFamily: "Inter, sans-serif" }} />
-        <button onClick={doImport} disabled={!text.trim()} style={{ width: "100%", background: text.trim() ? COLORS.raised : COLORS.surface, color: text.trim() ? COLORS.gold : COLORS.dim, border: "1px solid " + COLORS.border, borderRadius: 12, padding: "11px 14px", fontFamily: "Sora, sans-serif", fontWeight: 700, fontSize: 13.5, cursor: "pointer" }}>
+        <textarea value={text} onChange={(e) => { setText(e.target.value); setMsg(null); }} placeholder={t.friendsPaste} rows={2} style={{ ...numInputStyle, width: "100%", boxSizing: "border-box", resize: "vertical", marginBottom: 10, fontFamily: "var(--f-text)" }} />
+        <button onClick={doImport} disabled={!text.trim()} style={{ width: "100%", background: text.trim() ? COLORS.raised : COLORS.surface, color: text.trim() ? COLORS.gold : COLORS.dim, border: "1px solid " + COLORS.border, borderRadius: 12, padding: "11px 14px", fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 13.5, cursor: "pointer" }}>
           {t.friendsImport}
         </button>
         {msg && <div style={{ ...small, color: COLORS.coral, marginTop: 8 }}>{msg}</div>}
@@ -12991,7 +12995,7 @@ function FriendsScreen({ t, lang, myName, setMyName, myAvatar = null, myStats, r
 
       {feeds.length > 0 && (
         <div data-friend-feeds style={{ marginBottom: 18 }}>
-          <div style={{ fontFamily: "Sora, sans-serif", fontSize: 11.5, fontWeight: 600, color: COLORS.dim, textTransform: "uppercase", letterSpacing: 0.8, margin: "0 6px 8px" }}>{t.friendsFeeds}</div>
+          <div style={{ fontFamily: "var(--f-display)", fontSize: 13, fontWeight: 600, color: COLORS.dim, margin: "0 6px 8px" }}>{t.friendsFeeds}</div>
           {feeds
             .slice()
             .sort((a, b) => (b.ts || 0) - (a.ts || 0))
@@ -13003,7 +13007,7 @@ function FriendsScreen({ t, lang, myName, setMyName, myAvatar = null, myStats, r
                     <Card style={{ marginBottom: 12 }}>
                       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
                         <div style={{ minWidth: 0 }}>
-                          <div style={{ fontFamily: "Sora, sans-serif", fontSize: 14, fontWeight: 700, color: COLORS.text }}>
+                          <div style={{ fontFamily: "var(--f-display)", fontSize: 14, fontWeight: 700, color: COLORS.text }}>
                             {f.label}
                           </div>
                           <div style={{ ...small, fontSize: 11.5, marginTop: 2 }}>{(f.kind === "recipe" ? t.shareTypeRecipe : t.shareTypeMeal) + " · " + t.shareFrom.replace("{n}", f.name)}</div>
@@ -13025,7 +13029,7 @@ function FriendsScreen({ t, lang, myName, setMyName, myAvatar = null, myStats, r
                 <div key={f.id} data-friend-feed={f.id}>
                 <Card style={{ marginBottom: 12 }}>
                   <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
-                    <div style={{ fontFamily: "Sora, sans-serif", fontSize: 15, fontWeight: 700, color: COLORS.text }}>{f.name}</div>
+                    <div style={{ fontFamily: "var(--f-display)", fontSize: 15, fontWeight: 700, color: COLORS.text }}>{f.name}</div>
                     <div style={{ ...small, fontSize: 11.5 }}>{t.friendsAsOf.replace("{d}", ageText(f.ts))}</div>
                   </div>
                   <div style={{ ...small, marginTop: 2, marginBottom: 10 }}>
@@ -13041,7 +13045,7 @@ function FriendsScreen({ t, lang, myName, setMyName, myAvatar = null, myStats, r
                     return (
                       <div key={i} data-feed-workout style={{ padding: "8px 0", borderTop: "1px solid " + COLORS.border }}>
                         <div style={{ display: "flex", justifyContent: "space-between", gap: 8 }}>
-                          <span style={{ fontFamily: "Sora, sans-serif", fontSize: 13, fontWeight: 600, color: COLORS.text }}>{fmtDate(w.dateISO)}</span>
+                          <span style={{ fontFamily: "var(--f-display)", fontSize: 13, fontWeight: 600, color: COLORS.text }}>{fmtDate(w.dateISO)}</span>
                           <span style={{ ...small, fontSize: 12 }}>
                             {w.minutes ? w.minutes + " min · " : ""}
                             {w.volumeKg} kg
@@ -13076,13 +13080,13 @@ function FriendsScreen({ t, lang, myName, setMyName, myAvatar = null, myStats, r
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, marginBottom: 4 }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 8, minWidth: 0 }}>
                   <AvatarCircle url={myAvatar} name={myName || t.duelYou} size={36} ring={COLORS.gold} />
-                  <span style={{ fontFamily: "Sora, sans-serif", fontSize: 12, fontWeight: 700, color: COLORS.dim, flexShrink: 0 }}>vs</span>
+                  <span style={{ fontFamily: "var(--f-display)", fontSize: 12, fontWeight: 700, color: COLORS.dim, flexShrink: 0 }}>vs</span>
                   <AvatarCircle url={r.avatar || null} name={r.name} size={36} ring={COLORS.coral} />
-                  <div style={{ fontFamily: "Sora, sans-serif", fontSize: 14.5, fontWeight: 700, color: COLORS.text, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                  <div style={{ fontFamily: "var(--f-display)", fontSize: 14.5, fontWeight: 700, color: COLORS.text, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                     {r.name}
                   </div>
                 </div>
-                <div style={{ fontFamily: "Sora, sans-serif", fontSize: 18, fontWeight: 800, color: sc.me >= sc.them ? COLORS.gold : COLORS.coral, flexShrink: 0 }}>
+                <div style={{ fontFamily: "var(--f-display)", fontSize: 18, fontWeight: 800, color: sc.me >= sc.them ? COLORS.gold : COLORS.coral, flexShrink: 0 }}>
                   {sc.me} : {sc.them}
                 </div>
               </div>
@@ -13120,7 +13124,7 @@ function FriendsScreen({ t, lang, myName, setMyName, myAvatar = null, myStats, r
                 );
               })}
               <div style={{ display: "flex", justifyContent: "space-between", marginTop: 12 }}>
-                <span onClick={onShareMine} style={{ fontFamily: "Sora, sans-serif", fontSize: 13, fontWeight: 600, color: COLORS.gold, cursor: "pointer" }}>{t.friendsRematch}</span>
+                <span onClick={onShareMine} style={{ fontFamily: "var(--f-display)", fontSize: 13, fontWeight: 600, color: COLORS.gold, cursor: "pointer" }}>{t.friendsRematch}</span>
                 <span onClick={() => onRemove(r.id)} style={{ ...small, cursor: "pointer" }}>{t.friendsRemove}</span>
               </div>
             </Card>
@@ -13203,20 +13207,20 @@ function IntakeCatalog({ t, lang, onPick, onCustom, onClose }) {
   const [q, setQ] = useState("");
   const [g, setG] = useState("all");
   const list = searchIntake(q, g);
-  const small = { fontFamily: "Inter, sans-serif", fontSize: 12.5, color: COLORS.dim };
+  const small = { fontFamily: "var(--f-text)", fontSize: 12.5, color: COLORS.dim };
   const lbl = (a) => a[lang === "de" ? "de" : "en"];
   const routeLabel = (k) => (INTAKE_ROUTES.find((r) => r.k === k) || {})[lang === "de" ? "de" : "en"] || "";
   return (
     <div data-catalog style={{ position: "fixed", inset: 0, zIndex: 1500, background: COLORS.bg, overflowY: "auto", padding: "16px 20px 28px" }}>
       <div style={{ maxWidth: 520, margin: "0 auto" }}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 12 }}>
-          <div style={{ fontFamily: "Sora, sans-serif", fontSize: 18, fontWeight: 700, color: COLORS.text }}>{t.intakeCatalogTitle}</div>
-          <span data-catalog-close onClick={onClose} style={{ fontFamily: "Sora, sans-serif", fontSize: 13, fontWeight: 700, color: COLORS.gold, cursor: "pointer", padding: "4px 8px" }}>✕ {t.intakeCancel}</span>
+          <div style={{ fontFamily: "var(--f-display)", fontSize: 18, fontWeight: 700, color: COLORS.text }}>{t.intakeCatalogTitle}</div>
+          <span data-catalog-close onClick={onClose} style={{ fontFamily: "var(--f-display)", fontSize: 13, fontWeight: 700, color: COLORS.gold, cursor: "pointer", padding: "4px 8px" }}>✕ {t.intakeCancel}</span>
         </div>
         <div style={{ ...small, fontSize: 12, lineHeight: 1.5, marginBottom: 12 }}>{t.intakeAmountHint}</div>
         <div style={{ display: "flex", alignItems: "center", gap: 10, background: COLORS.surface, border: "1px solid " + COLORS.border, borderRadius: 14, padding: "11px 14px", marginBottom: 12 }}>
           <Search size={16} color={COLORS.dim} />
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t.intakeSearch} style={{ flex: 1, background: "transparent", border: "none", outline: "none", color: COLORS.text, fontFamily: "Inter, sans-serif", fontSize: 14 }} />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t.intakeSearch} style={{ flex: 1, background: "transparent", border: "none", outline: "none", color: COLORS.text, fontFamily: "var(--f-text)", fontSize: 14 }} />
         </div>
         <div style={{ display: "flex", gap: 8, overflowX: "auto", marginBottom: 12, paddingBottom: 2 }}>
           <Chip label={t.intakeAll} active={g === "all"} onClick={() => setG("all")} />
@@ -13226,7 +13230,7 @@ function IntakeCatalog({ t, lang, onPick, onCustom, onClose }) {
         </div>
         <div data-catalog-custom onClick={onCustom} style={{ display: "flex", alignItems: "center", gap: 10, background: COLORS.goldSoft, border: "1px solid " + COLORS.gold, borderRadius: 12, padding: "12px 14px", marginBottom: 12, cursor: "pointer" }}>
           <Pencil size={15} color={COLORS.gold} />
-          <span style={{ fontFamily: "Sora, sans-serif", fontSize: 13.5, fontWeight: 600, color: COLORS.gold }}>{t.intakeCustom}</span>
+          <span style={{ fontFamily: "var(--f-display)", fontSize: 13.5, fontWeight: 600, color: COLORS.gold }}>{t.intakeCustom}</span>
         </div>
         {list.length === 0 ? (
           <div style={{ ...small, textAlign: "center", padding: "18px 12px", lineHeight: 1.5 }}>{t.intakeNoMatch}</div>
@@ -13235,7 +13239,7 @@ function IntakeCatalog({ t, lang, onPick, onCustom, onClose }) {
             {list.map((x, i) => (
               <div key={x.n} data-catalog-item onClick={() => onPick(x)} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, padding: "12px", borderBottom: i < list.length - 1 ? "1px solid " + COLORS.border : "none", cursor: "pointer" }}>
                 <div style={{ minWidth: 0 }}>
-                  <div style={{ fontFamily: "Inter, sans-serif", fontSize: 14, color: COLORS.text }}>{x.n}</div>
+                  <div style={{ fontFamily: "var(--f-text)", fontSize: 14, color: COLORS.text }}>{x.n}</div>
                   <div style={{ ...small, fontSize: 11.5, marginTop: 2 }}>{routeLabel(x.r)} · {lbl(INTAKE_GROUPS.find((y) => y.k === x.g))}</div>
                 </div>
                 <Plus size={16} color={COLORS.gold} style={{ flexShrink: 0 }} />
@@ -13254,10 +13258,10 @@ function PremiumLock({ t, label, onUpsell }) {
     <div data-premium-lock onClick={onUpsell} style={{ display: "flex", alignItems: "center", gap: 10, background: COLORS.goldSoft, border: "1px dashed " + COLORS.gold, borderRadius: 12, padding: "10px 12px", cursor: "pointer" }}>
       <Star size={15} color={COLORS.gold} style={{ flexShrink: 0 }} />
       <div style={{ flex: 1, minWidth: 0 }}>
-        <div style={{ fontFamily: "Sora, sans-serif", fontSize: 13, fontWeight: 700, color: COLORS.text }}>{label}</div>
-        <div style={{ fontFamily: "Inter, sans-serif", fontSize: 11.5, color: COLORS.dim }}>{t.premiumLockHint}</div>
+        <div style={{ fontFamily: "var(--f-display)", fontSize: 13, fontWeight: 700, color: COLORS.text }}>{label}</div>
+        <div style={{ fontFamily: "var(--f-text)", fontSize: 11.5, color: COLORS.dim }}>{t.premiumLockHint}</div>
       </div>
-      <span style={{ fontFamily: "Sora, sans-serif", fontSize: 12, fontWeight: 700, color: COLORS.gold, whiteSpace: "nowrap" }}>{t.premiumUnlock} →</span>
+      <span style={{ fontFamily: "var(--f-display)", fontSize: 12, fontWeight: 700, color: COLORS.gold, whiteSpace: "nowrap" }}>{t.premiumUnlock} →</span>
     </div>
   );
 }
@@ -13268,7 +13272,7 @@ function PhaseCard({ t, premium = false, onUpsell = () => {}, phase, onSave, wei
   const [weeks, setWeeks] = useState("8");
   const [target, setTarget] = useState("");
   const latest = weightLog.length ? weightLog[weightLog.length - 1].kg : null;
-  const small = { fontFamily: "Inter, sans-serif", fontSize: 12.5, color: COLORS.dim };
+  const small = { fontFamily: "var(--f-text)", fontSize: 12.5, color: COLORS.dim };
   if (!premium)
     return (
       <div style={{ marginBottom: 16 }}>
@@ -13283,7 +13287,7 @@ function PhaseCard({ t, premium = false, onUpsell = () => {}, phase, onSave, wei
       <Card data-phase-setup style={{ marginBottom: 16 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 10 }}>
           <Star size={15} color={COLORS.gold} />
-          <span style={{ fontFamily: "Sora, sans-serif", fontSize: 14.5, fontWeight: 700, color: COLORS.text }}>{t.phaseTitle}</span>
+          <span style={{ fontFamily: "var(--f-display)", fontSize: 14.5, fontWeight: 700, color: COLORS.text }}>{t.phaseTitle}</span>
         </div>
         <div style={{ display: "flex", gap: 8, marginBottom: 12, flexWrap: "wrap" }}>
           {["cut", "bulk", "maint"].map((k) => (
@@ -13307,7 +13311,7 @@ function PhaseCard({ t, premium = false, onUpsell = () => {}, phase, onSave, wei
           data-phase-start
           disabled={!valid}
           onClick={() => onSave({ type, start: Date.now(), weeks: Number(weeks), startKg: latest, targetKg: type === "maint" ? latest : Math.round(targetNum * 10) / 10 })}
-          style={{ width: "100%", marginTop: 12, opacity: valid ? 1 : 0.5, background: COLORS.gold, color: COLORS.bg, border: "none", borderRadius: 12, padding: "12px 16px", fontFamily: "Sora, sans-serif", fontWeight: 700, fontSize: 13.5, cursor: valid ? "pointer" : "default" }}
+          style={{ width: "100%", marginTop: 12, opacity: valid ? 1 : 0.5, background: COLORS.gold, color: COLORS.bg, border: "none", borderRadius: 12, padding: "12px 16px", fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 13.5, cursor: valid ? "pointer" : "default" }}
         >
           {t.phaseStart}
         </button>
@@ -13329,22 +13333,22 @@ function PhaseCard({ t, premium = false, onUpsell = () => {}, phase, onSave, wei
     <Card data-phase style={{ marginBottom: 16 }}>
       <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
         <Star size={15} color={COLORS.gold} />
-        <span style={{ fontFamily: "Sora, sans-serif", fontSize: 14.5, fontWeight: 700, color: COLORS.text }}>{t.phaseTitle}</span>
+        <span style={{ fontFamily: "var(--f-display)", fontSize: 14.5, fontWeight: 700, color: COLORS.text }}>{t.phaseTitle}</span>
         <span style={{ flex: 1 }} />
-        <span style={{ fontFamily: "Sora, sans-serif", fontSize: 12, fontWeight: 700, color: COLORS.gold, background: COLORS.goldSoft, padding: "3px 10px", borderRadius: 999 }}>{labels[phase.type]}</span>
+        <span style={{ fontFamily: "var(--f-display)", fontSize: 12, fontWeight: 700, color: COLORS.gold, background: COLORS.goldSoft, padding: "3px 10px", borderRadius: 999 }}>{labels[phase.type]}</span>
       </div>
       <div style={{ ...small, margin: "10px 0 6px" }}>{t.phaseWeek.replace("{a}", week).replace("{b}", phase.weeks)}</div>
       <div style={{ height: 6, borderRadius: 3, background: COLORS.raised, overflow: "hidden" }}>
         <div style={{ width: Math.round(prog * 100) + "%", height: "100%", background: COLORS.gold }} />
       </div>
       <div style={{ display: "flex", gap: 14, marginTop: 10 }}>
-        <div style={{ fontFamily: "Sora, sans-serif", fontSize: 13.5, fontWeight: 700, color: COLORS.text }}>
+        <div style={{ fontFamily: "var(--f-display)", fontSize: 13.5, fontWeight: 700, color: COLORS.text }}>
           {latest != null ? latest + " kg" : "–"} <span style={{ ...small, fontWeight: 400 }}>{t.phaseNow}</span>
         </div>
-        <div style={{ fontFamily: "Sora, sans-serif", fontSize: 13.5, fontWeight: 700, color: COLORS.teal }}>
+        <div style={{ fontFamily: "var(--f-display)", fontSize: 13.5, fontWeight: 700, color: COLORS.teal }}>
           {planKg} kg <span style={{ ...small, fontWeight: 400 }}>{t.phasePlan}</span>
         </div>
-        <div style={{ fontFamily: "Sora, sans-serif", fontSize: 13.5, fontWeight: 700, color: COLORS.gold }}>
+        <div style={{ fontFamily: "var(--f-display)", fontSize: 13.5, fontWeight: 700, color: COLORS.gold }}>
           {phaseTarget} kg <span style={{ ...small, fontWeight: 400 }}>{t.phaseTargetShort}</span>
         </div>
       </div>
@@ -13359,7 +13363,7 @@ function PhaseCard({ t, premium = false, onUpsell = () => {}, phase, onSave, wei
 // ----- Recovery Score (Premium): Tagesform aus Schlaf, Trainingslast und Gewichtstrend -----
 function RecoveryCard({ t, premium = false, onUpsell = () => {}, workoutHistory = [], weightLog = [] }) {
   const [rec, setRec] = usePersisted("recovery", {});
-  const small = { fontFamily: "Inter, sans-serif", fontSize: 12.5, color: COLORS.dim };
+  const small = { fontFamily: "var(--f-text)", fontSize: 12.5, color: COLORS.dim };
   if (!premium)
     return (
       <div style={{ marginBottom: 12 }}>
@@ -13388,11 +13392,11 @@ function RecoveryCard({ t, premium = false, onUpsell = () => {}, workoutHistory 
     <Card data-recovery style={{ marginBottom: 12 }}>
       <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
         <Ring pct={noData ? 0 : score} size={64} stroke={7} color={color}>
-          <span style={{ fontFamily: "Sora, sans-serif", fontSize: 17, fontWeight: 800, color: noData ? COLORS.dim : COLORS.text }}>{noData ? "–" : score}</span>
+          <span style={{ fontFamily: "var(--f-display)", fontSize: 17, fontWeight: 800, color: noData ? COLORS.dim : COLORS.text }}>{noData ? "–" : score}</span>
         </Ring>
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 7 }}>
-            <span style={{ fontFamily: "Sora, sans-serif", fontSize: 14, fontWeight: 700, color: COLORS.text }}>{t.recTitle}</span>
+            <span style={{ fontFamily: "var(--f-display)", fontSize: 14, fontWeight: 700, color: COLORS.text }}>{t.recTitle}</span>
             <Star size={13} color={COLORS.gold} />
           </div>
           <div style={{ ...small, marginTop: 3, lineHeight: 1.4 }}>{hint}</div>
@@ -13439,7 +13443,7 @@ function IntakeScreen({ t, lang, data, setData, premium = false, onUpsell = () =
     return x ? x[lang === "de" ? "de" : "en"] : "";
   };
   const wdNames = INTAKE_WEEKDAYS[lang] || INTAKE_WEEKDAYS.en;
-  const small = { fontFamily: "Inter, sans-serif", fontSize: 12.5, color: COLORS.dim };
+  const small = { fontFamily: "var(--f-text)", fontSize: 12.5, color: COLORS.dim };
   const num = (v) => parseFloat(String(v).replace(",", "."));
 
   const schedText = (s) => {
@@ -13522,7 +13526,7 @@ function IntakeScreen({ t, lang, data, setData, premium = false, onUpsell = () =
       {subs.length === 0 && editing === null && (
         <Card style={{ marginBottom: 14 }}>
           <div style={{ ...small, lineHeight: 1.5, marginBottom: 12 }}>{INTAKE_SAFE ? t.intakeIntroSafe : t.intakeIntro}</div>
-          <button onClick={startNew} style={{ width: "100%", background: COLORS.gold, color: COLORS.bg, border: "none", borderRadius: 12, padding: "12px 16px", fontFamily: "Sora, sans-serif", fontWeight: 700, fontSize: 14, cursor: "pointer" }}>
+          <button onClick={startNew} style={{ width: "100%", background: COLORS.gold, color: COLORS.bg, border: "none", borderRadius: 12, padding: "12px 16px", fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 14, cursor: "pointer" }}>
             + {t.intakeNew}
           </button>
         </Card>
@@ -13530,7 +13534,7 @@ function IntakeScreen({ t, lang, data, setData, premium = false, onUpsell = () =
 
       {subs.length > 0 && (
         <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: 8 }}>
-          <span onClick={() => { setEdit((e) => !e); setSure(null); }} style={{ fontFamily: "Sora, sans-serif", fontSize: 12.5, fontWeight: 600, color: COLORS.gold, cursor: "pointer" }}>
+          <span onClick={() => { setEdit((e) => !e); setSure(null); }} style={{ fontFamily: "var(--f-display)", fontSize: 12.5, fontWeight: 600, color: COLORS.gold, cursor: "pointer" }}>
             {edit ? t.pantryDone : t.pantryEdit}
           </span>
         </div>
@@ -13543,12 +13547,12 @@ function IntakeScreen({ t, lang, data, setData, premium = false, onUpsell = () =
           <Card key={s.id} style={{ marginBottom: 12 }}>
             <div style={{ display: "flex", alignItems: "flex-start", gap: 10 }}>
               <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ fontFamily: "Sora, sans-serif", fontSize: 15, fontWeight: 700, color: COLORS.text }}>{s.name}</div>
+                <div style={{ fontFamily: "var(--f-display)", fontSize: 15, fontWeight: 700, color: COLORS.text }}>{s.name}</div>
                 <div style={{ ...small, marginTop: 3 }}>
                   {lbl(INTAKE_ROUTES, s.route)} · {s.dose} {s.unit} · {schedText(s)}
                 </div>
               </div>
-              <span style={{ ...toneStyle(st.tone), fontFamily: "Sora, sans-serif", fontSize: 11.5, fontWeight: 700, borderRadius: 10, padding: "5px 9px", whiteSpace: "nowrap", flexShrink: 0 }}>{st.text}</span>
+              <span style={{ ...toneStyle(st.tone), fontFamily: "var(--f-display)", fontSize: 11.5, fontWeight: 700, borderRadius: 10, padding: "5px 9px", whiteSpace: "nowrap", flexShrink: 0 }}>{st.text}</span>
             </div>
             <div style={{ ...small, fontSize: 12, marginTop: 8 }}>
               {t.intakeLast}: {last ? fmtWhen(last.ts) + " · " + last.dose + " " + last.unit + (last.site ? " · " + lbl(INTAKE_SITES, last.site) : "") : t.intakeNever}
@@ -13596,17 +13600,17 @@ function IntakeScreen({ t, lang, data, setData, premium = false, onUpsell = () =
                 )}
                 <input value={lf.note} onChange={(e) => setLf({ ...lf, note: e.target.value })} placeholder={t.intakeNote} style={{ ...numInputStyle, width: "100%", boxSizing: "border-box", marginBottom: 10 }} />
                 <div style={{ display: "flex", gap: 8 }}>
-                  <button onClick={() => saveLog(s)} disabled={!(num(lf.dose) > 0)} style={{ flex: 1, background: num(lf.dose) > 0 ? COLORS.gold : COLORS.surface, color: num(lf.dose) > 0 ? COLORS.bg : COLORS.dim, border: "none", borderRadius: 12, padding: "12px 14px", fontFamily: "Sora, sans-serif", fontWeight: 700, fontSize: 13.5, cursor: "pointer" }}>
+                  <button onClick={() => saveLog(s)} disabled={!(num(lf.dose) > 0)} style={{ flex: 1, background: num(lf.dose) > 0 ? COLORS.gold : COLORS.surface, color: num(lf.dose) > 0 ? COLORS.bg : COLORS.dim, border: "none", borderRadius: 12, padding: "12px 14px", fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 13.5, cursor: "pointer" }}>
                     {t.intakeSave}
                   </button>
-                  <button onClick={() => setLogging(null)} style={{ background: "transparent", color: COLORS.dim, border: "1px solid " + COLORS.border, borderRadius: 12, padding: "12px 16px", fontFamily: "Sora, sans-serif", fontWeight: 600, fontSize: 13.5, cursor: "pointer" }}>
+                  <button onClick={() => setLogging(null)} style={{ background: "transparent", color: COLORS.dim, border: "1px solid " + COLORS.border, borderRadius: 12, padding: "12px 16px", fontFamily: "var(--f-display)", fontWeight: 600, fontSize: 13.5, cursor: "pointer" }}>
                     {t.intakeCancel}
                   </button>
                 </div>
               </div>
             ) : (
               !edit && (
-                <button onClick={() => openLog(s)} style={{ width: "100%", marginTop: 12, background: COLORS.goldSoft, color: COLORS.gold, border: "1px solid " + COLORS.gold, borderRadius: 12, padding: "12px 14px", fontFamily: "Sora, sans-serif", fontWeight: 700, fontSize: 14, cursor: "pointer" }}>
+                <button onClick={() => openLog(s)} style={{ width: "100%", marginTop: 12, background: COLORS.goldSoft, color: COLORS.gold, border: "1px solid " + COLORS.gold, borderRadius: 12, padding: "12px 14px", fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 14, cursor: "pointer" }}>
                   ✓ {t.intakeTakeNow}
                 </button>
               )
@@ -13627,7 +13631,7 @@ function IntakeScreen({ t, lang, data, setData, premium = false, onUpsell = () =
                       setTimeout(() => setSure((x) => (x === s.id ? null : x)), 3000);
                     }
                   }}
-                  style={{ display: "flex", alignItems: "center", gap: 4, fontFamily: "Inter, sans-serif", fontSize: 12.5, fontWeight: sure === s.id ? 700 : 400, color: COLORS.coral, cursor: "pointer" }}
+                  style={{ display: "flex", alignItems: "center", gap: 4, fontFamily: "var(--f-text)", fontSize: 12.5, fontWeight: sure === s.id ? 700 : 400, color: COLORS.coral, cursor: "pointer" }}
                 >
                   <Trash2 size={13} /> {sure === s.id ? t.pantryDeleteSure : t.delete}
                 </span>
@@ -13644,7 +13648,7 @@ function IntakeScreen({ t, lang, data, setData, premium = false, onUpsell = () =
         const since = Date.now() - 90 * 86400000;
         return (
           <Card data-intake-sites style={{ marginBottom: 14 }}>
-            <div style={{ fontFamily: "Sora, sans-serif", fontSize: 14, fontWeight: 700, color: COLORS.text }}>{t.intakeSitesTitle}</div>
+            <div style={{ fontFamily: "var(--f-display)", fontSize: 14, fontWeight: 700, color: COLORS.text }}>{t.intakeSitesTitle}</div>
             <div style={{ ...small, fontSize: 11.5, margin: "2px 0 12px" }}>{t.intakeSitesSub}</div>
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
               {INTAKE_SITES.map((x) => {
@@ -13654,10 +13658,10 @@ function IntakeScreen({ t, lang, data, setData, premium = false, onUpsell = () =
                 return (
                   <div key={x.k} style={{ borderRadius: 12, padding: "9px 11px", background: isSug ? COLORS.goldSoft : COLORS.raised, border: "1px solid " + (isSug ? COLORS.gold : COLORS.border) }}>
                     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 6 }}>
-                      <span style={{ fontFamily: "Sora, sans-serif", fontSize: 12, fontWeight: 600, color: COLORS.text }}>
+                      <span style={{ fontFamily: "var(--f-display)", fontSize: 12, fontWeight: 600, color: COLORS.text }}>
                         {isSug ? "★ " : ""}{x[lang === "de" ? "de" : "en"]}
                       </span>
-                      <span style={{ fontFamily: "Sora, sans-serif", fontSize: 12.5, fontWeight: 700, color: mine.length ? COLORS.gold : COLORS.dim }}>{mine.length}×</span>
+                      <span style={{ fontFamily: "var(--f-display)", fontSize: 12.5, fontWeight: 700, color: mine.length ? COLORS.gold : COLORS.dim }}>{mine.length}×</span>
                     </div>
                     <div style={{ ...small, fontSize: 10.5, marginTop: 2 }}>
                       {lastTs ? new Date(lastTs).toLocaleDateString(locale, { day: "numeric", month: "short" }) : "—"}
@@ -13672,8 +13676,8 @@ function IntakeScreen({ t, lang, data, setData, premium = false, onUpsell = () =
 
       {editing !== null ? (
         <Card style={{ marginBottom: 14 }}>
-          <div style={{ fontFamily: "Sora, sans-serif", fontSize: 14, fontWeight: 700, color: COLORS.text, marginBottom: 10 }}>{editing === "new" ? t.intakeNew : t.intakeChange}</div>
-          {fromList && <div data-amount-hint style={{ fontFamily: "Inter, sans-serif", fontSize: 12, color: COLORS.dim, lineHeight: 1.5, marginBottom: 10 }}>{t.intakeAmountHint}</div>}
+          <div style={{ fontFamily: "var(--f-display)", fontSize: 14, fontWeight: 700, color: COLORS.text, marginBottom: 10 }}>{editing === "new" ? t.intakeNew : t.intakeChange}</div>
+          {fromList && <div data-amount-hint style={{ fontFamily: "var(--f-text)", fontSize: 12, color: COLORS.dim, lineHeight: 1.5, marginBottom: 10 }}>{t.intakeAmountHint}</div>}
           <input value={sf.name} onChange={(e) => setSf({ ...sf, name: e.target.value })} placeholder={t.intakeName} style={{ ...numInputStyle, width: "100%", boxSizing: "border-box", marginBottom: 10 }} />
           <div style={{ ...small, marginBottom: 6 }}>{t.intakeRoute}</div>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 10 }}>
@@ -13722,17 +13726,17 @@ function IntakeScreen({ t, lang, data, setData, premium = false, onUpsell = () =
             </div>
           )}
           <div style={{ display: "flex", gap: 8 }}>
-            <button onClick={saveSub} disabled={!sf.name.trim() || !(num(sf.dose) > 0)} style={{ flex: 1, background: sf.name.trim() && num(sf.dose) > 0 ? COLORS.gold : COLORS.raised, color: sf.name.trim() && num(sf.dose) > 0 ? COLORS.bg : COLORS.dim, border: "none", borderRadius: 12, padding: "12px 14px", fontFamily: "Sora, sans-serif", fontWeight: 700, fontSize: 14, cursor: "pointer" }}>
+            <button onClick={saveSub} disabled={!sf.name.trim() || !(num(sf.dose) > 0)} style={{ flex: 1, background: sf.name.trim() && num(sf.dose) > 0 ? COLORS.gold : COLORS.raised, color: sf.name.trim() && num(sf.dose) > 0 ? COLORS.bg : COLORS.dim, border: "none", borderRadius: 12, padding: "12px 14px", fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 14, cursor: "pointer" }}>
               {t.intakeSave}
             </button>
-            <button onClick={() => setEditing(null)} style={{ background: "transparent", color: COLORS.dim, border: "1px solid " + COLORS.border, borderRadius: 12, padding: "12px 16px", fontFamily: "Sora, sans-serif", fontWeight: 600, fontSize: 14, cursor: "pointer" }}>
+            <button onClick={() => setEditing(null)} style={{ background: "transparent", color: COLORS.dim, border: "1px solid " + COLORS.border, borderRadius: 12, padding: "12px 16px", fontFamily: "var(--f-display)", fontWeight: 600, fontSize: 14, cursor: "pointer" }}>
               {t.intakeCancel}
             </button>
           </div>
         </Card>
       ) : (
         subs.length > 0 && (
-          <button onClick={startNew} style={{ width: "100%", marginBottom: 18, background: COLORS.surface, border: "1px dashed " + COLORS.border, color: COLORS.gold, borderRadius: 12, padding: "12px 14px", fontFamily: "Sora, sans-serif", fontWeight: 600, fontSize: 13.5, cursor: "pointer" }}>
+          <button onClick={startNew} style={{ width: "100%", marginBottom: 18, background: COLORS.surface, border: "1px dashed " + COLORS.border, color: COLORS.gold, borderRadius: 12, padding: "12px 14px", fontFamily: "var(--f-display)", fontWeight: 600, fontSize: 13.5, cursor: "pointer" }}>
             + {t.intakeNew}
           </button>
         )
@@ -13740,7 +13744,7 @@ function IntakeScreen({ t, lang, data, setData, premium = false, onUpsell = () =
 
       {subs.length > 0 && (
         <>
-          <div style={{ fontFamily: "Sora, sans-serif", fontSize: 14, fontWeight: 700, color: COLORS.text, margin: "6px 0 10px" }}>{t.intakeHistory}</div>
+          <div style={{ fontFamily: "var(--f-display)", fontSize: 14, fontWeight: 700, color: COLORS.text, margin: "6px 0 10px" }}>{t.intakeHistory}</div>
           <div style={{ display: "flex", gap: 8, overflowX: "auto", marginBottom: 10 }}>
             <Chip label={t.intakeAll} active={filter === "all"} onClick={() => setFilter("all")} />
             {subs.map((s) => (
@@ -13754,7 +13758,7 @@ function IntakeScreen({ t, lang, data, setData, premium = false, onUpsell = () =
               entries.map((e, i) => (
                 <div key={e.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: "11px 12px", borderBottom: i < entries.length - 1 ? "1px solid " + COLORS.border : "none" }}>
                   <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ fontFamily: "Inter, sans-serif", fontSize: 13.5, color: COLORS.text }}>
+                    <div style={{ fontFamily: "var(--f-text)", fontSize: 13.5, color: COLORS.text }}>
                       {subName(e.subId)} · {e.dose} {e.unit}
                     </div>
                     <div style={{ ...small, fontSize: 11.5, marginTop: 2 }}>
@@ -13772,7 +13776,7 @@ function IntakeScreen({ t, lang, data, setData, premium = false, onUpsell = () =
           </Card>
 
           {/* Blutwerte (Premium): Marker, Wert, Einheit, Datum — chronologisch je Marker */}
-          <div style={{ fontFamily: "Sora, sans-serif", fontSize: 14, fontWeight: 700, color: COLORS.text, margin: "20px 0 10px" }}>{t.bloodTitle}</div>
+          <div style={{ fontFamily: "var(--f-display)", fontSize: 14, fontWeight: 700, color: COLORS.text, margin: "20px 0 10px" }}>{t.bloodTitle}</div>
           {!premium ? (
             <PremiumLock t={t} label={t.bloodTitle} onUpsell={onUpsell} />
           ) : (
@@ -13793,7 +13797,7 @@ function IntakeScreen({ t, lang, data, setData, premium = false, onUpsell = () =
                     setBf({ ...bf, name: "", value: "" });
                     flash(t.intakeLogged);
                   }}
-                  style={{ width: "100%", background: bf.name.trim() && num(bf.value) > 0 ? COLORS.gold : COLORS.raised, color: bf.name.trim() && num(bf.value) > 0 ? COLORS.bg : COLORS.dim, border: "none", borderRadius: 12, padding: "11px 14px", fontFamily: "Sora, sans-serif", fontWeight: 700, fontSize: 13.5, cursor: "pointer" }}
+                  style={{ width: "100%", background: bf.name.trim() && num(bf.value) > 0 ? COLORS.gold : COLORS.raised, color: bf.name.trim() && num(bf.value) > 0 ? COLORS.bg : COLORS.dim, border: "none", borderRadius: 12, padding: "11px 14px", fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 13.5, cursor: "pointer" }}
                 >
                   + {t.bloodAdd}
                 </button>
@@ -13805,7 +13809,7 @@ function IntakeScreen({ t, lang, data, setData, premium = false, onUpsell = () =
                   [...blood].sort((a, b) => b.dateISO.localeCompare(a.dateISO)).slice(0, 40).map((b, i, arr) => (
                     <div key={b.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: "10px 12px", borderBottom: i < arr.length - 1 ? "1px solid " + COLORS.border : "none" }}>
                       <div style={{ flex: 1, minWidth: 0 }}>
-                        <div style={{ fontFamily: "Inter, sans-serif", fontSize: 13.5, color: COLORS.text }}>
+                        <div style={{ fontFamily: "var(--f-text)", fontSize: 13.5, color: COLORS.text }}>
                           {b.name} · <b>{b.value}</b> {b.unit}
                         </div>
                         <div style={{ ...small, fontSize: 11.5, marginTop: 2 }}>{new Date(b.dateISO).toLocaleDateString(locale, { day: "numeric", month: "short", year: "numeric" })}</div>
@@ -13831,7 +13835,7 @@ function IntakeScreen({ t, lang, data, setData, premium = false, onUpsell = () =
       )}
 
       {toast && (
-        <div style={{ position: "fixed", left: 20, right: 20, bottom: 90, maxWidth: 350, margin: "0 auto", background: COLORS.gold, color: COLORS.bg, borderRadius: 12, padding: "11px 16px", display: "flex", alignItems: "center", gap: 8, fontFamily: "Sora, sans-serif", fontSize: 13, fontWeight: 600, boxShadow: "0 10px 24px rgba(0,0,0,0.3)", zIndex: 50 }}>
+        <div style={{ position: "fixed", left: 20, right: 20, bottom: 90, maxWidth: 350, margin: "0 auto", background: COLORS.gold, color: COLORS.bg, borderRadius: 12, padding: "11px 16px", display: "flex", alignItems: "center", gap: 8, fontFamily: "var(--f-display)", fontSize: 13, fontWeight: 600, boxShadow: "0 10px 24px rgba(0,0,0,0.3)", zIndex: 50 }}>
           <Check size={15} /> {toast}
         </div>
       )}
@@ -13848,8 +13852,8 @@ function SettingsRow({ icon: Icon, tint = "gold", label, sub, onClick, right, fi
         <Icon size={17} color={fg} />
       </div>
       <div style={{ flex: 1, minWidth: 0 }}>
-        <div style={{ fontFamily: "Inter, sans-serif", fontSize: 14.5, color: COLORS.text }}>{label}</div>
-        {sub && <div style={{ fontFamily: "Inter, sans-serif", fontSize: 12, color: COLORS.dim, marginTop: 2 }}>{sub}</div>}
+        <div style={{ fontFamily: "var(--f-text)", fontSize: 14.5, color: COLORS.text }}>{label}</div>
+        {sub && <div style={{ fontFamily: "var(--f-text)", fontSize: 12, color: COLORS.dim, marginTop: 2 }}>{sub}</div>}
       </div>
       {right}
       {onClick && !right && <ChevronLeft size={16} color={COLORS.dim} style={{ transform: "rotate(180deg)", flexShrink: 0 }} />}
@@ -13858,7 +13862,7 @@ function SettingsRow({ icon: Icon, tint = "gold", label, sub, onClick, right, fi
 }
 
 function SettingsLabel({ children }) {
-  return <div style={{ fontFamily: "Sora, sans-serif", fontSize: 13, fontWeight: 600, color: COLORS.dim, margin: "16px 0 8px" }}>{children}</div>;
+  return <div style={{ fontFamily: "var(--f-display)", fontSize: 13, fontWeight: 600, color: COLORS.dim, margin: "16px 0 8px" }}>{children}</div>;
 }
 
 // ----- ASFIT Premium: 6.90/Mt. oder 49.90/Jahr (3 Tage gratis), aendern + kuendigen -----
@@ -13872,7 +13876,7 @@ const PREMIUM_PLANS = {
 // Monatskontingent der KI-Funktionen (im Abo inklusive) mit Guthaben aus gekauften Paketen und dem Paket-Angebot
 function AiQuotaCard({ t, usage, onBuy, canBuy, buying = false, err = null, focus = false }) {
   const kinds = [["coach", t.aiKindCoach], ["photo", t.aiKindPhoto], ["recipe", t.aiKindRecipe], ["plan", t.aiKindPlan], ["potential", t.aiKindPotential]];
-  const small = { fontFamily: "Inter, sans-serif", fontSize: 12.5, color: COLORS.dim };
+  const small = { fontFamily: "var(--f-text)", fontSize: 12.5, color: COLORS.dim };
   const pack = (usage && usage.pack) || { chf: "2.90", credits: { coach: 100, photo: 50, recipe: 10, plan: 2, potential: 1 } };
   const inc = kinds.map(([k, l]) => "+" + (pack.credits[k] || 0) + " " + l).join(" · ");
   // Das Paket wird erst angeboten, wenn mindestens ein Monats-Limit (inkl. Guthaben) aufgebraucht
@@ -13881,7 +13885,7 @@ function AiQuotaCard({ t, usage, onBuy, canBuy, buying = false, err = null, focu
   return (
     <div data-ai-usage>
     <Card style={{ marginBottom: 14, border: focus ? "1px solid " + COLORS.gold : undefined }}>
-      <div style={{ fontFamily: "Sora, sans-serif", fontSize: 14, fontWeight: 700, color: COLORS.text }}>{t.aiQuotaCardTitle}</div>
+      <div style={{ fontFamily: "var(--f-display)", fontSize: 14, fontWeight: 700, color: COLORS.text }}>{t.aiQuotaCardTitle}</div>
       <div style={{ ...small, marginTop: 2, marginBottom: 12, lineHeight: 1.45 }}>{t.aiQuotaCardSub}</div>
       {kinds.map(([k, label]) => {
         const used = usage ? usage.used[k] || 0 : 0;
@@ -13909,7 +13913,7 @@ function AiQuotaCard({ t, usage, onBuy, canBuy, buying = false, err = null, focu
             data-ai-pack-buy
             onClick={onBuy}
             disabled={buying || !canBuy}
-            style={{ width: "100%", marginTop: 8, background: canBuy ? COLORS.gold : COLORS.raised, color: canBuy ? COLORS.bg : COLORS.dim, border: "none", borderRadius: 12, padding: "13px 16px", fontFamily: "Sora, sans-serif", fontWeight: 700, fontSize: 14, cursor: canBuy ? "pointer" : "default" }}
+            style={{ width: "100%", marginTop: 8, background: canBuy ? COLORS.gold : COLORS.raised, color: canBuy ? COLORS.bg : COLORS.dim, border: "none", borderRadius: 12, padding: "13px 16px", fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 14, cursor: canBuy ? "pointer" : "default" }}
           >
             {buying ? "…" : t.aiPackBuy.replace("{p}", pack.chf)}
           </button>
@@ -13957,7 +13961,7 @@ function PremiumScreen({ t, lang, premium, onChange, billing = false, authed = f
     setBuying(false);
   };
   const fmtD = (ts) => new Date(ts).toLocaleDateString(lang === "de" ? "de-CH" : "en-GB", { day: "numeric", month: "long", year: "numeric" });
-  const small = { fontFamily: "Inter, sans-serif", fontSize: 12.5, color: COLORS.dim };
+  const small = { fontFamily: "var(--f-text)", fontSize: 12.5, color: COLORS.dim };
   const planLabel = (p) => (p === "yearly" ? t.premiumYearly : t.premiumMonthly);
   const start = (plan) => {
     const trial = false; // kein Probeabo mehr: das Abo gilt ab Tag 1 für die volle Laufzeit
@@ -13966,12 +13970,12 @@ function PremiumScreen({ t, lang, premium, onChange, billing = false, authed = f
   };
   const features = (
     <Card style={{ marginBottom: 14 }}>
-      <div style={{ fontFamily: "Sora, sans-serif", fontSize: 14, fontWeight: 700, color: COLORS.text, marginBottom: 10 }}>{t.premiumFeatTitle}</div>
+      <div style={{ fontFamily: "var(--f-display)", fontSize: 14, fontWeight: 700, color: COLORS.text, marginBottom: 10 }}>{t.premiumFeatTitle}</div>
       {/* Store-Builds (VITE_INTAKE_SAFE): den Zyklus-/Blutwert-Punkt nicht bewerben (App-Store-Richtlinie 1.4.3) */}
       {[t.premiumFeat1, t.premiumFeat2, t.premiumFeat3, t.premiumFeat4, t.premiumFeat7, t.premiumFeat8, t.premiumFeat9, ...(import.meta.env.VITE_INTAKE_SAFE === "1" ? [] : [t.premiumFeat5]), t.premiumFeat6].map((f, i) => (
         <div key={i} style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: i < 8 ? 9 : 0 }}>
           <Check size={15} color={COLORS.gold} style={{ flexShrink: 0 }} />
-          <span style={{ fontFamily: "Inter, sans-serif", fontSize: 13.5, color: COLORS.text }}>{f}</span>
+          <span style={{ fontFamily: "var(--f-text)", fontSize: 13.5, color: COLORS.text }}>{f}</span>
         </div>
       ))}
     </Card>
@@ -13984,12 +13988,12 @@ function PremiumScreen({ t, lang, premium, onChange, billing = false, authed = f
         <Card data-premium-active style={{ marginBottom: 14, background: "linear-gradient(160deg, " + COLORS.goldSoft + ", " + COLORS.surface + " 70%)" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 8 }}>
             <Star size={18} color={COLORS.gold} />
-            <div style={{ fontFamily: "Sora, sans-serif", fontSize: 16, fontWeight: 700, color: COLORS.text }}>{t.premiumActive}</div>
+            <div style={{ fontFamily: "var(--f-display)", fontSize: 16, fontWeight: 700, color: COLORS.text }}>{t.premiumActive}</div>
             {premium.trial && !premium.cancelled && (
-              <span style={{ fontFamily: "Sora, sans-serif", fontSize: 10.5, fontWeight: 700, color: COLORS.gold, background: COLORS.goldSoft, padding: "3px 9px", borderRadius: 999 }}>{t.premiumTrialBadge}</span>
+              <span style={{ fontFamily: "var(--f-display)", fontSize: 10.5, fontWeight: 700, color: COLORS.gold, background: COLORS.goldSoft, padding: "3px 9px", borderRadius: 999 }}>{t.premiumTrialBadge}</span>
             )}
           </div>
-          <div style={{ fontFamily: "Sora, sans-serif", fontSize: 14.5, fontWeight: 700, color: COLORS.text }}>
+          <div style={{ fontFamily: "var(--f-display)", fontSize: 14.5, fontWeight: 700, color: COLORS.text }}>
             {planLabel(premium.plan)} · CHF {PREMIUM_PLANS[premium.plan].chf} {premium.plan === "yearly" ? t.premiumPerYear : t.premiumPerMonth}
           </div>
           <div style={{ ...small, marginTop: 4, color: premium.cancelled ? COLORS.coral : COLORS.dim }}>
@@ -14004,7 +14008,7 @@ function PremiumScreen({ t, lang, premium, onChange, billing = false, authed = f
         {isPlay ? null : billing ? (
           <Card style={{ marginBottom: 14 }}>
             {/* Stripe-Abo: Karte speichern/ändern, Abo wechseln oder kündigen — alles im Kundenportal */}
-            <button data-premium-portal onClick={onPortal} style={{ width: "100%", background: COLORS.gold, color: COLORS.bg, border: "none", borderRadius: 12, padding: "13px 16px", fontFamily: "Sora, sans-serif", fontWeight: 700, fontSize: 14, cursor: "pointer" }}>
+            <button data-premium-portal onClick={onPortal} style={{ width: "100%", background: COLORS.gold, color: COLORS.bg, border: "none", borderRadius: 12, padding: "13px 16px", fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 14, cursor: "pointer" }}>
               {t.billingManage}
             </button>
             <div style={{ ...small, fontSize: 11.5, marginTop: 8, textAlign: "center" }}>{t.premiumCancelNote}</div>
@@ -14015,17 +14019,17 @@ function PremiumScreen({ t, lang, premium, onChange, billing = false, authed = f
           <button
             data-premium-change
             onClick={() => onChange({ plan: other, since: Date.now(), renews: Date.now() + PREMIUM_PLANS[other].days * 86400000, cancelled: false, trial: false })}
-            style={{ width: "100%", background: COLORS.gold, color: COLORS.bg, border: "none", borderRadius: 12, padding: "13px 16px", fontFamily: "Sora, sans-serif", fontWeight: 700, fontSize: 14, cursor: "pointer" }}
+            style={{ width: "100%", background: COLORS.gold, color: COLORS.bg, border: "none", borderRadius: 12, padding: "13px 16px", fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 14, cursor: "pointer" }}
           >
             {t.premiumChangeTo.replace("{p}", planLabel(other) + " (CHF " + PREMIUM_PLANS[other].chf + (other === "yearly" ? t.premiumPerYear : t.premiumPerMonth) + ")")}
           </button>
           {premium.cancelled ? (
-            <button data-premium-resume onClick={() => onChange({ ...premium, cancelled: false })} style={{ width: "100%", marginTop: 10, background: COLORS.raised, color: COLORS.gold, border: "1px solid " + COLORS.border, borderRadius: 12, padding: "12px 16px", fontFamily: "Sora, sans-serif", fontWeight: 700, fontSize: 13.5, cursor: "pointer" }}>
+            <button data-premium-resume onClick={() => onChange({ ...premium, cancelled: false })} style={{ width: "100%", marginTop: 10, background: COLORS.raised, color: COLORS.gold, border: "1px solid " + COLORS.border, borderRadius: 12, padding: "12px 16px", fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 13.5, cursor: "pointer" }}>
               {t.premiumResume}
             </button>
           ) : (
             <>
-              <button data-premium-cancel onClick={() => onChange({ ...premium, cancelled: true })} style={{ width: "100%", marginTop: 10, background: COLORS.raised, color: COLORS.coral, border: "1px solid " + COLORS.border, borderRadius: 12, padding: "12px 16px", fontFamily: "Sora, sans-serif", fontWeight: 700, fontSize: 13.5, cursor: "pointer" }}>
+              <button data-premium-cancel onClick={() => onChange({ ...premium, cancelled: true })} style={{ width: "100%", marginTop: 10, background: COLORS.raised, color: COLORS.coral, border: "1px solid " + COLORS.border, borderRadius: 12, padding: "12px 16px", fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 13.5, cursor: "pointer" }}>
                 {t.premiumCancel}
               </button>
               <div style={{ ...small, fontSize: 11.5, marginTop: 8, textAlign: "center" }}>{t.premiumCancelNote}</div>
@@ -14049,7 +14053,7 @@ function PremiumScreen({ t, lang, premium, onChange, billing = false, authed = f
                   window.open(Capacitor.getPlatform() === "ios" ? "https://apps.apple.com/account/subscriptions" : "https://play.google.com/store/account/subscriptions", "_blank");
                 }
               }}
-              style={{ width: "100%", background: COLORS.raised, color: COLORS.gold, border: "1px solid " + COLORS.border, borderRadius: 12, padding: "12px 16px", fontFamily: "Sora, sans-serif", fontWeight: 700, fontSize: 13.5, cursor: "pointer" }}
+              style={{ width: "100%", background: COLORS.raised, color: COLORS.gold, border: "1px solid " + COLORS.border, borderRadius: 12, padding: "12px 16px", fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 13.5, cursor: "pointer" }}
             >
               {t.premiumManageStore}
             </button>
@@ -14065,7 +14069,7 @@ function PremiumScreen({ t, lang, premium, onChange, billing = false, authed = f
         <div style={{ width: 54, height: 54, borderRadius: 18, background: COLORS.goldSoft, display: "inline-flex", alignItems: "center", justifyContent: "center" }}>
           <Star size={26} color={COLORS.gold} />
         </div>
-        <div style={{ fontFamily: "Sora, sans-serif", fontSize: 19, fontWeight: 700, color: COLORS.text, marginTop: 10 }}>{t.premiumTitle}</div>
+        <div style={{ fontFamily: "var(--f-display)", fontSize: 19, fontWeight: 700, color: COLORS.text, marginTop: 10 }}>{t.premiumTitle}</div>
         <div style={{ ...small, marginTop: 3 }}>{t.premiumSub}</div>
       </div>
 
@@ -14087,15 +14091,15 @@ function PremiumScreen({ t, lang, premium, onChange, billing = false, authed = f
             {sel === p.key && <Check size={12} color={COLORS.bg} strokeWidth={3} />}
           </div>
           <div style={{ flex: 1 }}>
-            <div style={{ fontFamily: "Sora, sans-serif", fontSize: 14.5, fontWeight: 700, color: COLORS.text }}>{p.key === "yearly" ? t.premiumYearly : t.premiumMonthly}</div>
+            <div style={{ fontFamily: "var(--f-display)", fontSize: 14.5, fontWeight: 700, color: COLORS.text }}>{p.key === "yearly" ? t.premiumYearly : t.premiumMonthly}</div>
             {p.sub && <div style={{ ...small, fontSize: 11.5, marginTop: 2 }}>{p.sub}</div>}
           </div>
-          <div style={{ fontFamily: "Sora, sans-serif", fontSize: 15, fontWeight: 800, color: COLORS.text, whiteSpace: "nowrap" }}>
+          <div style={{ fontFamily: "var(--f-display)", fontSize: 15, fontWeight: 800, color: COLORS.text, whiteSpace: "nowrap" }}>
             CHF {p.price}
             <span style={{ fontSize: 11, fontWeight: 600, color: COLORS.dim }}> {p.per}</span>
           </div>
           {p.badge && (
-            <span style={{ position: "absolute", top: -9, right: 12, fontFamily: "Sora, sans-serif", fontSize: 10, fontWeight: 700, color: COLORS.bg, background: COLORS.gold, padding: "3px 9px", borderRadius: 999 }}>{p.badge}</span>
+            <span style={{ position: "absolute", top: -9, right: 12, fontFamily: "var(--f-display)", fontSize: 10, fontWeight: 700, color: COLORS.bg, background: COLORS.gold, padding: "3px 9px", borderRadius: 999 }}>{p.badge}</span>
           )}
         </div>
       ))}
@@ -14107,8 +14111,8 @@ function PremiumScreen({ t, lang, premium, onChange, billing = false, authed = f
           { icon: "✓", text: t.premiumCancelAnytime },
         ].map((r, i) => (
           <div key={i} style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: i < 1 ? 8 : 0 }}>
-            <span style={{ fontFamily: "Sora, sans-serif", fontSize: 13, fontWeight: 700, color: COLORS.gold, width: 16, textAlign: "center" }}>{r.icon}</span>
-            <span style={{ fontFamily: r.strong ? "Sora, sans-serif" : "Inter, sans-serif", fontSize: r.strong ? 14 : 12.5, fontWeight: r.strong ? 700 : 400, color: r.strong ? COLORS.text : COLORS.dim }}>{r.text}</span>
+            <span style={{ fontFamily: "var(--f-display)", fontSize: 13, fontWeight: 700, color: COLORS.gold, width: 16, textAlign: "center" }}>{r.icon}</span>
+            <span style={{ fontFamily: r.strong ? "var(--f-display)" : "var(--f-text)", fontSize: r.strong ? 14 : 12.5, fontWeight: r.strong ? 700 : 400, color: r.strong ? COLORS.text : COLORS.dim }}>{r.text}</span>
           </div>
         ))}
       </div>
@@ -14117,7 +14121,7 @@ function PremiumScreen({ t, lang, premium, onChange, billing = false, authed = f
         data-premium-start
         disabled={buying}
         onClick={() => (isPlay ? buyPlay() : billing ? onCheckout(sel) : start(sel))}
-        style={{ width: "100%", marginTop: 12, background: `linear-gradient(135deg, ${COLORS.gold}, ${COLORS.coral})`, color: "#fff", border: "none", borderRadius: 16, padding: "17px 16px", fontFamily: "Sora, sans-serif", fontWeight: 800, fontSize: 15.5, letterSpacing: 0.3, cursor: "pointer", opacity: buying ? 0.6 : 1, boxShadow: "0 12px 30px rgba(0,0,0,0.35)" }}
+        style={{ width: "100%", marginTop: 12, background: `linear-gradient(135deg, ${COLORS.gold}, ${COLORS.coral})`, color: "#fff", border: "none", borderRadius: 16, padding: "17px 16px", fontFamily: "var(--f-display)", fontWeight: 800, fontSize: 15.5, letterSpacing: 0.3, cursor: "pointer", opacity: buying ? 0.6 : 1, boxShadow: "0 12px 30px rgba(0,0,0,0.35)" }}
       >
         {buying ? t.authBusy : t.premiumStartTrial}
       </button>
@@ -14147,7 +14151,7 @@ function PremiumScreen({ t, lang, premium, onChange, billing = false, authed = f
             <div onClick={() => setLegal(null)} style={{ cursor: "pointer", display: "flex" }}>
               <X size={20} color={COLORS.text} />
             </div>
-            <div style={{ fontFamily: "Sora, sans-serif", fontSize: 16, fontWeight: 700, color: COLORS.text }}>{legal === "terms" ? t.setTermsRow : t.settingsPrivacy}</div>
+            <div style={{ fontFamily: "var(--f-display)", fontSize: 16, fontWeight: 700, color: COLORS.text }}>{legal === "terms" ? t.setTermsRow : t.settingsPrivacy}</div>
           </div>
           <div style={{ flex: 1, minHeight: 0 }}>
             <LegalPageScreen src={legal === "terms" ? "/terms.html#en" : "/privacypolicy.html#en"} />
@@ -14162,16 +14166,16 @@ function PremiumScreen({ t, lang, premium, onChange, billing = false, authed = f
 // nicht angemeldet -> dasselbe Formular wie beim Start.
 function AccountScreen({ t, auth, onAuthed, onLogout, onDelete }) {
   const [confirm, setConfirm] = useState(false);
-  const small = { fontFamily: "Inter, sans-serif", fontSize: 12.5, color: COLORS.dim };
+  const small = { fontFamily: "var(--f-text)", fontSize: 12.5, color: COLORS.dim };
   if (!auth) return <AuthScreen t={t} compact onDone={onAuthed} />;
   return (
     <div style={{ padding: "0 20px 28px" }}>
       <Card style={{ marginBottom: 14 }}>
         <div style={{ ...small, marginBottom: 4 }}>{t.authLoggedInAs}</div>
-        <div style={{ fontFamily: "Sora, sans-serif", fontSize: 15, fontWeight: 700, color: COLORS.text, wordBreak: "break-all" }}>{auth.user ? auth.user.email : ""}</div>
+        <div style={{ fontFamily: "var(--f-display)", fontSize: 15, fontWeight: 700, color: COLORS.text, wordBreak: "break-all" }}>{auth.user ? auth.user.email : ""}</div>
         {auth.user && auth.user.name ? <div style={{ ...small, marginTop: 4 }}>{auth.user.name}</div> : null}
       </Card>
-      <button data-account-logout onClick={onLogout} style={{ width: "100%", background: COLORS.raised, color: COLORS.text, border: "1px solid " + COLORS.border, borderRadius: 12, padding: "13px 16px", fontFamily: "Sora, sans-serif", fontWeight: 700, fontSize: 14, cursor: "pointer" }}>
+      <button data-account-logout onClick={onLogout} style={{ width: "100%", background: COLORS.raised, color: COLORS.text, border: "1px solid " + COLORS.border, borderRadius: 12, padding: "13px 16px", fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 14, cursor: "pointer" }}>
         {t.authLogout}
       </button>
       <div
@@ -14207,8 +14211,8 @@ function SettingsScreen({ t, profile, reminders, onNav, onShare, shareMsg, lang 
   const [q, setQ] = useState("");
   const stat = (value, label) => (
     <div style={{ flex: 1, background: COLORS.bg, borderRadius: 12, padding: "9px 6px", textAlign: "center", border: "1px solid " + COLORS.border }}>
-      <div style={{ fontFamily: "Sora, sans-serif", fontSize: 15, fontWeight: 700, color: COLORS.text }}>{value}</div>
-      <div style={{ fontFamily: "Inter, sans-serif", fontSize: 10.5, color: COLORS.dim, marginTop: 1 }}>{label}</div>
+      <div style={{ fontFamily: "var(--f-display)", fontSize: 15, fontWeight: 700, color: COLORS.text }}>{value}</div>
+      <div style={{ fontFamily: "var(--f-text)", fontSize: 10.5, color: COLORS.dim, marginTop: 1 }}>{label}</div>
     </div>
   );
   const lookLabel = { light: t.setLight, dark: t.setDark, system: t.setSystem }[appearance] || t.setDark;
@@ -14257,7 +14261,7 @@ function SettingsScreen({ t, profile, reminders, onNav, onShare, shareMsg, lang 
   const seg = (items, value, onPick, name) => (
     <div data-settings-seg={name} style={{ display: "flex", background: COLORS.raised, borderRadius: 12, padding: 3, flex: 1 }}>
       {items.map((it) => (
-        <div key={it.v} data-seg-value={it.v} onClick={() => onPick && onPick(it.v)} style={{ flex: 1, textAlign: "center", padding: "7px 4px", borderRadius: 10, cursor: "pointer", fontFamily: "Sora, sans-serif", fontSize: 12, fontWeight: 600, color: value === it.v ? COLORS.bg : COLORS.dim, background: value === it.v ? COLORS.gold : "transparent", whiteSpace: "nowrap" }}>
+        <div key={it.v} data-seg-value={it.v} onClick={() => onPick && onPick(it.v)} style={{ flex: 1, textAlign: "center", padding: "7px 4px", borderRadius: 10, cursor: "pointer", fontFamily: "var(--f-display)", fontSize: 12, fontWeight: 600, color: value === it.v ? COLORS.bg : COLORS.dim, background: value === it.v ? COLORS.gold : "transparent", whiteSpace: "nowrap" }}>
           {it.l}
         </div>
       ))}
@@ -14271,12 +14275,12 @@ function SettingsScreen({ t, profile, reminders, onNav, onShare, shareMsg, lang 
             <img src={profile.avatarUrl} alt="" style={{ width: 60, height: 60, borderRadius: "50%", objectFit: "cover", flexShrink: 0, border: "2px solid " + COLORS.gold }} />
           ) : (
             <div style={{ width: 60, height: 60, borderRadius: "50%", background: `linear-gradient(150deg, ${COLORS.gold}, ${COLORS.teal})`, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
-              <span style={{ fontFamily: "Sora, sans-serif", fontSize: 24, fontWeight: 700, color: COLORS.bg }}>{(profile.name || "?").charAt(0).toUpperCase()}</span>
+              <span style={{ fontFamily: "var(--f-display)", fontSize: 24, fontWeight: 700, color: COLORS.bg }}>{(profile.name || "?").charAt(0).toUpperCase()}</span>
             </div>
           )}
           <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={{ fontFamily: "Sora, sans-serif", fontSize: 19, fontWeight: 700, color: COLORS.text }}>{profile.name}</div>
-            <div style={{ fontFamily: "Sora, sans-serif", fontSize: 12.5, fontWeight: 600, color: COLORS.gold, marginTop: 3 }}>{t.setProfileRow}</div>
+            <div style={{ fontFamily: "var(--f-display)", fontSize: 19, fontWeight: 700, color: COLORS.text }}>{profile.name}</div>
+            <div style={{ fontFamily: "var(--f-display)", fontSize: 12.5, fontWeight: 600, color: COLORS.gold, marginTop: 3 }}>{t.setProfileRow}</div>
           </div>
           <ChevronLeft size={16} color={COLORS.dim} style={{ transform: "rotate(180deg)", flexShrink: 0 }} />
         </div>
@@ -14289,7 +14293,7 @@ function SettingsScreen({ t, profile, reminders, onNav, onShare, shareMsg, lang 
 
       <div style={{ position: "relative", marginBottom: 12 }}>
         <Search size={15} color={COLORS.dim} style={{ position: "absolute", left: 12, top: 13 }} />
-        <input data-settings-search value={q} onChange={(e) => setQ(e.target.value)} placeholder={t.setSearch} aria-label={t.setSearch} style={{ ...numInputStyle, width: "100%", boxSizing: "border-box", paddingLeft: 36, fontFamily: "Inter, sans-serif", fontSize: 13.5 }} />
+        <input data-settings-search value={q} onChange={(e) => setQ(e.target.value)} placeholder={t.setSearch} aria-label={t.setSearch} style={{ ...numInputStyle, width: "100%", boxSizing: "border-box", paddingLeft: 36, fontFamily: "var(--f-text)", fontSize: 13.5 }} />
         {q && (
           <div onClick={() => setQ("")} style={{ position: "absolute", right: 10, top: 10, cursor: "pointer" }}>
             <X size={16} color={COLORS.dim} />
@@ -14304,7 +14308,7 @@ function SettingsScreen({ t, profile, reminders, onNav, onShare, shareMsg, lang 
             value={lang}
             onChange={(e) => setLang(e.target.value)}
             aria-label={t.language}
-            style={{ flex: 1, background: COLORS.raised, border: "none", borderRadius: 12, padding: "7px 10px", fontFamily: "Sora, sans-serif", fontSize: 12, fontWeight: 600, color: COLORS.text, textAlign: "center", textAlignLast: "center", appearance: "none", cursor: "pointer" }}
+            style={{ flex: 1, background: COLORS.raised, border: "none", borderRadius: 12, padding: "7px 10px", fontFamily: "var(--f-display)", fontSize: 12, fontWeight: 600, color: COLORS.text, textAlign: "center", textAlignLast: "center", appearance: "none", cursor: "pointer" }}
           >
             {LANG_LIST.map((l) => (
               <option key={l.code} value={l.code}>
@@ -14323,11 +14327,11 @@ function SettingsScreen({ t, profile, reminders, onNav, onShare, shareMsg, lang 
             ))}
           </SettingsGroup>
         ) : (
-          <div key="none" data-settings-none style={{ textAlign: "center", fontFamily: "Inter, sans-serif", fontSize: 13, color: COLORS.dim, padding: "18px 0" }}>{t.setSearchNone}</div>
+          <div key="none" data-settings-none style={{ textAlign: "center", fontFamily: "var(--f-text)", fontSize: 13, color: COLORS.dim, padding: "18px 0" }}>{t.setSearchNone}</div>
         )
       )}
 
-      <div style={{ textAlign: "center", fontFamily: "Inter, sans-serif", fontSize: 11.5, color: COLORS.dim }}>{versionLabel}</div>
+      <div style={{ textAlign: "center", fontFamily: "var(--f-text)", fontSize: 11.5, color: COLORS.dim }}>{versionLabel}</div>
     </div>
   );
 }
@@ -14368,9 +14372,9 @@ function ProfileSettings({ t, profile, onSave }) {
           </div>
         </div>
         <input ref={avatarRef} type="file" accept="image/*" style={{ display: "none" }} onChange={pickAvatar} />
-        <span onClick={() => avatarRef.current?.click()} style={{ marginTop: 10, fontFamily: "Sora, sans-serif", fontSize: 12.5, fontWeight: 600, color: COLORS.gold, cursor: "pointer" }}>{t.setAvatarChange}</span>
+        <span onClick={() => avatarRef.current?.click()} style={{ marginTop: 10, fontFamily: "var(--f-display)", fontSize: 12.5, fontWeight: 600, color: COLORS.gold, cursor: "pointer" }}>{t.setAvatarChange}</span>
         {profile.avatarUrl && (
-          <span onClick={() => onSave({ avatarUrl: null })} style={{ marginTop: 6, fontFamily: "Inter, sans-serif", fontSize: 12, color: COLORS.dim, cursor: "pointer" }}>{t.setAvatarRemove}</span>
+          <span onClick={() => onSave({ avatarUrl: null })} style={{ marginTop: 6, fontFamily: "var(--f-text)", fontSize: 12, color: COLORS.dim, cursor: "pointer" }}>{t.setAvatarRemove}</span>
         )}
       </div>
       <SettingsLabel>{t.setName}</SettingsLabel>
@@ -14397,7 +14401,7 @@ function ProfileSettings({ t, profile, onSave }) {
       </div>
       <SettingsLabel>{t.setHeight}</SettingsLabel>
       <input type="number" inputMode="numeric" value={height} onChange={(e) => setHeight(e.target.value)} style={{ ...numInputStyle, width: "100%", boxSizing: "border-box" }} />
-      <button onClick={save} disabled={!canSave} style={{ width: "100%", marginTop: 22, background: canSave ? COLORS.gold : COLORS.raised, color: canSave ? COLORS.bg : COLORS.dim, border: "none", borderRadius: 14, padding: "14px 18px", fontFamily: "Sora, sans-serif", fontWeight: 700, fontSize: 14.5, cursor: canSave ? "pointer" : "default" }}>
+      <button onClick={save} disabled={!canSave} style={{ width: "100%", marginTop: 22, background: canSave ? COLORS.gold : COLORS.raised, color: canSave ? COLORS.bg : COLORS.dim, border: "none", borderRadius: 14, padding: "14px 18px", fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 14.5, cursor: canSave ? "pointer" : "default" }}>
         {saved ? t.setSavedMsg : t.stepsSave}
       </button>
     </div>
@@ -14463,12 +14467,12 @@ function GoalsSettings({ t, lang, profile, stepsGoal, onSave, premium = false, o
       {manual ? (
         <>
           <input type="number" inputMode="numeric" value={kcalInput} onChange={(e) => setKcalInput(e.target.value)} style={{ ...numInputStyle, width: "100%", boxSizing: "border-box" }} />
-          {kcal > 0 && kcal < (profile.gender === "female" ? 1200 : 1500) && <div data-kcal-low style={{ fontFamily: "Inter, sans-serif", fontSize: 12, color: COLORS.coral, marginTop: 6, lineHeight: 1.45 }}>{t.setKcalLow}</div>}
+          {kcal > 0 && kcal < (profile.gender === "female" ? 1200 : 1500) && <div data-kcal-low style={{ fontFamily: "var(--f-text)", fontSize: 12, color: COLORS.coral, marginTop: 6, lineHeight: 1.45 }}>{t.setKcalLow}</div>}
         </>
       ) : (
-        <div style={{ fontFamily: "Sora, sans-serif", fontSize: 24, fontWeight: 700, color: COLORS.text }}>{auto} <span style={{ fontSize: 13, color: COLORS.dim, fontWeight: 500 }}>kcal</span></div>
+        <div style={{ fontFamily: "var(--f-display)", fontSize: 24, fontWeight: 700, color: COLORS.text }}>{auto} <span style={{ fontSize: 13, color: COLORS.dim, fontWeight: 500 }}>kcal</span></div>
       )}
-      <div style={{ fontFamily: "Inter, sans-serif", fontSize: 12, color: COLORS.dim, marginTop: 6 }}>{manual ? t.setKcalManualHint : t.setKcalHint}</div>
+      <div style={{ fontFamily: "var(--f-text)", fontSize: 12, color: COLORS.dim, marginTop: 6 }}>{manual ? t.setKcalManualHint : t.setKcalHint}</div>
 
       <SettingsLabel>{t.setMacros}</SettingsLabel>
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
@@ -14476,7 +14480,7 @@ function GoalsSettings({ t, lang, profile, stepsGoal, onSave, premium = false, o
         <Chip label={t.setSplitProtein} active={split === "protein"} onClick={() => setSplit("protein")} />
         <Chip label={t.setSplitLowcarb} active={split === "lowcarb"} onClick={() => setSplit("lowcarb")} />
       </div>
-      <div style={{ fontFamily: "Inter, sans-serif", fontSize: 12.5, color: COLORS.dim, marginTop: 8 }}>
+      <div style={{ fontFamily: "var(--f-text)", fontSize: 12.5, color: COLORS.dim, marginTop: 8 }}>
         {t.protein} {macros.protein} g · {t.carbs} {macros.carbs} g · {t.fat} {macros.fat} g
       </div>
 
@@ -14484,9 +14488,9 @@ function GoalsSettings({ t, lang, profile, stepsGoal, onSave, premium = false, o
       <input type="number" inputMode="numeric" value={steps} onChange={(e) => setSteps(e.target.value)} style={{ ...numInputStyle, width: "100%", boxSizing: "border-box" }} />
       <SettingsLabel>{t.setWaterGoal}</SettingsLabel>
       <input type="number" inputMode="numeric" value={water} onChange={(e) => setWater(e.target.value)} style={{ ...numInputStyle, width: "100%", boxSizing: "border-box" }} />
-      <div style={{ fontFamily: "Inter, sans-serif", fontSize: 12, color: COLORS.dim, marginTop: 6 }}>{t.setWaterDefault} {defaultWater} ml</div>
+      <div style={{ fontFamily: "var(--f-text)", fontSize: 12, color: COLORS.dim, marginTop: 6 }}>{t.setWaterDefault} {defaultWater} ml</div>
 
-      <button onClick={save} disabled={!valid} style={{ width: "100%", marginTop: 24, background: valid ? COLORS.gold : COLORS.raised, color: valid ? COLORS.bg : COLORS.dim, border: "none", borderRadius: 14, padding: "14px 18px", fontFamily: "Sora, sans-serif", fontWeight: 700, fontSize: 14.5, cursor: valid ? "pointer" : "default" }}>
+      <button onClick={save} disabled={!valid} style={{ width: "100%", marginTop: 24, background: valid ? COLORS.gold : COLORS.raised, color: valid ? COLORS.bg : COLORS.dim, border: "none", borderRadius: 14, padding: "14px 18px", fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 14.5, cursor: valid ? "pointer" : "default" }}>
         {saved ? t.setSavedMsg : t.stepsSave}
       </button>
     </div>
@@ -14518,13 +14522,13 @@ function DisplaySettings({ t, lang, setLang, display }) {
           <Chip key={k} label={t["season_" + k]} active={display.season === k} onClick={() => display.setSeason(k)} />
         ))}
       </div>
-      <div style={{ fontFamily: "Inter, sans-serif", fontSize: 12, color: COLORS.dim, marginTop: 8, lineHeight: 1.5 }}>{t.seasonHint}</div>
+      <div style={{ fontFamily: "var(--f-text)", fontSize: 12, color: COLORS.dim, marginTop: 8, lineHeight: 1.5 }}>{t.seasonHint}</div>
       <SettingsLabel>{t.lightSetting}</SettingsLabel>
       <div data-light-chips style={{ display: "flex", gap: 8 }}>
         <Chip label={t.optOn} active={!!display.ampel} onClick={() => display.setAmpel(true)} />
         <Chip label={t.seasonOff} active={!display.ampel} onClick={() => display.setAmpel(false)} />
       </div>
-      <div style={{ fontFamily: "Inter, sans-serif", fontSize: 12, color: COLORS.dim, marginTop: 8, lineHeight: 1.5 }}>{t.lightHint}</div>
+      <div style={{ fontFamily: "var(--f-text)", fontSize: 12, color: COLORS.dim, marginTop: 8, lineHeight: 1.5 }}>{t.lightHint}</div>
       <SettingsLabel>{t.setTextSize}</SettingsLabel>
       <div style={{ display: "flex", gap: 8 }}>
         <Chip label={t.setSmall} active={display.textSize === "s"} onClick={() => display.setTextSize("s")} />
@@ -14536,7 +14540,7 @@ function DisplaySettings({ t, lang, setLang, display }) {
         <Chip label={t.introOn} active={display.intro} onClick={() => display.setIntro(true)} />
         <Chip label={t.introOff} active={!display.intro} onClick={() => display.setIntro(false)} />
       </div>
-      <div style={{ fontFamily: "Inter, sans-serif", fontSize: 12, color: COLORS.dim, marginTop: 8 }}>{t.introHint}</div>
+      <div style={{ fontFamily: "var(--f-text)", fontSize: 12, color: COLORS.dim, marginTop: 8 }}>{t.introHint}</div>
       <SettingsLabel>{t.language}</SettingsLabel>
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
         {LANG_LIST.map((l) => (
@@ -14765,7 +14769,7 @@ function StartIntroPro({ onDone, accent }) {
       `}</style>
       <div style={{ position: "relative", textAlign: "center", padding: "0 24px" }}>
         <div style={{ position: "relative", display: "inline-block", overflow: "hidden", padding: "6px 10px" }}>
-          <div style={{ fontFamily: "Sora, sans-serif", fontSize: 46, fontWeight: 800, letterSpacing: 10, color: "#F4F4F5", lineHeight: 1 }}>
+          <div style={{ fontFamily: "var(--f-display)", fontSize: 46, fontWeight: 800, letterSpacing: 10, color: "#F4F4F5", lineHeight: 1 }}>
             {"ASFIT".split("").map((ch, i) => (
               <span key={i} style={{ display: "inline-block", animation: `inLetter 0.65s cubic-bezier(0.2, 0.75, 0.25, 1) ${0.15 + i * 0.09}s both` }}>{ch}</span>
             ))}
@@ -14774,7 +14778,7 @@ function StartIntroPro({ onDone, accent }) {
           <div style={{ position: "absolute", top: 0, bottom: 0, width: 46, left: "-12%", background: `linear-gradient(100deg, transparent, ${accent}33 35%, #FFFFFF2E 50%, ${accent}33 65%, transparent)`, animation: "inSweep 0.9s cubic-bezier(0.6, 0, 0.3, 1) 0.85s both", pointerEvents: "none" }} />
         </div>
         <div style={{ width: 46, height: 2, background: accent, margin: "18px auto 0", transformOrigin: "center", animation: "inRule 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) 1.35s both" }} />
-        <div style={{ fontFamily: "Inter, sans-serif", fontSize: 10.5, fontWeight: 600, letterSpacing: 4, color: "rgba(255,255,255,0.4)", marginTop: 16, animation: "inCaption 0.7s ease 1.6s both" }}>SWISS MADE FITNESS</div>
+        <div style={{ fontFamily: "var(--f-text)", fontSize: 10.5, fontWeight: 600, letterSpacing: 4, color: "rgba(255,255,255,0.4)", marginTop: 16, animation: "inCaption 0.7s ease 1.6s both" }}>SWISS MADE FITNESS</div>
       </div>
     </div>
   );
@@ -14848,7 +14852,7 @@ function RemindersSettings({ t, lang, notif, setNotif, native }) {
     ...(HIDE_INTAKE ? [] : [{ k: "intake", label: t.remIntake, sub: t.remIntakeSub, icon: Pill, kind: "time" }]),
     { k: "comeback", label: t.remComeback, sub: t.remComebackSub, icon: Bell, kind: "none" },
   ];
-  const small = { fontFamily: "Inter, sans-serif", fontSize: 13, color: COLORS.dim };
+  const small = { fontFamily: "var(--f-text)", fontSize: 13, color: COLORS.dim };
   const timeBox = (value, onChange) => <input type="time" value={value} onChange={(e) => e.target.value && onChange(e.target.value)} style={{ ...numInputStyle, width: 120 }} />;
   return (
     <div style={{ padding: "0 20px 28px" }}>
@@ -14857,12 +14861,12 @@ function RemindersSettings({ t, lang, notif, setNotif, native }) {
         <Card data-notif-perm style={{ padding: "13px 14px", marginBottom: 14, border: "1px solid " + COLORS.gold }}>
           <div style={{ display: "flex", alignItems: "flex-start", gap: 10 }}>
             <Bell size={16} color={COLORS.gold} style={{ flexShrink: 0, marginTop: 2 }} />
-            <div style={{ fontFamily: "Inter, sans-serif", fontSize: 13, color: COLORS.text, lineHeight: 1.5 }}>{t.remPermWarn}</div>
+            <div style={{ fontFamily: "var(--f-text)", fontSize: 13, color: COLORS.text, lineHeight: 1.5 }}>{t.remPermWarn}</div>
           </div>
           <button
             data-notif-perm-btn
             onClick={() => (notifPerm === "prompt" ? askNotifPerm() : openNotifSettings())}
-            style={{ width: "100%", marginTop: 12, background: COLORS.gold, color: COLORS.bg, border: "none", borderRadius: 12, padding: "11px 14px", fontFamily: "Sora, sans-serif", fontWeight: 700, fontSize: 13.5, cursor: "pointer" }}
+            style={{ width: "100%", marginTop: 12, background: COLORS.gold, color: COLORS.bg, border: "none", borderRadius: 12, padding: "11px 14px", fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 13.5, cursor: "pointer" }}
           >
             {t.remPermBtn}
           </button>
@@ -14872,12 +14876,12 @@ function RemindersSettings({ t, lang, notif, setNotif, native }) {
         <Card data-exact-perm style={{ padding: "13px 14px", marginBottom: 14, border: "1px solid " + COLORS.border }}>
           <div style={{ display: "flex", alignItems: "flex-start", gap: 10 }}>
             <Bell size={16} color={COLORS.dim} style={{ flexShrink: 0, marginTop: 2 }} />
-            <div style={{ fontFamily: "Inter, sans-serif", fontSize: 13, color: COLORS.text, lineHeight: 1.5 }}>{t.remExactWarn}</div>
+            <div style={{ fontFamily: "var(--f-text)", fontSize: 13, color: COLORS.text, lineHeight: 1.5 }}>{t.remExactWarn}</div>
           </div>
           <button
             data-exact-perm-btn
             onClick={openExactSettings}
-            style={{ width: "100%", marginTop: 12, background: COLORS.raised, color: COLORS.text, border: "1px solid " + COLORS.border, borderRadius: 12, padding: "11px 14px", fontFamily: "Sora, sans-serif", fontWeight: 700, fontSize: 13.5, cursor: "pointer" }}
+            style={{ width: "100%", marginTop: 12, background: COLORS.raised, color: COLORS.text, border: "1px solid " + COLORS.border, borderRadius: 12, padding: "11px 14px", fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 13.5, cursor: "pointer" }}
           >
             {t.remExactBtn}
           </button>
@@ -14890,7 +14894,7 @@ function RemindersSettings({ t, lang, notif, setNotif, native }) {
               <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0 }}>
                 <r.icon size={16} color={COLORS.dim} style={{ flexShrink: 0 }} />
                 <div style={{ minWidth: 0 }}>
-                  <div style={{ fontFamily: "Inter, sans-serif", fontSize: 14.5, color: COLORS.text }}>{r.label}</div>
+                  <div style={{ fontFamily: "var(--f-text)", fontSize: 14.5, color: COLORS.text }}>{r.label}</div>
                   {r.sub && <div style={{ ...small, fontSize: 12, marginTop: 2, lineHeight: 1.4 }}>{r.sub}</div>}
                 </div>
               </div>
@@ -14928,7 +14932,7 @@ function RemindersSettings({ t, lang, notif, setNotif, native }) {
                           const h = Math.min(22, (parseInt(last.slice(0, 2), 10) || 8) + 2);
                           set("water", { times: [...cur, String(h).padStart(2, "0") + last.slice(2)] });
                         }}
-                        style={{ display: "inline-flex", alignItems: "center", gap: 6, fontFamily: "Sora, sans-serif", fontSize: 13, fontWeight: 600, color: COLORS.gold, cursor: "pointer", padding: "4px 0" }}
+                        style={{ display: "inline-flex", alignItems: "center", gap: 6, fontFamily: "var(--f-display)", fontSize: 13, fontWeight: 600, color: COLORS.gold, cursor: "pointer", padding: "4px 0" }}
                       >
                         <Plus size={14} /> {t.remWaterAdd}
                       </div>
@@ -14959,7 +14963,7 @@ function RemindersSettings({ t, lang, notif, setNotif, native }) {
       {(notif.train.on || notif.missed.on) && (
         <div data-rem-days>
           <Card style={{ marginBottom: 14 }}>
-            <div style={{ fontFamily: "Sora, sans-serif", fontSize: 13.5, fontWeight: 600, color: COLORS.text, marginBottom: 10 }}>{t.remDays}</div>
+            <div style={{ fontFamily: "var(--f-display)", fontSize: 13.5, fontWeight: 600, color: COLORS.text, marginBottom: 10 }}>{t.remDays}</div>
             <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
               {[1, 2, 3, 4, 5, 6, 0].map((d) => (
                 <Chip key={d} label={wd[d]} active={notif.days.includes(d)} onClick={() => setNotif({ ...notif, days: notif.days.includes(d) ? notif.days.filter((x) => x !== d) : [...notif.days, d] })} />
@@ -14981,7 +14985,7 @@ function DataSettings({ t, lang, onReplayOnboarding, premium = false, onUpsell =
   }, [confirmingDanger]);
   return (
     <div style={{ padding: "0 20px 28px" }}>
-      <div style={{ fontFamily: "Inter, sans-serif", fontSize: 13, color: COLORS.dim, margin: "0 2px 14px", lineHeight: 1.5 }}>{t.setDataIntro}</div>
+      <div style={{ fontFamily: "var(--f-text)", fontSize: 13, color: COLORS.dim, margin: "0 2px 14px", lineHeight: 1.5 }}>{t.setDataIntro}</div>
       <Card style={{ marginBottom: 18 }}>
         <BackupCard t={t} lang={lang} premium={premium} onUpsell={onUpsell} />
       </Card>
@@ -14989,8 +14993,8 @@ function DataSettings({ t, lang, onReplayOnboarding, premium = false, onUpsell =
         <SettingsRow icon={RotateCcw} tint="dim" label={t.replayOnboarding} onClick={onReplayOnboarding} />
       </SettingsGroup>
       <Card style={{ border: "1px solid " + COLORS.coral }}>
-        <div style={{ fontFamily: "Sora, sans-serif", fontSize: 14, color: COLORS.coral, fontWeight: 700 }}>{t.setDangerTitle}</div>
-        <div style={{ fontFamily: "Inter, sans-serif", fontSize: 12.5, color: COLORS.dim, margin: "4px 0 12px", lineHeight: 1.45 }}>{t.setDangerText}</div>
+        <div style={{ fontFamily: "var(--f-display)", fontSize: 14, color: COLORS.coral, fontWeight: 700 }}>{t.setDangerTitle}</div>
+        <div style={{ fontFamily: "var(--f-text)", fontSize: 12.5, color: COLORS.dim, margin: "4px 0 12px", lineHeight: 1.45 }}>{t.setDangerText}</div>
         <button
           onClick={() => {
             if (!confirmingDanger) {
@@ -15001,7 +15005,7 @@ function DataSettings({ t, lang, onReplayOnboarding, premium = false, onUpsell =
             Object.keys(localStorage).filter((k) => k.startsWith("asfit.")).forEach((k) => localStorage.removeItem(k));
             window.location.reload();
           }}
-          style={{ width: "100%", background: confirmingDanger ? COLORS.coral : COLORS.coralSoft, color: confirmingDanger ? "#fff" : COLORS.coral, border: "1px solid " + COLORS.coral, borderRadius: 10, padding: "11px 12px", fontFamily: "Sora, sans-serif", fontWeight: 700, fontSize: 13, cursor: "pointer" }}
+          style={{ width: "100%", background: confirmingDanger ? COLORS.coral : COLORS.coralSoft, color: confirmingDanger ? "#fff" : COLORS.coral, border: "1px solid " + COLORS.coral, borderRadius: 10, padding: "11px 12px", fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 13, cursor: "pointer" }}
         >
           {confirmingDanger ? t.setDangerConfirm : t.setDangerTitle}
         </button>
@@ -15014,7 +15018,7 @@ function HelpSettings({ t, onOpenAssistant }) {
   const [open, setOpen] = useState(null);
   return (
     <div style={{ padding: "0 20px 28px" }}>
-      <button onClick={onOpenAssistant} style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "center", gap: 8, background: COLORS.gold, color: COLORS.bg, border: "none", borderRadius: 14, padding: "14px 18px", fontFamily: "Sora, sans-serif", fontWeight: 700, fontSize: 14, cursor: "pointer", marginBottom: 20 }}>
+      <button onClick={onOpenAssistant} style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "center", gap: 8, background: COLORS.gold, color: COLORS.bg, border: "none", borderRadius: 14, padding: "14px 18px", fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 14, cursor: "pointer", marginBottom: 20 }}>
         <MessageCircle size={17} /> {t.setAskAi}
       </button>
       <SettingsLabel>{t.setFaqTitle}</SettingsLabel>
@@ -15022,10 +15026,10 @@ function HelpSettings({ t, onOpenAssistant }) {
         {t.setFaq.map((f, i) => (
           <div key={i} style={{ borderTop: i === 0 ? "none" : "1px solid " + COLORS.border }}>
             <div onClick={() => setOpen(open === i ? null : i)} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, padding: "13px 14px", cursor: "pointer" }}>
-              <span style={{ fontFamily: "Inter, sans-serif", fontSize: 14, fontWeight: 500, color: COLORS.text }}>{f.q}</span>
+              <span style={{ fontFamily: "var(--f-text)", fontSize: 14, fontWeight: 500, color: COLORS.text }}>{f.q}</span>
               <ChevronDown size={16} color={COLORS.dim} style={{ flexShrink: 0, transform: open === i ? "rotate(180deg)" : "none", transition: "transform .2s" }} />
             </div>
-            {open === i && <div style={{ padding: "0 14px 14px", fontFamily: "Inter, sans-serif", fontSize: 13, color: COLORS.dim, lineHeight: 1.55 }}>{f.a}</div>}
+            {open === i && <div style={{ padding: "0 14px 14px", fontFamily: "var(--f-text)", fontSize: 13, color: COLORS.dim, lineHeight: 1.55 }}>{f.a}</div>}
           </div>
         ))}
       </Card>
@@ -15037,16 +15041,16 @@ function AboutSettings({ t }) {
   const aboutVer = (useAppVersionLabel(t).match(/(\d+(?:\.\d+)+)\s*$/) || [, "1.0"])[1];
   const block = (title, text) => (
     <Card style={{ marginBottom: 12 }}>
-      <div style={{ fontFamily: "Sora, sans-serif", fontSize: 13.5, fontWeight: 600, color: COLORS.text, marginBottom: 6 }}>{title}</div>
-      <div style={{ fontFamily: "Inter, sans-serif", fontSize: 13, color: COLORS.dim, lineHeight: 1.55 }}>{text}</div>
+      <div style={{ fontFamily: "var(--f-display)", fontSize: 13.5, fontWeight: 600, color: COLORS.text, marginBottom: 6 }}>{title}</div>
+      <div style={{ fontFamily: "var(--f-text)", fontSize: 13, color: COLORS.dim, lineHeight: 1.55 }}>{text}</div>
     </Card>
   );
   return (
     <div style={{ padding: "0 20px 28px" }}>
       <div style={{ textAlign: "center", padding: "10px 0 22px" }}>
         <img src="/icon-192.png" alt="ASFIT" style={{ width: 76, height: 76, borderRadius: 22, display: "block", margin: "0 auto 12px" }} />
-        <div style={{ fontFamily: "Sora, sans-serif", fontSize: 22, fontWeight: 800, color: COLORS.text }}>ASFIT</div>
-        <div style={{ fontFamily: "Inter, sans-serif", fontSize: 12.5, color: COLORS.dim, marginTop: 4 }}>{t.setAboutVersion} {aboutVer}</div>
+        <div style={{ fontFamily: "var(--f-display)", fontSize: 22, fontWeight: 800, color: COLORS.text }}>ASFIT</div>
+        <div style={{ fontFamily: "var(--f-text)", fontSize: 12.5, color: COLORS.dim, marginTop: 4 }}>{t.setAboutVersion} {aboutVer}</div>
       </div>
       {block(t.setAboutData, t.setAboutDataText)}
       {block(t.setAboutAi, t.setAboutAiText)}
@@ -15392,7 +15396,7 @@ export default function AsmarFitApp() {
     } catch (e) {
       const raw = String((e && e.message) || e);
       // Googles Originaltext mit anzeigen — "Fehler" allein lässt sich nicht diagnostizieren
-      return raw.toLowerCase().includes("cancel") ? null : t.aiPackErr + " — " + raw.slice(0, 160);
+      return raw.toLowerCase().includes("cancel") ? null : t.aiPackErr + ". " + raw.slice(0, 160);
     }
   };
   useEffect(() => {
@@ -15540,7 +15544,7 @@ export default function AsmarFitApp() {
       return null;
     } catch (e) {
       const raw = String((e && e.message) || e);
-      return raw.toLowerCase().includes("cancel") ? null : t.playErr + " — " + raw.slice(0, 160);
+      return raw.toLowerCase().includes("cancel") ? null : t.playErr + ". " + raw.slice(0, 160);
     }
   };
   const openPortal = async () => {
@@ -17064,9 +17068,9 @@ export default function AsmarFitApp() {
         input[type="range"] { -webkit-appearance: none; height: 4px; border-radius: 2px; background: ${COLORS.raised}; }
         input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; border-radius: 50%; background: ${COLORS.gold}; cursor: pointer; }
       `}</style>
-      <div style={isPhone ? { position: "relative", width: "100%", height: "100dvh", display: "flex", flexDirection: "column", background: COLORS.bg, overflow: "hidden", fontFamily: "Inter, sans-serif", paddingTop: "env(safe-area-inset-top)" } : { position: "relative", width: 390, maxWidth: "100%", background: COLORS.bg, borderRadius: 40, border: "10px solid #0A0A0B", overflow: "hidden", boxShadow: "0 30px 60px rgba(0,0,0,0.45)", fontFamily: "Inter, sans-serif" }}>
+      <div style={isPhone ? { position: "relative", width: "100%", height: "100dvh", display: "flex", flexDirection: "column", background: COLORS.bg, overflow: "hidden", fontFamily: "var(--f-text)", paddingTop: "env(safe-area-inset-top)" } : { position: "relative", width: 390, maxWidth: "100%", background: COLORS.bg, borderRadius: 40, border: "10px solid #0A0A0B", overflow: "hidden", boxShadow: "0 30px 60px rgba(0,0,0,0.45)", fontFamily: "var(--f-text)" }}>
         {!isPhone && (
-          <div style={{ display: "flex", justifyContent: "space-between", padding: "14px 26px 0", fontFamily: "Sora, sans-serif", fontSize: 13, fontWeight: 600, color: COLORS.text }}>
+          <div style={{ display: "flex", justifyContent: "space-between", padding: "14px 26px 0", fontFamily: "var(--f-display)", fontSize: 13, fontWeight: 600, color: COLORS.text }}>
             <StatusBarClock />
             <Droplets size={13} color={COLORS.dim} />
           </div>
@@ -17111,8 +17115,8 @@ export default function AsmarFitApp() {
               <div data-ai-limit style={{ position: "fixed", inset: 0, zIndex: 500, background: "rgba(0,0,0,0.6)", display: "flex", alignItems: "center", justifyContent: "center", padding: 24 }}>
                 <div style={{ background: COLORS.surface, border: "1px solid " + COLORS.border, borderRadius: 20, padding: 22, width: "100%", maxWidth: 330, textAlign: "center" }}>
                   <div style={{ display: "flex", justifyContent: "center", marginBottom: 8 }}><Lock size={26} color={COLORS.gold} /></div>
-                  <div style={{ fontFamily: "Sora, sans-serif", fontSize: 16, fontWeight: 700, color: COLORS.text }}>{aiLimitHit.quota ? t.aiQuotaTitle : aiLimitHit.limit > 0 ? t.aiLimitTitle : t.premiumLockHint}</div>
-                  <div style={{ fontFamily: "Inter, sans-serif", fontSize: 13, color: COLORS.dim, margin: "8px 0 16px", lineHeight: 1.5 }}>
+                  <div style={{ fontFamily: "var(--f-display)", fontSize: 16, fontWeight: 700, color: COLORS.text }}>{aiLimitHit.quota ? t.aiQuotaTitle : aiLimitHit.limit > 0 ? t.aiLimitTitle : t.premiumLockHint}</div>
+                  <div style={{ fontFamily: "var(--f-text)", fontSize: 13, color: COLORS.dim, margin: "8px 0 16px", lineHeight: 1.5 }}>
                     {aiLimitHit.quota
                       ? t.aiQuotaBody.replace("{a}", aiLimitHit.used).replace("{b}", aiLimitHit.limit).replace("{k}", t["aiKind" + { coach: "Coach", photo: "Photo", recipe: "Recipe", plan: "Plan", potential: "Potential" }[aiLimitHit.kind]] || "").replace("{p}", (aiLimitHit.pack && aiLimitHit.pack.chf) || "2.90")
                       : aiLimitHit.limit > 0
@@ -17127,11 +17131,11 @@ export default function AsmarFitApp() {
                       setPackFocus(q);
                       setOverlay("premium");
                     }}
-                    style={{ width: "100%", background: COLORS.gold, color: COLORS.bg, border: "none", borderRadius: 14, padding: "14px 16px", fontFamily: "Sora, sans-serif", fontWeight: 700, fontSize: 14.5, cursor: "pointer" }}
+                    style={{ width: "100%", background: COLORS.gold, color: COLORS.bg, border: "none", borderRadius: 14, padding: "14px 16px", fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 14.5, cursor: "pointer" }}
                   >
                     {aiLimitHit.quota ? t.aiQuotaCta : t.aiLimitCta}
                   </button>
-                  <div data-ai-limit-later onClick={() => setAiLimitHit(null)} style={{ marginTop: 12, fontFamily: "Inter, sans-serif", fontSize: 12.5, color: COLORS.dim, cursor: "pointer" }}>
+                  <div data-ai-limit-later onClick={() => setAiLimitHit(null)} style={{ marginTop: 12, fontFamily: "var(--f-text)", fontSize: 12.5, color: COLORS.dim, cursor: "pointer" }}>
                     {t.aiLimitLater}
                   </div>
                 </div>
@@ -17139,14 +17143,13 @@ export default function AsmarFitApp() {
             )}
             {activeWorkout && overlay !== "workout" && <WorkoutBanner t={t} aw={activeWorkout} onOpen={() => startOrResumeWorkout()} />}
             {activeWorkout && <WorkoutLongPrompt t={t} aw={activeWorkout} onEnd={() => startOrResumeWorkout()} />}
-            {!overlay && <div data-section-line style={{ height: 3, flexShrink: 0, margin: "0 20px", borderRadius: 2, background: `linear-gradient(90deg, ${COLORS.section}, transparent)` }} />}
             <div ref={scrollRef} style={isPhone ? { flex: 1, minHeight: 0, overflowY: "auto" } : { height: 700, overflowY: "auto" }}>{content}</div>
             {paywallLock && (
-              <div data-paywall-lock style={{ position: "absolute", left: 16, right: 16, bottom: "calc(78px + env(safe-area-inset-bottom))", zIndex: 600, background: "#E5484D", color: "#fff", borderRadius: 14, padding: "12px 16px", fontFamily: "Sora, sans-serif", fontSize: 13, fontWeight: 600, textAlign: "center", boxShadow: "0 10px 28px rgba(0,0,0,0.45)" }}>
+              <div data-paywall-lock style={{ position: "absolute", left: 16, right: 16, bottom: "calc(78px + env(safe-area-inset-bottom))", zIndex: 600, background: "#E5484D", color: "#fff", borderRadius: 14, padding: "12px 16px", fontFamily: "var(--f-display)", fontSize: 13, fontWeight: 600, textAlign: "center", boxShadow: "0 10px 28px rgba(0,0,0,0.45)" }}>
                 {({ de: "Schliesse zuerst dein ASFIT-Premium-Abo ab.", fr: "Active d'abord ton abonnement ASFIT Premium.", it: "Attiva prima il tuo abbonamento ASFIT Premium.", es: "Activa primero tu suscripción ASFIT Premium.", tr: "Önce ASFIT Premium aboneliğini başlat." }[lang] || "Activate your ASFIT Premium subscription first.")}
               </div>
             )}
-            <div style={{ display: "flex", justifyContent: "space-around", padding: isPhone ? "10px 6px calc(12px + env(safe-area-inset-bottom))" : "10px 6px 20px", borderTop: `1px solid ${COLORS.border}`, background: COLORS.bg }}>
+            <div data-tabbar style={{ display: "flex", justifyContent: "space-around", padding: isPhone ? "8px 6px calc(8px + env(safe-area-inset-bottom))" : "8px 6px 18px", borderTop: `0.5px solid ${COLORS.border}`, background: "color-mix(in srgb, var(--c-bg) 82%, transparent)", backdropFilter: "saturate(180%) blur(20px)", WebkitBackdropFilter: "saturate(180%) blur(20px)" }}>
               {nav.map(({ key, icon: Icon, label }) => {
                 const active = tab === key && !overlay;
                 return (
@@ -17168,9 +17171,8 @@ export default function AsmarFitApp() {
                     data-active={active ? "true" : "false"}
                     style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 4, cursor: "pointer", padding: "0 8px 4px", position: "relative" }}
                   >
-                    <div style={{ width: 22, height: 3, borderRadius: 2, marginBottom: 3, background: active ? COLORS.section : "transparent" }} />
-                    <Icon size={20} color={active ? COLORS.section : COLORS.dim} strokeWidth={active ? 2.3 : 1.8} />
-                    <span style={{ fontFamily: "Inter, sans-serif", fontSize: 10, fontWeight: active ? 600 : 400, color: active ? COLORS.section : COLORS.dim }}>{label}</span>
+                    <Icon size={23} color={active ? COLORS.gold : COLORS.dim} strokeWidth={active ? 2.1 : 1.7} />
+                    <span style={{ fontFamily: "var(--f-text)", fontSize: 10.5, fontWeight: 500, color: active ? COLORS.gold : COLORS.dim }}>{label}</span>
                   </div>
                 );
               })}
@@ -17178,12 +17180,11 @@ export default function AsmarFitApp() {
           </>
         )}
         <Celebration t={t} data={celebrate} onClose={() => setCelebrate(null)} />
-        {onboarded && seasonKey && <SeasonLayer season={seasonKey} />}
         {onboarded && newVersion && <UpdateBanner t={t} />}
         {onboarded && <FastWatcher t={t} lang={lang} offset={newVersion ? 52 : 0} onOpen={() => setOverlay("fasting")} />}
         {onboarded && incomingShare && <ShareImportModal t={t} lang={lang} item={incomingShare} onImport={applyShare} onClose={() => setIncomingShare(null)} />}
         {shareToast && (
-          <div style={{ position: "fixed", left: 20, right: 20, bottom: 96, maxWidth: 350, margin: "0 auto", background: COLORS.gold, color: COLORS.bg, borderRadius: 12, padding: "11px 16px", display: "flex", alignItems: "center", gap: 8, fontFamily: "Sora, sans-serif", fontSize: 13, fontWeight: 600, boxShadow: "0 10px 24px rgba(0,0,0,0.3)", zIndex: 1100 }}>
+          <div style={{ position: "fixed", left: 20, right: 20, bottom: 96, maxWidth: 350, margin: "0 auto", background: COLORS.gold, color: COLORS.bg, borderRadius: 12, padding: "11px 16px", display: "flex", alignItems: "center", gap: 8, fontFamily: "var(--f-display)", fontSize: 13, fontWeight: 600, boxShadow: "0 10px 24px rgba(0,0,0,0.3)", zIndex: 1100 }}>
             <Check size={15} /> {shareToast}
           </div>
         )}
