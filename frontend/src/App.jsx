@@ -14019,6 +14019,11 @@ function PremiumScreen({ t, lang, premium, onChange, billing = false, authed = f
             {restoring ? t.authBusy : t.premiumRestore}
           </span>
         )}
+        {!authed && (
+          <span data-premium-login onClick={onGoLogin} style={{ color: COLORS.gold, fontWeight: 600, cursor: "pointer" }}>
+            {t.authSwitchToLogin}
+          </span>
+        )}
         <span data-premium-terms onClick={() => setLegal("terms")} style={{ color: COLORS.gold, fontWeight: 600, cursor: "pointer" }}>{t.setTermsRow}</span>
         <span data-premium-privacy onClick={() => setLegal("privacy")} style={{ color: COLORS.gold, fontWeight: 600, cursor: "pointer" }}>{t.settingsPrivacy}</span>
       </div>
@@ -16221,12 +16226,22 @@ export default function AsmarFitApp() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const paywallForced = useRef(false);
+  // Harte Paywall: ohne aktives Abo ist NUR der Abo-Bildschirm erreichbar (plus Anmeldung, damit
+  // bestehende Abonnenten auf einem neuen Gerät ihr Abo zurückholen können). Zahnrad und Profilbild
+  // oben führten sonst in die Einstellungen und damit an alle Funktionen.
+  const paywallLocked = onboarded && !premiumActive && !pendingCs;
   useEffect(() => {
-    if (onboarded && !premiumActive && !pendingCs) {
+    if (paywallLocked && overlay !== "premium" && overlay !== "account") {
       paywallForced.current = true;
       setOverlay("premium");
     }
-  }, [onboarded, premiumActive, pendingCs]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [paywallLocked, overlay]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Direkt nach dem Kauf soll die Anmeldung kommen — auch wenn früher einmal "Später" gewählt wurde.
+  const wasPremium = useRef(premiumActive);
+  useEffect(() => {
+    if (premiumActive && !wasPremium.current && !auth) setAuthSkipped(false);
+    wasPremium.current = premiumActive;
+  }, [premiumActive]); // eslint-disable-line react-hooks/exhaustive-deps
   // Sobald das Abo aktiv ist (Kauf bestätigt), öffnet die App von selbst — kein
   // Zurück-Tippen nötig. Gilt nur für die erzwungene Paywall, nicht für den
   // Premium-Screen aus den Einstellungen.
@@ -16683,7 +16698,7 @@ export default function AsmarFitApp() {
       />
     );
     topTitle = t.authAccount;
-    showBack = () => setOverlay("settings");
+    showBack = () => setOverlay(paywallLocked ? "premium" : "settings");
   } else if (overlay === "settingsProfile") {
     content = <ProfileSettings t={t} profile={profile} onSave={saveProfileBasics} />;
     topTitle = t.setProfileRow;
@@ -16941,9 +16956,9 @@ export default function AsmarFitApp() {
               lang={lang}
               setLang={setLang}
               onBack={showBack}
-              onSettings={!showBack ? () => setOverlay("settings") : null}
+              onSettings={!showBack && !paywallLocked ? () => setOverlay("settings") : null}
               accent={!overlay ? COLORS.section : null}
-              onProfile={!showBack ? () => setOverlay("settings") : null}
+              onProfile={!showBack && !paywallLocked ? () => setOverlay("settings") : null}
               alertCount={openReminders}
               profileName={profile.name}
             />

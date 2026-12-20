@@ -1462,6 +1462,13 @@ const previewKcal = (d) => {
 
 function CensoredPreview({ lang, data, onUnlock }) {
   const t = aiT(lang);
+  // Die Vorschau "So könntest du aussehen" kurz zeigen, dann direkt zum Abo — ohne Extra-Tippen
+  const unlockRef = useRef(onUnlock);
+  unlockRef.current = onUnlock;
+  useEffect(() => {
+    const id = setTimeout(() => unlockRef.current && unlockRef.current(), 3500);
+    return () => clearTimeout(id);
+  }, []);
   const demoKeys = ["pushup", "squat", "plank"].filter((k) => gifFor(k));
   const lockBadge = (
     <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", zIndex: 2 }}>
