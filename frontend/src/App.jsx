@@ -317,6 +317,17 @@ const STR = {
     copiedToast: "Added to today",
     recentTitle: "Recently used",
     restTitle: "Rest",
+    wkSet: "Set",
+    myPlans: "My plans",
+    planActive: "Active",
+    planDaysN: "{n} days",
+    planDay1: "1 day",
+    planDeleteAsk: "Delete this plan?",
+    planEdit: "Edit",
+    wkPrev: "Previous",
+    wkFinish: "Finish",
+    wkRemoveEx: "Remove exercise",
+    wkSuggestShort: "Today",
     restOff: "Off",
     restSkip: "Skip",
     restDone: "Rest is over — next set!",
@@ -1639,6 +1650,17 @@ const STR = {
     copiedToast: "Zu heute hinzugefügt",
     recentTitle: "Zuletzt verwendet",
     restTitle: "Pause",
+    wkSet: "Satz",
+    myPlans: "Meine Pläne",
+    planActive: "Aktiv",
+    planDaysN: "{n} Tage",
+    planDay1: "1 Tag",
+    planDeleteAsk: "Diesen Plan löschen?",
+    planEdit: "Bearbeiten",
+    wkPrev: "Vorher",
+    wkFinish: "Fertig",
+    wkRemoveEx: "Übung entfernen",
+    wkSuggestShort: "Heute",
     restOff: "Aus",
     restSkip: "Überspringen",
     restDone: "Pause vorbei — nächster Satz!",
@@ -5815,7 +5837,18 @@ function TrainTile({ icon: Icon, label, onClick }) {
   );
 }
 
-function TrainingScreen({ t, lang, planName, planDays = [], personalBests, workoutHistory, onStartWorkout, onOpenPlanBuilder, onOpenLibrary, onOpenRecords, activeWorkout, onSharePlan, onOpenFriends, onOpenQuick = () => {}, onOpenHistory = () => {} }) {
+// Sätze für einen neuen Start: die Werte vom letzten Mal als graue Platzhalter (pw/pr),
+// ohne Verlauf drei leere Sätze — dann reicht ein Haken pro Satz.
+function templateSets(workoutHistory, key) {
+  for (let i = workoutHistory.length - 1; i >= 0; i--) {
+    const ss = (workoutHistory[i].sets || []).filter((x) => x.exerciseKey === key);
+    if (ss.length) return ss.slice(0, 6).map((x) => ({ weight: "", reps: "", pw: x.weight > 0 ? String(x.weight) : "", pr: String(x.reps) }));
+  }
+  return [{ weight: "", reps: "" }, { weight: "", reps: "" }, { weight: "", reps: "" }];
+}
+
+function TrainingScreen({ t, lang, planName, planDays = [], personalBests, workoutHistory, onStartWorkout, onOpenPlanBuilder, onOpenLibrary, onOpenRecords, activeWorkout, onSharePlan, onOpenFriends, onOpenQuick = () => {}, onOpenHistory = () => {}, savedPlans = [], onSelectPlan = () => {}, onDeletePlan = () => {}, onEditPlan = () => {} }) {
+  const [openHist, setOpenHist] = useState(null); // aufgeklapptes Training im Verlauf
   const timed = workoutHistory.filter((w) => w.durationSec > 0);
   const avgSessionSec = timed.length ? Math.round(timed.reduce((s, w) => s + w.durationSec, 0) / timed.length) : null;
   const totalVolume = Math.round(workoutHistory.reduce((s, w) => s + w.volumeKg, 0));
@@ -5829,7 +5862,7 @@ function TrainingScreen({ t, lang, planName, planDays = [], personalBests, worko
   const startFromCard = () => {
     if (!activeWorkout && selectedDay) {
       onStartWorkout(
-        selectedDay.exercises.map((ex) => (ex.muscle === "cardio" ? { key: ex.key, cardio: true, minutes: "" } : { key: ex.key, sets: [] }))
+        selectedDay.exercises.map((ex) => (ex.muscle === "cardio" ? { key: ex.key, cardio: true, minutes: "" } : { key: ex.key, sets: templateSets(workoutHistory, ex.key) }))
       );
     } else {
       onStartWorkout();
@@ -5869,7 +5902,7 @@ function TrainingScreen({ t, lang, planName, planDays = [], personalBests, worko
                 (lw.sets || []).forEach((s) => {
                   if (seen.has(s.exerciseKey)) return;
                   seen.add(s.exerciseKey);
-                  out.push({ key: s.exerciseKey, sets: lw.sets.filter((x) => x.exerciseKey === s.exerciseKey).slice(0, 6).map((x) => ({ weight: x.weight > 0 ? String(x.weight) : "", reps: String(x.reps) })) });
+                  out.push({ key: s.exerciseKey, sets: lw.sets.filter((x) => x.exerciseKey === s.exerciseKey).slice(0, 6).map((x) => ({ weight: "", reps: "", pw: x.weight > 0 ? String(x.weight) : "", pr: String(x.reps) })) });
                 });
                 (lw.cardio || []).forEach((c) => out.push({ key: c.exerciseKey, cardio: true, minutes: "" }));
                 if (out.length) onStartWorkout(out);
@@ -5898,6 +5931,39 @@ function TrainingScreen({ t, lang, planName, planDays = [], personalBests, worko
         </Card>
       </div>
 
+      {savedPlans.length > 0 && (
+        <div data-my-plans style={{ marginBottom: 16 }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 10 }}>
+            <span style={{ fontFamily: "Sora, sans-serif", fontSize: 13, fontWeight: 600, color: COLORS.dim }}>{t.myPlans}</span>
+            <span onClick={onOpenPlanBuilder} style={{ fontFamily: "Sora, sans-serif", fontSize: 12, fontWeight: 600, color: COLORS.gold, cursor: "pointer" }}>+ {t.newPlan}</span>
+          </div>
+          <Card style={{ padding: 4 }}>
+            {savedPlans.map((p, i) => {
+              const active = p.name === planName;
+              const dn = (p.days || []).length;
+              return (
+                <div key={p.name + i} data-plan-row={active ? "active" : "idle"} style={{ display: "flex", alignItems: "center", gap: 10, padding: "12px 12px", borderBottom: i < savedPlans.length - 1 ? "1px solid " + COLORS.border : "none" }}>
+                  <div onClick={() => !active && onSelectPlan(p)} style={{ flex: 1, minWidth: 0, cursor: active ? "default" : "pointer" }}>
+                    <div style={{ fontFamily: "Sora, sans-serif", fontSize: 14, fontWeight: 700, color: COLORS.text, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{p.name}</div>
+                    <div style={{ fontFamily: "Inter, sans-serif", fontSize: 11.5, color: COLORS.dim, marginTop: 2 }}>
+                      {dn === 1 ? t.planDay1 : t.planDaysN.replace("{n}", dn)} · {(p.days || []).map((d) => d.name).join(", ").slice(0, 60)}
+                    </div>
+                  </div>
+                  {active ? (
+                    <>
+                      <span style={{ padding: "4px 10px", borderRadius: 999, background: COLORS.goldSoft, color: COLORS.gold, fontFamily: "Sora, sans-serif", fontSize: 11.5, fontWeight: 700 }}>{t.planActive}</span>
+                      <span onClick={onEditPlan} aria-label={t.planEdit} style={{ cursor: "pointer", display: "flex", padding: 4 }}><Pencil size={15} color={COLORS.dim} /></span>
+                    </>
+                  ) : (
+                    <span onClick={() => { if (window.confirm(t.planDeleteAsk)) onDeletePlan(p.name); }} aria-label="Delete" style={{ cursor: "pointer", display: "flex", padding: 4 }}><X size={16} color={COLORS.dim} /></span>
+                  )}
+                </div>
+              );
+            })}
+          </Card>
+        </div>
+      )}
+
       <QuickWorkoutCards t={t} onOpen={onOpenQuick} />
 
       <div data-train-library><Card onClick={onOpenLibrary} style={{ cursor: "pointer", marginBottom: 12, display: "flex", alignItems: "center", gap: 14, padding: "14px 16px" }}>
@@ -5923,8 +5989,9 @@ function TrainingScreen({ t, lang, planName, planDays = [], personalBests, worko
             <span onClick={onOpenHistory} style={{ fontFamily: "Sora, sans-serif", fontSize: 12, fontWeight: 600, color: COLORS.gold, cursor: "pointer" }}>{t.trainHistAll}</span>
           </div>
           <Card style={{ padding: 4, marginBottom: 18 }}>
-            {workoutHistory.slice(-4).reverse().map((w, i, arr) => (
-              <div key={w.dateISO + i} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, padding: "12px 12px", borderBottom: i < arr.length - 1 ? `1px solid ${COLORS.border}` : "none" }}>
+            {workoutHistory.slice(-6).reverse().map((w, i, arr) => (
+              <div key={w.dateISO + i} data-hist-row onClick={() => setOpenHist(openHist === w.dateISO ? null : w.dateISO)} style={{ cursor: "pointer", padding: "12px 12px", borderBottom: i < arr.length - 1 ? `1px solid ${COLORS.border}` : "none" }}>
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
                 <div style={{ minWidth: 0 }}>
                   <div style={{ fontFamily: "Sora, sans-serif", fontSize: 13.5, fontWeight: 600, color: COLORS.text }}>
                     {new Date(w.dateISO).toLocaleDateString(localeOf(lang), { weekday: "short", day: "numeric", month: "short" })}
@@ -5934,7 +6001,31 @@ function TrainingScreen({ t, lang, planName, planDays = [], personalBests, worko
                     {[w.durationSec > 0 ? Math.round(w.durationSec / 60) + " min" : null, w.volumeKg > 0 ? Math.round(w.volumeKg) + " kg" : null, w.burnedKcal > 0 ? Math.round(w.burnedKcal) + " kcal" : null, (w.sets || []).length ? (w.sets || []).length + " " + ((w.sets || []).length === 1 && t.setSingular ? t.setSingular : t.setsLabel) : null].filter(Boolean).join(" · ") || "—"}
                   </div>
                 </div>
-                <CheckCircle2 size={16} color={COLORS.gold} style={{ flexShrink: 0 }} />
+                <ChevronLeft size={16} color={COLORS.dim} style={{ transform: openHist === w.dateISO ? "rotate(90deg)" : "rotate(-90deg)", flexShrink: 0, transition: "transform .2s" }} />
+              </div>
+              {openHist === w.dateISO && (
+                <div data-hist-detail style={{ marginTop: 10, paddingTop: 10, borderTop: "1px solid " + COLORS.border }}>
+                  {[...new Set((w.sets || []).map((x) => x.exerciseKey))].map((key) => {
+                    const ex = EXERCISE_LIBRARY.find((e) => e.key === key);
+                    const sets = (w.sets || []).filter((x) => x.exerciseKey === key);
+                    return (
+                      <div key={key} style={{ marginBottom: 8 }}>
+                        <div style={{ fontFamily: "Sora, sans-serif", fontSize: 13, fontWeight: 700, color: COLORS.text }}>{ex ? (lang === "de" ? ex.nameDe : ex.name) : key}</div>
+                        <div style={{ fontFamily: "Inter, sans-serif", fontSize: 12.5, color: COLORS.dim, marginTop: 2 }}>{sets.map((x) => (x.weight > 0 ? dec(x.weight) + " × " : "") + x.reps).join(" · ")}</div>
+                      </div>
+                    );
+                  })}
+                  {(w.cardio || []).map((c, ci) => {
+                    const ex = EXERCISE_LIBRARY.find((e) => e.key === c.exerciseKey);
+                    return (
+                      <div key={"c" + ci} style={{ fontFamily: "Inter, sans-serif", fontSize: 12.5, color: COLORS.dim, marginBottom: 6 }}>
+                        <b style={{ color: COLORS.text }}>{ex ? (lang === "de" ? ex.nameDe : ex.name) : c.exerciseKey}</b> · {c.minutes} min
+                      </div>
+                    );
+                  })}
+                  {!(w.sets || []).length && !(w.cardio || []).length && <div style={{ fontFamily: "Inter, sans-serif", fontSize: 12.5, color: COLORS.dim }}>—</div>}
+                </div>
+              )}
               </div>
             ))}
           </Card>
@@ -6728,7 +6819,8 @@ function WorkoutSession({ t, lang, startedAt, pausedAt = null, pausedMs = 0, onT
   // Satz genügt dann zum Loggen (wie bei Strong/Hevy), nichts mehr abtippen.
   const prefilledSets = (key) => {
     const last = lastSets(key);
-    return last ? last.slice(0, 6).map((s) => ({ weight: s.weight > 0 ? String(s.weight) : "", reps: String(s.reps) })) : [];
+    // Werte vom letzten Mal stehen grau als Platzhalter im Feld (pw/pr) — der Haken übernimmt sie
+    return last ? last.slice(0, 6).map((s) => ({ weight: "", reps: "", pw: s.weight > 0 ? String(s.weight) : "", pr: String(s.reps) })) : [{ weight: "", reps: "" }];
   };
   const addExercise = (key) => {
     const isCardio = (EXERCISE_LIBRARY.find((x) => x.key === key) || {}).muscle === "cardio";
@@ -6755,17 +6847,36 @@ function WorkoutSession({ t, lang, startedAt, pausedAt = null, pausedMs = 0, onT
         const prev = en.sets[en.sets.length - 1];
         const last = lastSets(en.key);
         // next set copies the previous one; the very first set starts from last time's numbers
-        const fresh = prev ? { weight: prev.weight, reps: prev.reps } : last ? { weight: last[0].weight > 0 ? String(last[0].weight) : "", reps: String(last[0].reps) } : { weight: "", reps: "" };
+        const fresh = prev
+          ? { weight: "", reps: "", pw: prev.weight || prev.pw || "", pr: prev.reps || prev.pr || "" }
+          : last
+            ? { weight: "", reps: "", pw: last[0].weight > 0 ? String(last[0].weight) : "", pr: String(last[0].reps) }
+            : { weight: "", reps: "" };
         return { ...en, sets: [...en.sets, fresh] };
       })
     );
   // one tap puts the suggested weight and reps in as the next set
+  // Vorschlag übernehmen: in den ersten noch offenen Satz eintragen (sonst neuer Satz)
   const useSuggestion = (ei, sug) =>
-    onChangeEntries(entries.map((en, i) => (i !== ei ? en : { ...en, sets: [...en.sets, { weight: sug.weight > 0 ? String(sug.weight) : "", reps: String(sug.reps) }] })));
+    onChangeEntries(
+      entries.map((en, i) => {
+        if (i !== ei) return en;
+        const val = { weight: sug.weight > 0 ? String(sug.weight) : "", reps: String(sug.reps) };
+        const open = en.sets.findIndex((x) => !x.done);
+        if (open < 0) return { ...en, sets: [...en.sets, val] };
+        return { ...en, sets: en.sets.map((x, j) => (j === open ? { ...x, ...val } : x)) };
+      })
+    );
   const toggleDone = (ei, si) => {
     unlockAudio();
-    const was = entries[ei].sets[si].done;
-    updateSet(ei, si, "done", !was);
+    const cur = entries[ei].sets[si];
+    const was = cur.done;
+    // Leere Felder beim Abhaken mit den grauen Vorher-Werten füllen (ein Tipp pro Satz)
+    onChangeEntries(
+      entries.map((en, i) =>
+        i !== ei ? en : { ...en, sets: en.sets.map((x, j) => (j !== si ? x : { ...x, done: !was, weight: !was && x.weight === "" ? x.pw || "" : x.weight, reps: !was && x.reps === "" ? x.pr || "" : x.reps })) }
+      )
+    );
     // exercises linked as a superset only rest after the last exercise of the group
     if (!was) {
       if (!entries[ei + 1]?.ss) startRest(restDefault);
@@ -6776,6 +6887,14 @@ function WorkoutSession({ t, lang, startedAt, pausedAt = null, pausedMs = 0, onT
     onChangeEntries(entries.map((en, i) => (i !== ei ? en : { ...en, sets: en.sets.filter((_, j) => j !== si) })).filter((en) => en.cardio || en.sets.length > 0));
   const updateMinutes = (ei, value) => onChangeEntries(entries.map((en, i) => (i !== ei ? en : { ...en, minutes: value })));
   const removeEntry = (ei) => onChangeEntries(entries.filter((_, i) => i !== ei));
+  const [menuFor, setMenuFor] = useState(null); // welche Übung ihr "⋯"-Menü offen hat
+  const restCycle = () => {
+    unlockAudio();
+    const opts = [0, 60, 90, 120, 180];
+    const next = opts[(opts.indexOf(restDefault) + 1) % opts.length];
+    setRestDefault(next);
+    if (!next) setRestEnd(null);
+  };
   // Abwechslungs-Vorschlag angenommen: Übung in diesem Workout gegen die Alternative tauschen
   const swapExercise = (ei, altKey) => onChangeEntries(entries.map((en, i) => (i !== ei ? en : { ...en, key: altKey, sets: [] })));
 
@@ -6860,103 +6979,81 @@ function WorkoutSession({ t, lang, startedAt, pausedAt = null, pausedMs = 0, onT
     );
   }
 
+  const head = { fontFamily: "Sora, sans-serif", fontSize: 10.5, fontWeight: 700, color: COLORS.dim, letterSpacing: 0.6, textTransform: "uppercase" };
+  const cellInput = (done) => ({ ...numInputStyle, width: "100%", boxSizing: "border-box", textAlign: "center", padding: "9px 4px", fontSize: 15, fontWeight: 600, background: done ? "transparent" : COLORS.raised, border: "1px solid " + (done ? "transparent" : COLORS.border) });
+  const GRID = "34px 1fr 64px 56px 38px";
   return (
-    <div style={{ padding: "0 20px 24px" }}>
-      <div style={{ display: "flex", justifyContent: "center", alignItems: "center", gap: 10, marginBottom: 16 }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 8, background: pausedAt ? COLORS.raised : COLORS.goldSoft, borderRadius: 999, padding: "8px 18px", opacity: pausedAt ? 0.8 : 1 }}>
-          <Timer size={15} color={pausedAt ? COLORS.dim : COLORS.gold} />
-          <span style={{ fontFamily: "Sora, sans-serif", fontSize: 15, fontWeight: 700, color: pausedAt ? COLORS.dim : COLORS.gold, fontVariantNumeric: "tabular-nums" }}>{formatDuration(elapsedSec)}</span>
-        </div>
-        <div onClick={onTogglePause} title={pausedAt ? t.workoutResume : t.workoutPause} style={{ display: "flex", alignItems: "center", gap: 6, padding: "8px 14px", borderRadius: 999, cursor: "pointer", border: "1px solid " + (pausedAt ? COLORS.gold : COLORS.border), background: pausedAt ? COLORS.gold : COLORS.raised, color: pausedAt ? COLORS.bg : COLORS.dim, fontFamily: "Sora, sans-serif", fontSize: 12.5, fontWeight: 700 }}>
-          {pausedAt ? <Play size={14} /> : <Pause size={14} />}
-          {pausedAt ? t.workoutResume : t.workoutPause}
-        </div>
-      </div>
-      <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 14, flexWrap: "wrap", justifyContent: "center" }}>
-        <span style={{ fontFamily: "Inter, sans-serif", fontSize: 12, color: COLORS.dim, marginRight: 2 }}>{t.restTitle}</span>
-        {[0, 60, 90, 120, 180].map((sec) => (
-          <div key={sec} onClick={() => { unlockAudio(); setRestDefault(sec); if (!sec) setRestEnd(null); }} style={{ padding: "6px 11px", borderRadius: 999, cursor: "pointer", fontFamily: "Sora, sans-serif", fontSize: 12, fontWeight: 600, background: restDefault === sec ? COLORS.goldSoft : COLORS.raised, color: restDefault === sec ? COLORS.gold : COLORS.dim, border: "1px solid " + (restDefault === sec ? COLORS.gold : COLORS.border) }}>
-            {sec === 0 ? t.restOff : sec + " s"}
+    <div data-workout-v2 style={{ padding: "0 16px 24px" }}>
+      {/* Kopf: Trainingszeit + Pause links, Fertig rechts — wie bei den grossen Trainings-Apps */}
+      <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 14 }}>
+        <div style={{ flex: 1, display: "flex", alignItems: "center", gap: 10 }}>
+          <span data-workout-clock style={{ fontFamily: "Sora, sans-serif", fontSize: 26, fontWeight: 800, color: pausedAt ? COLORS.dim : COLORS.text, fontVariantNumeric: "tabular-nums" }}>{formatDuration(elapsedSec)}</span>
+          <div onClick={onTogglePause} title={pausedAt ? t.workoutResume : t.workoutPause} aria-label={pausedAt ? t.workoutResume : t.workoutPause} style={{ width: 34, height: 34, borderRadius: 999, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", background: pausedAt ? COLORS.gold : COLORS.raised, border: "1px solid " + (pausedAt ? COLORS.gold : COLORS.border) }}>
+            {pausedAt ? <Play size={15} color={COLORS.bg} /> : <Pause size={15} color={COLORS.dim} />}
           </div>
-        ))}
-        {restDefault > 0 && !restEnd && (
-          <div onClick={() => { unlockAudio(); startRest(restDefault); }} style={{ display: "flex", alignItems: "center", gap: 5, padding: "6px 12px", borderRadius: 999, cursor: "pointer", fontFamily: "Sora, sans-serif", fontSize: 12, fontWeight: 700, background: COLORS.gold, color: COLORS.bg }}>
-            <Play size={12} /> {t.restStart}
-          </div>
-        )}
-      </div>
-      {restEnd && (
-        <div style={{ display: "flex", alignItems: "center", gap: 12, background: COLORS.goldSoft, border: "1px solid " + COLORS.gold, borderRadius: 14, padding: "10px 14px", marginBottom: 14 }}>
-          <Timer size={16} color={COLORS.gold} />
-          <span style={{ flex: 1, fontFamily: "Sora, sans-serif", fontSize: 18, fontWeight: 800, color: COLORS.text, fontVariantNumeric: "tabular-nums" }}>{Math.floor(restLeft / 60)}:{String(restLeft % 60).padStart(2, "0")}</span>
-          <span onClick={() => setRestEnd((e) => e + 30000)} style={{ fontFamily: "Sora, sans-serif", fontSize: 12.5, fontWeight: 700, color: COLORS.gold, cursor: "pointer" }}>+30 s</span>
-          <span onClick={() => setRestEnd(null)} style={{ fontFamily: "Sora, sans-serif", fontSize: 12.5, fontWeight: 600, color: COLORS.dim, cursor: "pointer" }}>{t.restSkip}</span>
         </div>
-      )}
-      {!restEnd && restDoneUntil > now && (
-        <div style={{ textAlign: "center", background: COLORS.goldSoft, border: "1px solid " + COLORS.gold, borderRadius: 14, padding: "10px 14px", marginBottom: 14, fontFamily: "Sora, sans-serif", fontSize: 13.5, fontWeight: 700, color: COLORS.gold }}>{t.restDone}</div>
-      )}
+        <button data-workout-finish onClick={canFinish ? finish : onDiscard} style={{ background: COLORS.gold, color: COLORS.bg, border: "none", borderRadius: 12, padding: "10px 20px", fontFamily: "Sora, sans-serif", fontWeight: 700, fontSize: 14.5, cursor: "pointer" }}>
+          {t.wkFinish}
+        </button>
+      </div>
+
+      {/* Pause zwischen den Sätzen: eine schmale Leiste, startet beim Abhaken von selbst */}
+      {restEnd ? (
+        <div data-rest-bar style={{ position: "relative", overflow: "hidden", display: "flex", alignItems: "center", gap: 12, background: COLORS.raised, border: "1px solid " + COLORS.border, borderRadius: 12, padding: "9px 14px", marginBottom: 14 }}>
+          <div style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: Math.min(100, (restLeft / Math.max(1, restDefault)) * 100) + "%", background: COLORS.goldSoft, transition: "width 1s linear" }} />
+          <Timer size={16} color={COLORS.gold} style={{ position: "relative" }} />
+          <span style={{ position: "relative", flex: 1, fontFamily: "Sora, sans-serif", fontSize: 17, fontWeight: 800, color: COLORS.text, fontVariantNumeric: "tabular-nums" }}>
+            {t.restTitle} {Math.floor(restLeft / 60)}:{String(restLeft % 60).padStart(2, "0")}
+          </span>
+          <span onClick={() => setRestEnd((e) => e + 30000)} style={{ position: "relative", fontFamily: "Sora, sans-serif", fontSize: 13, fontWeight: 700, color: COLORS.gold, cursor: "pointer" }}>+30 s</span>
+          <span onClick={() => setRestEnd(null)} style={{ position: "relative", fontFamily: "Sora, sans-serif", fontSize: 13, fontWeight: 600, color: COLORS.dim, cursor: "pointer" }}>{t.restSkip}</span>
+        </div>
+      ) : restDoneUntil > now ? (
+        <div style={{ textAlign: "center", background: COLORS.goldSoft, border: "1px solid " + COLORS.gold, borderRadius: 12, padding: "9px 14px", marginBottom: 14, fontFamily: "Sora, sans-serif", fontSize: 13.5, fontWeight: 700, color: COLORS.gold }}>{t.restDone}</div>
+      ) : null}
+
       {entries.map((en, ei) => {
         const ex = EXERCISE_LIBRARY.find((e) => e.key === en.key);
+        const prev = !en.cardio ? lastSets(en.key) : null;
+        const sug = !en.cardio
+          ? deloadDue(workoutHistory, en.key)
+            ? deloadSuggestion(workoutHistory, en.key)
+            : applyDifficulty(suggestNext(prev, ex && ex.muscle), difficultyBias, ex && ex.muscle)
+          : null;
+        const linked = en.ss || entries[ei + 1]?.ss;
         return (
-          <Card key={ei} style={{ marginBottom: 14, borderLeft: en.ss || entries[ei + 1]?.ss ? "3px solid " + COLORS.gold : undefined }}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, marginBottom: 12 }}>
-              <div style={{ flex: 1, minWidth: 0, display: "flex", alignItems: "center", gap: 10 }}>
-                {ex && <BodyThumb ex={ex} small />}
-                <span style={{ fontFamily: "Sora, sans-serif", fontSize: 15, fontWeight: 700, color: COLORS.text }}>{ex ? nameOf(ex) : en.key}</span>
+          <div key={ei} data-ex-card style={{ marginBottom: 18, paddingLeft: linked ? 10 : 0, borderLeft: linked ? "3px solid " + COLORS.gold : "none" }}>
+            {/* Übungskopf: Bild + Name, rechts das "⋯"-Menü */}
+            <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 8 }}>
+              {ex && <BodyThumb ex={ex} small />}
+              <span style={{ flex: 1, minWidth: 0, fontFamily: "Sora, sans-serif", fontSize: 16, fontWeight: 700, color: COLORS.gold }}>{ex ? nameOf(ex) : en.key}</span>
+              <div data-ex-menu onClick={() => setMenuFor(menuFor === ei ? null : ei)} aria-label="More" style={{ width: 34, height: 30, borderRadius: 9, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", background: menuFor === ei ? COLORS.raised : "transparent", color: COLORS.dim, fontFamily: "Sora, sans-serif", fontSize: 18, fontWeight: 800, letterSpacing: 1 }}>
+                ⋯
               </div>
-              {/* Übung schnell gegen eine andere tauschen (öffnet den Picker im Ersetzen-Modus) */}
-              <span
-                data-swap-exercise
-                title={t.exReplace}
-                onClick={() => {
-                  setReplaceIdx(ei);
-                  setPicking(true);
-                }}
-                style={{ padding: "4px 10px", borderRadius: 999, cursor: "pointer", fontFamily: "Sora, sans-serif", fontSize: 12.5, fontWeight: 700, background: COLORS.raised, color: COLORS.dim, border: "1px solid " + COLORS.border, flexShrink: 0 }}
-              >
-                ⇄
-              </span>
-              {ei > 0 && !en.cardio && !entries[ei - 1].cardio && (
-                <span onClick={() => toggleSuperset(ei)} style={{ padding: "4px 10px", borderRadius: 999, cursor: "pointer", fontFamily: "Sora, sans-serif", fontSize: 11.5, fontWeight: 700, background: en.ss ? COLORS.gold : COLORS.raised, color: en.ss ? COLORS.bg : COLORS.dim, border: "1px solid " + (en.ss ? COLORS.gold : COLORS.border) }}>
-                  {t.superset}
-                </span>
-              )}
-              {en.cardio && (
-                <div onClick={() => removeEntry(ei)} style={{ cursor: "pointer", display: "flex" }}>
-                  <X size={16} color={COLORS.dim} />
-                </div>
-              )}
             </div>
-            {!en.cardio && lastSets(en.key) && (
-              <div style={{ fontFamily: "Inter, sans-serif", fontSize: 12, color: COLORS.dim, margin: "-6px 0 10px" }}>
-                {t.lastTime}: {lastSets(en.key).slice(0, 4).map((x) => (x.weight > 0 ? x.weight + " kg × " : "") + x.reps).join(" · ")}
+            {menuFor === ei && (
+              <div data-ex-menu-open style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 10 }}>
+                <span onClick={() => { setMenuFor(null); setReplaceIdx(ei); setPicking(true); }} style={{ padding: "7px 12px", borderRadius: 999, cursor: "pointer", background: COLORS.raised, border: "1px solid " + COLORS.border, fontFamily: "Sora, sans-serif", fontSize: 12.5, fontWeight: 600, color: COLORS.text }}>⇄ {t.exReplace}</span>
+                {ei > 0 && !en.cardio && !entries[ei - 1].cardio && (
+                  <span onClick={() => { setMenuFor(null); toggleSuperset(ei); }} style={{ padding: "7px 12px", borderRadius: 999, cursor: "pointer", background: en.ss ? COLORS.gold : COLORS.raised, border: "1px solid " + (en.ss ? COLORS.gold : COLORS.border), fontFamily: "Sora, sans-serif", fontSize: 12.5, fontWeight: 600, color: en.ss ? COLORS.bg : COLORS.text }}>{t.superset}</span>
+                )}
+                <span onClick={() => { setMenuFor(null); removeEntry(ei); }} style={{ padding: "7px 12px", borderRadius: 999, cursor: "pointer", background: COLORS.raised, border: "1px solid " + COLORS.border, fontFamily: "Sora, sans-serif", fontSize: 12.5, fontWeight: 600, color: COLORS.coral }}>{t.wkRemoveEx}</span>
               </div>
             )}
-            {!en.cardio && (() => {
-              // Stagniert die Übung seit 3 Sessions, kommt ein Deload-Vorschlag (~-10%);
-              // sonst der normale Vorschlag, verschoben um den Check-in-Bias.
-              const sug = deloadDue(workoutHistory, en.key)
-                ? deloadSuggestion(workoutHistory, en.key)
-                : applyDifficulty(suggestNext(lastSets(en.key), ex && ex.muscle), difficultyBias, ex && ex.muscle);
-              if (!sug) return null;
-              return (
-                <div data-suggest onClick={() => useSuggestion(ei, sug)} style={{ display: "flex", alignItems: "center", gap: 8, background: COLORS.goldSoft, border: "1px solid " + COLORS.gold, borderRadius: 12, padding: "8px 12px", margin: "-2px 0 12px", cursor: "pointer" }}>
-                  <Lightbulb size={15} color={COLORS.gold} />
-                  <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ fontFamily: "Sora, sans-serif", fontSize: 13, fontWeight: 700, color: COLORS.text }}>{t.suggestToday}: {sug.weight > 0 ? dec(sug.weight) + " kg × " : ""}{sug.reps}</div>
-                    <div style={{ fontFamily: "Inter, sans-serif", fontSize: 11.5, color: COLORS.dim, marginTop: 1 }}>{sug.weight === 0 ? t.suggestBody : t["suggest_" + sug.kind]}</div>
-                  </div>
-                  <span style={{ fontFamily: "Sora, sans-serif", fontSize: 12, fontWeight: 700, color: COLORS.gold, whiteSpace: "nowrap" }}>+ {t.suggestUse}</span>
-                </div>
-              );
-            })()}
+
+            {/* Vorschlag: eine dezente Zeile statt eines Kastens */}
+            {sug && (
+              <div data-suggest onClick={() => useSuggestion(ei, sug)} style={{ display: "flex", alignItems: "center", gap: 6, margin: "0 0 8px", cursor: "pointer", fontFamily: "Inter, sans-serif", fontSize: 12.5, color: COLORS.dim }}>
+                <Lightbulb size={13} color={COLORS.gold} />
+                <span>{t.wkSuggestShort}: <b style={{ color: COLORS.text }}>{sug.weight > 0 ? dec(sug.weight) + " kg × " : ""}{sug.reps}</b></span>
+                <span style={{ color: COLORS.gold, fontWeight: 700 }}>· {t.suggestUse}</span>
+              </div>
+            )}
             {!en.cardio && (en.sets || []).length === 0 && varietyDue(workoutHistory, en.key) && (() => {
-              // Dezenter Abwechslungs-Hinweis, wenn dieselbe Übung seit ~6 Wochen läuft.
               const alts = varietyAlternatives(EXERCISE_LIBRARY, en.key, entries.map((e) => e.key));
               if (!alts.length) return null;
               return (
-                <div data-variety style={{ margin: "-2px 0 12px", fontFamily: "Inter, sans-serif", fontSize: 11.5, color: COLORS.dim }}>
+                <div data-variety style={{ margin: "0 0 8px", fontFamily: "Inter, sans-serif", fontSize: 11.5, color: COLORS.dim }}>
                   {t.varietyHint}{" "}
                   {alts.map((a, i) => (
                     <span key={a.key}>
@@ -6969,49 +7066,58 @@ function WorkoutSession({ t, lang, startedAt, pausedAt = null, pausedMs = 0, onT
                 </div>
               );
             })()}
-            {en.cardio && <input type="text" inputMode="decimal" min="0" value={en.minutes} onChange={(e) => updateMinutes(ei, e.target.value)} placeholder={t.minutesLabel} style={numInputStyle} />}
-            {(en.sets || []).map((s, si) => (
-              <div key={si} style={{ display: "grid", gridTemplateColumns: "22px 1fr 1fr 30px 24px", gap: 8, alignItems: "center", marginBottom: 8, opacity: s.done ? 0.6 : 1 }}>
-                <span style={{ fontFamily: "Sora, sans-serif", fontSize: 12.5, color: COLORS.dim }}>{si + 1}</span>
-                <input type="text" inputMode="decimal" min="0" value={s.weight} onFocus={(e) => e.target.select()} onChange={(e) => updateSet(ei, si, "weight", e.target.value)} placeholder="kg" style={numInputStyle} />
-                <input type="number" inputMode="numeric" min="0" value={s.reps} onFocus={(e) => e.target.select()} onChange={(e) => updateSet(ei, si, "reps", e.target.value)} placeholder={t.reps} style={numInputStyle} />
-                <div onClick={() => toggleDone(ei, si)} style={{ width: 30, height: 30, borderRadius: 9, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", background: s.done ? COLORS.gold : COLORS.raised, border: "1px solid " + (s.done ? COLORS.gold : COLORS.border) }}>
-                  <Check size={15} color={s.done ? COLORS.bg : COLORS.dim} />
+
+            {en.cardio ? (
+              <input type="text" inputMode="decimal" min="0" value={en.minutes} onChange={(e) => updateMinutes(ei, e.target.value)} placeholder={t.minutesLabel} style={{ ...numInputStyle, width: "100%", boxSizing: "border-box" }} />
+            ) : (
+              <>
+                {/* Tabelle: SATZ · VORHER · KG · WDH · ✓ */}
+                <div style={{ display: "grid", gridTemplateColumns: GRID, gap: 6, alignItems: "center", padding: "0 4px 6px" }}>
+                  <span style={head}>{t.wkSet}</span>
+                  <span style={head}>{t.wkPrev}</span>
+                  <span style={{ ...head, textAlign: "center" }}>kg</span>
+                  <span style={{ ...head, textAlign: "center" }}>{t.reps}</span>
+                  <span style={{ ...head, textAlign: "center" }}>✓</span>
                 </div>
-                <div onClick={() => removeSet(ei, si)} style={{ cursor: "pointer", display: "flex" }}>
-                  <X size={16} color={COLORS.dim} />
+                {(en.sets || []).map((s, si) => {
+                  const p = prev && prev[si];
+                  return (
+                    <div key={si} data-set-row={s.done ? "done" : "open"} style={{ display: "grid", gridTemplateColumns: GRID, gap: 6, alignItems: "center", padding: "4px 4px", marginBottom: 4, borderRadius: 10, background: s.done ? "rgba(44,196,190,0.16)" : "transparent" }}>
+                      {/* Satznummer antippen entfernt den Satz (wie bei Strong/Hevy über die Nummer) */}
+                      <span onClick={() => removeSet(ei, si)} title="×" style={{ fontFamily: "Sora, sans-serif", fontSize: 14, fontWeight: 700, color: COLORS.text, textAlign: "center", cursor: "pointer" }}>{si + 1}</span>
+                      <span style={{ fontFamily: "Inter, sans-serif", fontSize: 12.5, color: COLORS.dim, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                        {p ? (p.weight > 0 ? dec(p.weight) + " × " : "") + p.reps : "—"}
+                      </span>
+                      <input type="text" inputMode="decimal" value={s.weight} placeholder={s.pw || "0"} onFocus={(e) => e.target.select()} onChange={(e) => updateSet(ei, si, "weight", e.target.value)} style={cellInput(s.done)} />
+                      <input type="number" inputMode="numeric" min="0" value={s.reps} placeholder={s.pr || "0"} onFocus={(e) => e.target.select()} onChange={(e) => updateSet(ei, si, "reps", e.target.value)} style={cellInput(s.done)} />
+                      <div data-set-check onClick={() => toggleDone(ei, si)} style={{ width: 34, height: 32, justifySelf: "center", borderRadius: 9, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", background: s.done ? COLORS.teal : COLORS.raised, border: "1px solid " + (s.done ? COLORS.teal : COLORS.border) }}>
+                        <Check size={17} color={s.done ? "#fff" : COLORS.dim} />
+                      </div>
+                    </div>
+                  );
+                })}
+                <div data-add-set onClick={() => addSet(ei)} style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 6, marginTop: 4, padding: "9px 0", borderRadius: 10, background: COLORS.raised, cursor: "pointer", fontFamily: "Sora, sans-serif", fontSize: 13, fontWeight: 600, color: COLORS.text }}>
+                  <Plus size={14} /> {t.addSet}
                 </div>
-              </div>
-            ))}
-            {!en.cardio && (() => {
-              const best = Math.max(0, ...(en.sets || []).map((x) => estimate1RM(parseFloat(String(x.weight).replace(",", ".")), parseInt(x.reps, 10))));
-              return best > 0 ? <div style={{ fontFamily: "Inter, sans-serif", fontSize: 12, color: COLORS.dim, margin: "2px 0 8px" }}>{t.e1rm}: <b style={{ color: COLORS.text }}>{best} kg</b></div> : null;
-            })()}
-            {!en.cardio && (
-              <div onClick={() => addSet(ei)} style={{ fontFamily: "Sora, sans-serif", fontSize: 12.5, fontWeight: 600, color: COLORS.gold, cursor: "pointer", marginTop: 4 }}>
-                + {t.addSet}
-              </div>
+              </>
             )}
-          </Card>
+          </div>
         );
       })}
 
-      <div onClick={() => setPicking(true)} style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 8, background: COLORS.raised, border: `1px solid ${COLORS.border}`, borderRadius: 14, padding: "13px 14px", marginBottom: 14, cursor: "pointer" }}>
-        <Plus size={16} color={COLORS.gold} />
-        <span style={{ fontFamily: "Sora, sans-serif", fontSize: 13.5, fontWeight: 600, color: COLORS.gold }}>{t.addExerciseBtn}</span>
+      {/* Pausenzeit: ein Knopf, der durch die Zeiten schaltet (statt fünf Knöpfe) */}
+      <div style={{ display: "flex", justifyContent: "center", marginBottom: 12 }}>
+        <span data-rest-cycle onClick={restCycle} style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "7px 14px", borderRadius: 999, cursor: "pointer", background: COLORS.raised, border: "1px solid " + COLORS.border, fontFamily: "Sora, sans-serif", fontSize: 12.5, fontWeight: 600, color: COLORS.dim }}>
+          <Timer size={13} /> {t.restTitle}: {restDefault ? restDefault + " s" : t.restOff}
+        </span>
       </div>
 
-      {/* Always tappable: with nothing valid logged (e.g. only weights, no reps) it just
-          ends the workout instead of leaving the user stuck in a running session. */}
-      <button
-        onClick={canFinish ? finish : onDiscard}
-        style={{ width: "100%", background: COLORS.gold, color: COLORS.bg, border: "none", borderRadius: 14, padding: "15px 18px", fontFamily: "Sora, sans-serif", fontWeight: 700, fontSize: 14.5, cursor: "pointer" }}
-      >
-        {t.finishWorkout}
-      </button>
-      {!canFinish && <div style={{ textAlign: "center", marginTop: 8, fontFamily: "Inter, sans-serif", fontSize: 12, color: COLORS.dim, lineHeight: 1.45 }}>{t.workoutNothingToSave}</div>}
-
-      <div onClick={onDiscard} style={{ textAlign: "center", marginTop: 16, fontFamily: "Sora, sans-serif", fontSize: 13, fontWeight: 600, color: COLORS.dim, cursor: "pointer" }}>
+      <div data-add-exercise onClick={() => setPicking(true)} style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 8, background: COLORS.goldSoft, border: "1px solid " + COLORS.gold, borderRadius: 14, padding: "14px 14px", marginBottom: 14, cursor: "pointer" }}>
+        <Plus size={17} color={COLORS.gold} />
+        <span style={{ fontFamily: "Sora, sans-serif", fontSize: 14.5, fontWeight: 700, color: COLORS.gold }}>{t.addExerciseBtn}</span>
+      </div>
+      {!canFinish && <div style={{ textAlign: "center", marginBottom: 8, fontFamily: "Inter, sans-serif", fontSize: 12, color: COLORS.dim, lineHeight: 1.45 }}>{t.workoutNothingToSave}</div>}
+      <div onClick={onDiscard} style={{ textAlign: "center", marginTop: 6, fontFamily: "Sora, sans-serif", fontSize: 13, fontWeight: 600, color: COLORS.coral, cursor: "pointer" }}>
         {t.discardWorkout}
       </div>
     </div>
@@ -14991,6 +15097,18 @@ export default function AsmarFitApp() {
   // builder only kept the name and threw this away, so "Workout starten"
   // always opened a blank free workout no matter what plan was built.
   const [planDays, setPlanDays] = usePersisted("planDays", []);
+  // Alle eigenen Pläne bleiben gespeichert — ein neuer Plan überschreibt nicht mehr den alten.
+  const [savedPlans, setSavedPlans] = usePersisted("savedPlans", []);
+  useEffect(() => {
+    if (!planName || !Array.isArray(planDays) || !planDays.length) return;
+    setSavedPlans((list) => {
+      const arr = Array.isArray(list) ? list : [];
+      const i = arr.findIndex((p) => p.name === planName);
+      const entry = { name: planName, days: planDays };
+      if (i >= 0) return JSON.stringify(arr[i]) === JSON.stringify(entry) ? arr : arr.map((p, j) => (j === i ? entry : p));
+      return [entry, ...arr].slice(0, 20);
+    });
+  }, [planName, planDays]); // eslint-disable-line react-hooks/exhaustive-deps
   const [units, setUnits] = usePersisted("units", "kg");
   const [notifRaw, setNotif] = usePersisted("notif", legacyNotif(lsJson("reminders"), lsJson("reminderTimes")));
   const notif = useMemo(() => normalizeNotif(notifRaw), [notifRaw]);
@@ -16850,7 +16968,24 @@ export default function AsmarFitApp() {
           personalBests={personalBests}
           workoutHistory={workoutHistory}
           onStartWorkout={startOrResumeWorkout}
-          onOpenPlanBuilder={() => setOverlay("planBuilder")}
+          onOpenPlanBuilder={() => {
+            setPbName("");
+            setPbDays([]);
+            setPbSelectedDay(null);
+            setOverlay("planBuilder");
+          }}
+          savedPlans={savedPlans}
+          onSelectPlan={(p) => {
+            setPlanName(p.name);
+            setPlanDays(p.days || []);
+          }}
+          onDeletePlan={(name) => setSavedPlans((list) => (Array.isArray(list) ? list : []).filter((p) => p.name !== name))}
+          onEditPlan={() => {
+            setPbName(planName || "");
+            setPbDays(planDays || []);
+            setPbSelectedDay(planDays && planDays[0] ? planDays[0].id : null);
+            setOverlay("planBuilder");
+          }}
           onOpenQuick={(k) => {
             setQuickKey(k);
             setOverlay("quickWorkout");
