@@ -1581,6 +1581,17 @@ const STR = {
     // Plan builder
     planBuilderTitle: "Build a plan",
     planNamePlaceholder: "Plan name",
+    pbDaysQ: "Which days do you train?",
+    pbSame: "Same workout every day",
+    pbDiff: "Different workout each day",
+    pbEveryDay: "Every training day",
+    pbDayNamePh: "Name (e.g. Push, Legs)",
+    pbNoEx: "No exercises yet — add some.",
+    pbPickDays: "Pick at least one day.",
+    pbDefaultName: "My plan",
+    pbOther: "Without a day",
+    wkStart: "Start",
+    wkReady: "Ready? Tap Start when you begin.",
     addDay: "Add day",
     dayNamePlaceholder: "Day name",
     addExerciseToDay: "Add exercise",
@@ -2915,6 +2926,17 @@ const STR = {
     // Plan builder
     planBuilderTitle: "Plan erstellen",
     planNamePlaceholder: "Planname",
+    pbDaysQ: "An welchen Tagen trainierst du?",
+    pbSame: "Jeden Tag dasselbe Training",
+    pbDiff: "Jeden Tag ein anderes Training",
+    pbEveryDay: "Alle Trainingstage",
+    pbDayNamePh: "Name (z. B. Push, Beine)",
+    pbNoEx: "Noch keine Übungen – füge welche hinzu.",
+    pbPickDays: "Wähle mindestens einen Tag.",
+    pbDefaultName: "Mein Plan",
+    pbOther: "Ohne Tag",
+    wkStart: "Start",
+    wkReady: "Bereit? Tippe auf Start, wenn du loslegst.",
     addDay: "Tag hinzufügen",
     dayNamePlaceholder: "Tagname",
     addExerciseToDay: "Übung hinzufügen",
@@ -6745,7 +6767,7 @@ function WorkoutLongPrompt({ t, aw, onEnd }) {
 // Epley estimate of the one-rep max from a set (only meaningful up to ~12 reps).
 const estimate1RM = (w, r) => (w > 0 && r > 0 && r <= 12 ? Math.round((r === 1 ? w : w * (1 + r / 30)) * 2) / 2 : 0);
 
-function WorkoutSession({ t, lang, startedAt, pausedAt = null, pausedMs = 0, onTogglePause, entries, onChangeEntries, onFinish, onDiscard, workoutHistory = [], difficultyBias = null }) {
+function WorkoutSession({ t, lang, startedAt, pausedAt = null, pausedMs = 0, notStarted = false, onTogglePause, entries, onChangeEntries, onFinish, onDiscard, workoutHistory = [], difficultyBias = null }) {
   const gx = useGender();
   const [picking, setPicking] = useState(false);
   const [replaceIdx, setReplaceIdx] = useState(null); // welcher Eintrag gerade ersetzt wird (Picker im Ersetzen-Modus)
@@ -6990,15 +7012,22 @@ function WorkoutSession({ t, lang, startedAt, pausedAt = null, pausedMs = 0, onT
       <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 14 }}>
         <div style={{ flex: 1, display: "flex", alignItems: "center", gap: 10 }}>
           <span data-workout-clock style={{ fontFamily: "Sora, sans-serif", fontSize: 26, fontWeight: 800, color: pausedAt ? COLORS.dim : COLORS.text, fontVariantNumeric: "tabular-nums" }}>{formatDuration(elapsedSec)}</span>
+          {notStarted ? (
+            <button data-workout-start onClick={() => { unlockAudio(); onTogglePause(); }} style={{ display: "inline-flex", alignItems: "center", gap: 6, background: COLORS.teal, color: "#fff", border: "none", borderRadius: 12, padding: "9px 16px", fontFamily: "Sora, sans-serif", fontWeight: 700, fontSize: 14, cursor: "pointer" }}>
+              <Play size={14} color="#fff" /> {t.wkStart}
+            </button>
+          ) : (
           <div onClick={onTogglePause} title={pausedAt ? t.workoutResume : t.workoutPause} aria-label={pausedAt ? t.workoutResume : t.workoutPause} style={{ width: 34, height: 34, borderRadius: 999, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", background: pausedAt ? COLORS.gold : COLORS.raised, border: "1px solid " + (pausedAt ? COLORS.gold : COLORS.border) }}>
             {pausedAt ? <Play size={15} color={COLORS.bg} /> : <Pause size={15} color={COLORS.dim} />}
           </div>
+          )}
         </div>
         <button data-workout-finish onClick={canFinish ? finish : onDiscard} style={{ background: COLORS.gold, color: COLORS.bg, border: "none", borderRadius: 12, padding: "10px 20px", fontFamily: "Sora, sans-serif", fontWeight: 700, fontSize: 14.5, cursor: "pointer" }}>
           {t.wkFinish}
         </button>
       </div>
 
+      {notStarted && <div data-workout-ready style={{ fontFamily: "Inter, sans-serif", fontSize: 12.5, color: COLORS.dim, margin: "-6px 0 14px" }}>{t.wkReady}</div>}
       {/* Pause zwischen den Sätzen: eine schmale Leiste, startet beim Abhaken von selbst */}
       {restEnd ? (
         <div data-rest-bar style={{ position: "relative", overflow: "hidden", display: "flex", alignItems: "center", gap: 12, background: COLORS.raised, border: "1px solid " + COLORS.border, borderRadius: 12, padding: "9px 14px", marginBottom: 14 }}>
@@ -12162,28 +12191,60 @@ const wdLong = (wd, lang) => new Date(2026, 10, 1 + wd).toLocaleDateString(local
 const wdsOf = (d) => (Array.isArray(d.wds) ? d.wds : d.wd != null ? [d.wd] : []);
 
 function PlanBuilder({ t, lang, name, setName, days, setDays, selectedDay, setSelectedDay, onOpenLibraryForDay, onSave }) {
-  const [dayInput, setDayInput] = useState("");
   const [saved, setSaved] = useState(false);
+  const selWds = WEEKDAY_ORDER.filter((wd) => days.some((d) => wdsOf(d).includes(wd)));
+  // "Gleich": ein Trainingstag liegt auf mehreren Wochentagen. Sonst eigenes Training pro Tag.
+  const [same, setSame] = useState(() => days.length === 1 && wdsOf(days[0]).length > 1);
+  const newId = () => Date.now() + Math.floor(Math.random() * 1000);
 
-  const addDay = () => {
-    if (!dayInput.trim()) return;
-    const id = Date.now();
-    setDays([...days, { id, name: dayInput.trim(), exercises: [] }]);
-    setDayInput("");
-    setSelectedDay(id);
+  const toggleWd = (wd) => {
+    const on = selWds.includes(wd);
+    if (same) {
+      const base = days[0] || { id: newId(), name: "", exercises: [] };
+      const w = on ? wdsOf(base).filter((x) => x !== wd) : [...wdsOf(base), wd];
+      setDays([{ ...base, wd: undefined, wds: w }, ...days.slice(1)]);
+      return;
+    }
+    if (on) {
+      setDays(days.flatMap((d) => {
+        if (!wdsOf(d).includes(wd)) return [d];
+        const rest = wdsOf(d).filter((x) => x !== wd);
+        return rest.length ? [{ ...d, wd: undefined, wds: rest }] : [];
+      }));
+    } else {
+      const id = newId();
+      setDays([...days, { id, name: "", exercises: [], wds: [wd] }]);
+    }
   };
 
-  const removeDay = (id) => {
-    setDays(days.filter((d) => d.id !== id));
-    if (selectedDay === id) setSelectedDay(null);
+  const setMode = (toSame) => {
+    if (toSame === same) return;
+    setSame(toSame);
+    if (!days.length) return;
+    if (toSame) {
+      const base = days.find((d) => d.exercises.length) || days[0];
+      setDays([{ ...base, wd: undefined, wds: selWds }]);
+    } else {
+      // Aufteilen: jeder Wochentag bekommt eine eigene Kopie, danach einzeln anpassbar
+      const out = [];
+      days.forEach((d) => {
+        const w = wdsOf(d);
+        if (!w.length) out.push(d);
+        w.forEach((wd, i) => out.push({ ...d, id: i === 0 ? d.id : newId(), wd: undefined, wds: [wd], exercises: [...d.exercises] }));
+      });
+      setDays(out);
+    }
   };
 
-  const removeExercise = (dayId, idx) => {
-    setDays(days.map((d) => (d.id === dayId ? { ...d, exercises: d.exercises.filter((_, i) => i !== idx) } : d)));
-  };
+  const patchDay = (id, p) => setDays(days.map((d) => (d.id === id ? { ...d, ...p } : d)));
+  const removeExercise = (dayId, idx) => setDays(days.map((d) => (d.id === dayId ? { ...d, exercises: d.exercises.filter((_, i) => i !== idx) } : d)));
+  const firstWd = (d) => { const w = wdsOf(d); return w.length ? Math.min(...w.map((x) => WEEKDAY_ORDER.indexOf(x))) : 99; };
+  const cards = [...days].sort((a, b) => firstWd(a) - firstWd(b));
+  const canSave = selWds.length > 0;
+  const label = { fontFamily: "Sora, sans-serif", fontSize: 13, fontWeight: 700, color: COLORS.text, marginBottom: 10 };
 
   return (
-    <div style={{ padding: "0 20px 24px" }}>
+    <div data-plan-builder style={{ padding: "0 20px 24px" }}>
       {days.length === 0 && (
         <div data-plan-templates style={{ marginBottom: 20 }}>
           <div style={{ fontFamily: "Sora, sans-serif", fontSize: 13, fontWeight: 600, color: COLORS.dim, marginBottom: 8 }}>{t.tplTitle}</div>
@@ -12195,10 +12256,10 @@ function PlanBuilder({ t, lang, name, setName, days, setDays, selectedDay, setSe
                 data-template={p.id}
                 onClick={() => {
                   const b = buildFromTemplate(p, lang, EXERCISE_LIBRARY);
-                  // Vorlagen gleich sinnvoll auf die Woche verteilen (mit Ruhetagen dazwischen)
                   const SPREAD = { 1: [1], 2: [1, 4], 3: [1, 3, 5], 4: [1, 2, 4, 5], 5: [1, 2, 3, 4, 5], 6: [1, 2, 3, 4, 5, 6] };
                   const spread = SPREAD[b.days.length] || [];
                   setName(b.name);
+                  setSame(false);
                   setDays(b.days.map((d, i) => (spread[i] != null ? { ...d, wd: undefined, wds: [spread[i]] } : d)));
                   setSelectedDay(null);
                 }}
@@ -12212,142 +12273,85 @@ function PlanBuilder({ t, lang, name, setName, days, setDays, selectedDay, setSe
           <div style={{ fontFamily: "Inter, sans-serif", fontSize: 12.5, color: COLORS.dim, margin: "14px 0 4px" }}>{t.tplOr}</div>
         </div>
       )}
-      {/* Zurück zu den Vorlagen: den angefangenen Entwurf verwerfen und neu auswählen */}
       {days.length > 0 && (
-        <div
-          data-plan-back
-          onClick={() => {
-            setDays([]);
-            setName("");
-            setSelectedDay(null);
-          }}
-          style={{ display: "inline-flex", alignItems: "center", gap: 6, fontFamily: "Sora, sans-serif", fontSize: 12.5, fontWeight: 600, color: COLORS.gold, cursor: "pointer", marginBottom: 12 }}
-        >
+        <div data-plan-back onClick={() => { setDays([]); setName(""); setSelectedDay(null); setSame(false); }} style={{ display: "inline-flex", alignItems: "center", gap: 6, fontFamily: "Sora, sans-serif", fontSize: 12.5, fontWeight: 600, color: COLORS.gold, cursor: "pointer", marginBottom: 12 }}>
           ← {t.tplTitle}
         </div>
       )}
-      <div style={{ marginBottom: 16 }}>
+
+      {/* 1. Name */}
+      <div style={{ marginBottom: 18 }}>
         <TextField value={name} onChange={setName} placeholder={t.planNamePlaceholder} />
       </div>
 
-      <div style={{ display: "flex", gap: 8, marginBottom: 14 }}>
-        <div style={{ flex: 1 }}>
-          <TextField value={dayInput} onChange={setDayInput} placeholder={t.dayNamePlaceholder} />
-        </div>
-        <button onClick={addDay} style={{ background: COLORS.gold, color: COLORS.bg, border: "none", borderRadius: 12, padding: "0 16px", fontFamily: "Sora, sans-serif", fontWeight: 700, fontSize: 13, cursor: "pointer" }}>
-          {t.addDay}
-        </button>
+      {/* 2. Trainingstage */}
+      <div style={label}>{t.pbDaysQ}</div>
+      <div data-pb-days style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: 6, marginBottom: 14 }}>
+        {WEEKDAY_ORDER.map((wd) => {
+          const on = selWds.includes(wd);
+          return (
+            <div key={wd} data-pb-wd={wd} onClick={() => toggleWd(wd)} style={{ textAlign: "center", padding: "11px 0", borderRadius: 12, cursor: "pointer", fontFamily: "Sora, sans-serif", fontSize: 12.5, fontWeight: 700, color: on ? COLORS.bg : COLORS.text, background: on ? COLORS.gold : COLORS.raised, border: "1px solid " + (on ? COLORS.gold : COLORS.border) }}>
+              {wdShort(wd, lang).slice(0, 2)}
+            </div>
+          );
+        })}
       </div>
 
-      {days.length === 0 ? (
-        <div style={{ textAlign: "center", color: COLORS.dim, fontFamily: "Inter, sans-serif", fontSize: 13, marginTop: 20, marginBottom: 20 }}>{t.noDaysYet}</div>
-      ) : (
-        <div style={{ marginBottom: 6 }}>
-          {days.map((d) => (
-            <Card key={d.id} onClick={() => setSelectedDay(d.id)} style={{ marginBottom: 10, cursor: "pointer", border: `1.5px solid ${selectedDay === d.id ? COLORS.gold : COLORS.border}` }}>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: d.exercises.length ? 10 : 0 }}>
-                <span style={{ fontFamily: "Sora, sans-serif", fontSize: 14.5, fontWeight: 600, color: COLORS.text }}>{d.name}</span>
-                <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-                  <span
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setSelectedDay(d.id);
-                      onOpenLibraryForDay(d.id);
-                    }}
-                    style={{ fontFamily: "Sora, sans-serif", fontSize: 12, fontWeight: 600, color: COLORS.gold, cursor: "pointer" }}
-                  >
-                    + {t.addExerciseToDay}
-                  </span>
-                  <Trash2
-                    size={15}
-                    color={COLORS.dim}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      removeDay(d.id);
-                    }}
-                    style={{ cursor: "pointer" }}
-                  />
-                </div>
-              </div>
-              {wdsOf(d).length > 0 && (
-                <div style={{ fontFamily: "Inter, sans-serif", fontSize: 11.5, color: COLORS.gold, margin: "0 0 8px" }}>{wdsOf(d).sort((a, b) => WEEKDAY_ORDER.indexOf(a) - WEEKDAY_ORDER.indexOf(b)).map((w) => wdShort(w, lang)).join(" · ")}</div>
-              )}
-              {d.exercises.length > 0 && (
-                <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
-                  {d.exercises.map((ex, i) => (
-                    <span
-                      key={i}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        removeExercise(d.id, i);
-                      }}
-                      title={t.tapToRemove}
-                      style={{ background: COLORS.raised, color: COLORS.dim, borderRadius: 999, padding: "4px 10px", fontSize: 11.5, fontFamily: "Inter, sans-serif", cursor: "pointer" }}
-                    >
-                      {lang === "de" ? ex.nameDe : ex.name} ✕
-                    </span>
-                  ))}
-                </div>
-              )}
-            </Card>
+      {/* 3. Gleich oder pro Tag anders */}
+      {selWds.length > 1 && (
+        <div data-pb-mode style={{ display: "flex", background: COLORS.raised, borderRadius: 12, padding: 3, marginBottom: 16 }}>
+          {[[false, t.pbDiff], [true, t.pbSame]].map(([v, l]) => (
+            <div key={String(v)} data-pb-mode-opt={v ? "same" : "diff"} onClick={() => setMode(v)} style={{ flex: 1, textAlign: "center", padding: "9px 6px", borderRadius: 10, cursor: "pointer", fontFamily: "Sora, sans-serif", fontSize: 12, fontWeight: 700, color: same === v ? COLORS.bg : COLORS.dim, background: same === v ? COLORS.gold : "transparent" }}>
+              {l}
+            </div>
           ))}
         </div>
       )}
 
-      {/* Wochenplan: pro Wochentag wählen, was trainiert wird (oder Pause) — Wunsch 21.11. */}
-      {days.length > 0 && (
-        <Card data-week-schedule style={{ marginBottom: 14 }}>
-          <div style={{ fontFamily: "Sora, sans-serif", fontSize: 14, fontWeight: 700, color: COLORS.text, marginBottom: 4 }}>{t.weekScheduleTitle}</div>
-          <div style={{ fontFamily: "Inter, sans-serif", fontSize: 12, color: COLORS.dim, marginBottom: 12, lineHeight: 1.45 }}>{t.weekScheduleSub}</div>
-          {WEEKDAY_ORDER.map((wd) => {
-            const owner = days.find((x) => wdsOf(x).includes(wd)) || null;
-            const assign = (dayId) =>
-              setDays(
-                days.map((x) => {
-                  const cur = wdsOf(x).filter((w) => w !== wd);
-                  return { ...x, wd: undefined, wds: x.id === dayId ? [...cur, wd] : cur };
-                })
-              );
-            return (
-              <div key={wd} data-week-row={wd} style={{ display: "flex", alignItems: "center", gap: 10, padding: "7px 0", borderTop: `1px solid ${COLORS.border}` }}>
-                <span style={{ fontFamily: "Sora, sans-serif", fontSize: 12.5, fontWeight: 700, color: new Date().getDay() === wd ? COLORS.gold : COLORS.text, width: 38, flexShrink: 0 }}>{wdShort(wd, lang)}</span>
-                <div style={{ display: "flex", gap: 6, overflowX: "auto", flex: 1 }}>
-                  <span
-                    data-wd-rest
-                    onClick={() => assign(null)}
-                    style={{ flexShrink: 0, padding: "5px 11px", borderRadius: 999, fontFamily: "Sora, sans-serif", fontSize: 11.5, fontWeight: 600, cursor: "pointer", color: !owner ? COLORS.bg : COLORS.dim, background: !owner ? COLORS.dim : COLORS.raised, border: `1px solid ${!owner ? COLORS.dim : COLORS.border}` }}
-                  >
-                    {t.weekRest}
-                  </span>
-                  {days.map((x) => (
-                    <span
-                      key={x.id}
-                      data-wd-day={x.id}
-                      onClick={() => assign(x.id)}
-                      style={{ flexShrink: 0, padding: "5px 11px", borderRadius: 999, fontFamily: "Sora, sans-serif", fontSize: 11.5, fontWeight: 600, cursor: "pointer", whiteSpace: "nowrap", color: owner && owner.id === x.id ? COLORS.bg : COLORS.text, background: owner && owner.id === x.id ? COLORS.gold : COLORS.raised, border: `1px solid ${owner && owner.id === x.id ? COLORS.gold : COLORS.border}` }}
-                    >
-                      {x.name}
-                    </span>
-                  ))}
+      {/* 4. Pro Trainingstag: Name + Übungen */}
+      {selWds.length === 0 && <div style={{ fontFamily: "Inter, sans-serif", fontSize: 12.5, color: COLORS.dim, marginBottom: 16 }}>{t.pbPickDays}</div>}
+      {cards.map((d) => {
+        const w = wdsOf(d);
+        const head = !w.length ? t.pbOther : same && w.length > 1 ? t.pbEveryDay + " · " + w.sort((a, b) => WEEKDAY_ORDER.indexOf(a) - WEEKDAY_ORDER.indexOf(b)).map((x) => wdShort(x, lang)).join(", ") : w.map((x) => wdLong(x, lang)).join(", ");
+        return (
+          <div key={d.id} data-pb-day={d.id}><Card style={{ marginBottom: 12 }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
+              <span style={{ flex: 1, fontFamily: "Sora, sans-serif", fontSize: 14.5, fontWeight: 800, color: COLORS.gold }}>{head}</span>
+              {!w.length && <Trash2 size={15} color={COLORS.dim} onClick={() => setDays(days.filter((x) => x.id !== d.id))} style={{ cursor: "pointer" }} />}
+            </div>
+            <input data-pb-dayname value={d.name} onChange={(e) => patchDay(d.id, { name: e.target.value.slice(0, 40) })} placeholder={t.pbDayNamePh} style={{ width: "100%", boxSizing: "border-box", background: COLORS.raised, border: "1px solid " + COLORS.border, borderRadius: 10, padding: "9px 12px", color: COLORS.text, fontFamily: "Inter, sans-serif", fontSize: 13.5, marginBottom: 10, outline: "none" }} />
+            {d.exercises.length === 0 ? (
+              <div style={{ fontFamily: "Inter, sans-serif", fontSize: 12.5, color: COLORS.dim, marginBottom: 8 }}>{t.pbNoEx}</div>
+            ) : (
+              d.exercises.map((ex, i) => (
+                <div key={i} data-pb-ex style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 2px", borderTop: i ? "1px solid " + COLORS.border : "none" }}>
+                  <span style={{ width: 18, fontFamily: "Sora, sans-serif", fontSize: 12, fontWeight: 700, color: COLORS.dim }}>{i + 1}</span>
+                  <span style={{ flex: 1, fontFamily: "Inter, sans-serif", fontSize: 13.5, color: COLORS.text }}>{lang === "de" ? ex.nameDe : ex.name}</span>
+                  <X size={15} color={COLORS.dim} onClick={() => removeExercise(d.id, i)} style={{ cursor: "pointer", flexShrink: 0 }} />
                 </div>
-              </div>
-            );
-          })}
-        </Card>
-      )}
-
-      {days.length > 0 && days.every((d) => d.exercises.length === 0) && (
-        <div style={{ fontFamily: "Inter, sans-serif", fontSize: 12, color: COLORS.dim, marginBottom: 20 }}>{t.selectDayFirst}</div>
-      )}
+              ))
+            )}
+            <div data-pb-add onClick={() => { setSelectedDay(d.id); onOpenLibraryForDay(d.id); }} style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 6, marginTop: 8, padding: "9px 0", borderRadius: 10, background: COLORS.raised, cursor: "pointer", fontFamily: "Sora, sans-serif", fontSize: 13, fontWeight: 600, color: COLORS.gold }}>
+              <Plus size={14} /> {t.addExerciseToDay}
+            </div>
+          </Card></div>
+        );
+      })}
 
       <button
-        disabled={!name.trim() || days.length === 0}
+        data-pb-save
+        disabled={!canSave}
         onClick={() => {
-          onSave(name.trim());
+          // Leere Tagesnamen mit dem Wochentag füllen, leerer Planname mit "Mein Plan"
+          const filled = days.filter((d) => wdsOf(d).length || d.exercises.length).map((d) => (d.name.trim() ? d : { ...d, name: wdsOf(d).length === 1 ? wdLong(wdsOf(d)[0], lang) : name.trim() || t.pbDefaultName }));
+          setDays(filled);
+          const nm = name.trim() || t.pbDefaultName;
+          if (!name.trim()) setName(nm);
+          setTimeout(() => onSave(nm, filled), 0);
           setSaved(true);
           setTimeout(() => setSaved(false), 1200);
         }}
-        style={{ width: "100%", background: !name.trim() || days.length === 0 ? COLORS.raised : COLORS.gold, color: !name.trim() || days.length === 0 ? COLORS.dim : COLORS.bg, border: "none", borderRadius: 14, padding: "14px 18px", fontFamily: "Sora, sans-serif", fontWeight: 700, fontSize: 14, cursor: !name.trim() || days.length === 0 ? "default" : "pointer" }}
+        style={{ width: "100%", marginTop: 6, background: !canSave ? COLORS.raised : COLORS.gold, color: !canSave ? COLORS.dim : COLORS.bg, border: "none", borderRadius: 14, padding: "14px 18px", fontFamily: "Sora, sans-serif", fontWeight: 700, fontSize: 14, cursor: !canSave ? "default" : "pointer" }}
       >
         {saved ? t.planSaved : t.savePlan}
       </button>
@@ -15218,7 +15222,7 @@ export default function AsmarFitApp() {
   // clears this, not leaving the screen.
   const [activeWorkout, setActiveWorkout] = usePersisted("activeWorkout", null);
   const startOrResumeWorkout = (presetEntries) => {
-    setActiveWorkout((w) => w || { startedAt: Date.now(), entries: presetEntries || [] });
+    setActiveWorkout((w) => { if (w) return w; const n0 = Date.now(); return { startedAt: n0, pausedAt: n0, notStarted: true, entries: presetEntries || [] }; });
     setOverlay("workout");
   };
   const [customRecords, setCustomRecords] = usePersisted("customRecords", []);
@@ -16501,12 +16505,13 @@ export default function AsmarFitApp() {
         difficultyBias={difficultyBias}
         startedAt={activeWorkout?.startedAt || Date.now()}
         pausedAt={activeWorkout?.pausedAt || null}
+        notStarted={Boolean(activeWorkout?.notStarted)}
         pausedMs={activeWorkout?.pausedMs || 0}
         onTogglePause={() =>
           setActiveWorkout((w) => {
             if (!w) return w;
             const n = Date.now();
-            return w.pausedAt ? { ...w, pausedMs: (w.pausedMs || 0) + (n - w.pausedAt), pausedAt: null } : { ...w, pausedAt: n };
+            return w.pausedAt ? { ...w, pausedMs: (w.pausedMs || 0) + (n - w.pausedAt), pausedAt: null, notStarted: false } : { ...w, pausedAt: n };
           })
         }
         entries={activeWorkout?.entries || []}
@@ -16723,11 +16728,12 @@ export default function AsmarFitApp() {
           setLibraryReturnTo("planBuilder");
           setOverlay("exerciseLibrary");
         }}
-        onSave={(name) => {
+        onSave={(name, filledDays) => {
+          const pbDaysOut = filledDays || pbDays;
           setPlanName(name);
-          setPlanDays(pbDays);
+          setPlanDays(pbDaysOut);
           // Gewählte Wochentage des Plans in die Trainings-Erinnerungen übernehmen
-          const wds = [...new Set(pbDays.flatMap((d) => wdsOf(d)))];
+          const wds = [...new Set(pbDaysOut.flatMap((d) => wdsOf(d)))];
           if (wds.length) setNotif((n) => ({ ...n, days: wds }));
           setTimeout(() => {
             setOverlay(null);
