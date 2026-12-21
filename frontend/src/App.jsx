@@ -4172,7 +4172,7 @@ function WaterCard({ t, waterMl, goalMl, lastMl, onAdd, onUndo, onSaveGoal }) {
     <Card style={{ marginBottom: 12 }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-          <GlassWater size={17} color={COLORS.teal} />
+          <IconBubble icon={GlassWater} color="#06B6D4" size={36} />
           <span style={{ fontFamily: "var(--f-display)", fontSize: 15, fontWeight: 600, color: COLORS.text }}>{t.waterTitle}</span>
         </div>
         <span style={{ fontFamily: "var(--f-display)", fontSize: 13, fontWeight: 600, color: COLORS.text, whiteSpace: "nowrap" }}>
@@ -8540,9 +8540,7 @@ function StreakCard({ t, streak, history, onOpen }) {
   return (
     <Card onClick={onOpen} style={{ marginBottom: 12, cursor: "pointer" }}>
       <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-        <div style={{ flexShrink: 0, minWidth: 52 }}>
-          <SproutMascot mood={mood} size={52} />
-        </div>
+        <IconBubble icon={streak.current > 0 ? Flame : CalendarDays} color={streak.current > 0 ? "#F5A524" : "#2585FF"} size={48} />
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ fontFamily: "var(--f-display)", fontSize: 15, fontWeight: 700, color: COLORS.text }}>
             {streak.current > 0 ? streak.current + " " + t.streakDaysLabel : t.historyTitle}
@@ -9811,7 +9809,7 @@ function StepsCard({ t, steps, source, weightKg, goal, onSaveGoal, onConnect, on
     <Card style={{ marginBottom: 12 }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-          <Footprints size={17} color={COLORS.gold} />
+          <IconBubble icon={Footprints} color="#22A06B" size={36} />
           <span style={{ fontFamily: "var(--f-display)", fontSize: 15, fontWeight: 600, color: COLORS.text }}>{t.stepsTitle}</span>
         </div>
         <span style={{ fontFamily: "var(--f-display)", fontSize: 13, fontWeight: 600, color: COLORS.text, whiteSpace: "nowrap" }}>
