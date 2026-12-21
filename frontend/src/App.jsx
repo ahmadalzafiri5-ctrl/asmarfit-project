@@ -5892,15 +5892,25 @@ function ExerciseGif({ src, title, corner, t }) {
 }
 
 const QUICK_ICONS = { seven: Zap, hiit: Flame, core: Target, legs: Footprints };
-function QuickIcon({ k, size }) {
-  const I = QUICK_ICONS[k] || Timer;
-  return <I size={size} color={COLORS.text} strokeWidth={1.8} />;
+function IconBubble({ icon: I, color = "var(--c-gold)", size = 40 }) {
+  return (
+    <div style={{ width: size, height: size, borderRadius: "50%", background: `color-mix(in srgb, ${color} 14%, transparent)`, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+      <I size={Math.round(size * 0.5)} color={color} />
+    </div>
+  );
 }
 
-function TrainTile({ icon: Icon, label, onClick }) {
+const QUICK_COLORS = ["#F5A524", "#E8463E", "#2585FF", "#22A06B", "#8B5CF6", "#06B6D4"];
+function QuickIcon({ k, size }) {
+  const I = QUICK_ICONS[k] || Timer;
+  const i = Math.max(0, QUICK_PRESETS.findIndex((p) => p.key === k));
+  return <IconBubble icon={I} color={QUICK_COLORS[i % QUICK_COLORS.length]} size={Math.round(size * 1.8)} />;
+}
+
+function TrainTile({ icon: Icon, label, onClick, color }) {
   return (
     <Card onClick={onClick} style={{ cursor: "pointer", padding: "14px 8px 12px", display: "flex", flexDirection: "column", alignItems: "center", gap: 8, textAlign: "center" }}>
-      <Icon size={22} color={COLORS.text} strokeWidth={1.8} />
+      <IconBubble icon={Icon} color={color} size={44} />
       <div style={{ fontFamily: "var(--f-display)", fontSize: 12, fontWeight: 700, color: COLORS.text, lineHeight: 1.2, overflowWrap: "anywhere" }}>{label}</div>
     </Card>
   );
@@ -6036,7 +6046,7 @@ function TrainingScreen({ t, lang, planName, planDays = [], personalBests, worko
       <QuickWorkoutCards t={t} onOpen={onOpenQuick} />
 
       <div data-train-library><Card onClick={onOpenLibrary} style={{ cursor: "pointer", marginBottom: 12, display: "flex", alignItems: "center", gap: 14, padding: "14px 16px" }}>
-        <div style={{ width: 40, height: 40, borderRadius: 12, background: "#0b0c0e", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+        <div style={{ width: 44, height: 44, borderRadius: "50%", background: "#0b0c0e", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
           <BodyIcon primary={["chest", "biceps", "quads"]} width={16} />
         </div>
         <div style={{ flex: 1, minWidth: 0 }}>
@@ -6046,8 +6056,8 @@ function TrainingScreen({ t, lang, planName, planDays = [], personalBests, worko
         <ChevronLeft size={16} color={COLORS.dim} style={{ transform: "rotate(180deg)", flexShrink: 0 }} />
       </Card></div>
       <div data-train-tiles style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, marginBottom: 20 }}>
-        <TrainTile icon={Trophy} label={t.recordsTitle} onClick={onOpenRecords} />
-        <TrainTile icon={Users} label={t.friendsTitle} onClick={onOpenFriends} />
+        <TrainTile icon={Trophy} color="#F5A524" label={t.recordsTitle} onClick={onOpenRecords} />
+        <TrainTile icon={Users} color="#8B5CF6" label={t.friendsTitle} onClick={onOpenFriends} />
       </div>
 
       {/* Abgeschlossene Trainings direkt im Training-Tab sichtbar — Wunsch 21.11. */}
@@ -6121,13 +6131,13 @@ function TrainingScreen({ t, lang, planName, planDays = [], personalBests, worko
 
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
         <Card>
-          <Timer size={17} color={COLORS.teal} />
-          <div style={{ fontFamily: "var(--f-display)", fontSize: 20, fontWeight: 700, color: COLORS.text, marginTop: 8 }}>{formatDuration(avgSessionSec)}</div>
+          <IconBubble icon={Timer} color="#22A06B" size={38} />
+          <div style={{ fontFamily: "var(--f-display)", fontSize: 20, fontWeight: 800, color: COLORS.text, marginTop: 10 }}>{formatDuration(avgSessionSec)}</div>
           <div style={{ fontFamily: "var(--f-text)", fontSize: 12, color: COLORS.dim, marginTop: 2 }}>{t.avgSession}</div>
         </Card>
         <Card>
-          <Flame size={17} color={COLORS.coral} />
-          <div style={{ fontFamily: "var(--f-display)", fontSize: 20, fontWeight: 700, color: COLORS.text, marginTop: 8 }}>{totalVolume} kg</div>
+          <IconBubble icon={Flame} color="#F5A524" size={38} />
+          <div style={{ fontFamily: "var(--f-display)", fontSize: 20, fontWeight: 800, color: COLORS.text, marginTop: 10 }}>{totalVolume} kg</div>
           <div style={{ fontFamily: "var(--f-text)", fontSize: 12, color: COLORS.dim, marginTop: 2 }}>{t.volume}</div>
         </Card>
       </div>
@@ -6395,7 +6405,7 @@ function ProgressScreen({ t, lang, weightLog, workoutHistory, onAddWeight, onDel
 
       <Card style={{ marginBottom: 16 }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 10 }}>
-          <span style={{ fontFamily: "var(--f-display)", fontSize: 15, fontWeight: 600, color: COLORS.text }}>{t.weightTrend}</span>
+          <span style={{ display: "flex", alignItems: "center", gap: 10, fontFamily: "var(--f-display)", fontSize: 16, fontWeight: 700, color: COLORS.text }}><IconBubble icon={Scale} color="#2585FF" size={34} />{t.weightTrend}</span>
           {latest !== null && (
             <span style={{ fontFamily: "var(--f-display)", fontSize: 18, fontWeight: 700, color: COLORS.teal }}>
               {latest} <span style={{ fontSize: 12, color: COLORS.dim, fontWeight: 400 }}>kg</span>
@@ -6437,7 +6447,7 @@ function ProgressScreen({ t, lang, weightLog, workoutHistory, onAddWeight, onDel
 
       <Card style={{ marginBottom: 16 }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 10 }}>
-          <span style={{ fontFamily: "var(--f-display)", fontSize: 15, fontWeight: 600, color: COLORS.text }}>{t.exerciseProgress}</span>
+          <span style={{ display: "flex", alignItems: "center", gap: 10, fontFamily: "var(--f-display)", fontSize: 16, fontWeight: 700, color: COLORS.text }}><IconBubble icon={TrendingUp} color="#22A06B" size={34} />{t.exerciseProgress}</span>
           {exBest !== null && (
             <span style={{ fontFamily: "var(--f-display)", fontSize: 18, fontWeight: 700, color: COLORS.gold }}>
               {exBest} <span style={{ fontSize: 12, color: COLORS.dim, fontWeight: 400 }}>kg</span>
@@ -6470,7 +6480,7 @@ function ProgressScreen({ t, lang, weightLog, workoutHistory, onAddWeight, onDel
 
       <Card>
         <div style={{ marginBottom: 12 }}>
-          <span style={{ fontFamily: "var(--f-display)", fontSize: 15, fontWeight: 600, color: COLORS.text }}>{t.photoCompare}</span>
+          <span style={{ display: "flex", alignItems: "center", gap: 10, fontFamily: "var(--f-display)", fontSize: 16, fontWeight: 700, color: COLORS.text }}><IconBubble icon={Camera} color="#8B5CF6" size={34} />{t.photoCompare}</span>
         </div>
         <input ref={cameraRef} type="file" accept="image/*" capture="environment" onChange={pickPhoto} style={{ display: "none" }} />
         <input ref={galleryRef} type="file" accept="image/*" onChange={pickPhoto} style={{ display: "none" }} />
@@ -13327,8 +13337,8 @@ function PhaseCard({ t, premium = false, onUpsell = () => {}, phase, onSave, wei
     return (
       <Card data-phase-setup style={{ marginBottom: 16 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 10 }}>
-          <Star size={15} color={COLORS.gold} />
-          <span style={{ fontFamily: "var(--f-display)", fontSize: 14.5, fontWeight: 700, color: COLORS.text }}>{t.phaseTitle}</span>
+          <IconBubble icon={Target} color="#E8463E" size={34} />
+          <span style={{ fontFamily: "var(--f-display)", fontSize: 16, fontWeight: 700, color: COLORS.text }}>{t.phaseTitle}</span>
         </div>
         <div style={{ display: "flex", gap: 8, marginBottom: 12, flexWrap: "wrap" }}>
           {["cut", "bulk", "maint"].map((k) => (
