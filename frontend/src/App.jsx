@@ -114,6 +114,7 @@ import {
   Soup,
   Salad,
   Apple,
+  HeartPulse,
 } from "lucide-react";
 
 /* ---------------------------------------------------------
@@ -6070,9 +6071,10 @@ function TrainingScreen({ t, lang, planName, planDays = [], personalBests, worko
           <Card style={{ padding: 4, marginBottom: 18 }}>
             {workoutHistory.slice(-6).reverse().map((w, i, arr) => (
               <div key={w.dateISO + i} data-hist-row onClick={() => setOpenHist(openHist === w.dateISO ? null : w.dateISO)} style={{ cursor: "pointer", padding: "12px 12px", borderBottom: i < arr.length - 1 ? `1px solid ${COLORS.border}` : "none" }}>
-              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
-                <div style={{ minWidth: 0 }}>
-                  <div style={{ fontFamily: "var(--f-display)", fontSize: 13.5, fontWeight: 600, color: COLORS.text }}>
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
+                <IconBubble icon={w.imported ? HeartPulse : Dumbbell} color={w.imported ? "#E8463E" : "#2585FF"} size={40} />
+                <div style={{ minWidth: 0, flex: 1 }}>
+                  <div style={{ fontFamily: "var(--f-display)", fontSize: 14.5, fontWeight: 700, color: COLORS.text }}>
                     {new Date(w.dateISO).toLocaleDateString(localeOf(lang), { weekday: "short", day: "numeric", month: "short" })}
                     {w.imported ? " · " + (w.source || "Health") : ""}
                   </div>
