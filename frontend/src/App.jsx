@@ -110,6 +110,10 @@ import {
   Utensils,
   Zap,
   BarChart3,
+  Coffee,
+  Soup,
+  Salad,
+  Apple,
 } from "lucide-react";
 
 /* ---------------------------------------------------------
@@ -5207,30 +5211,45 @@ function NutritionScreen({ t, lang, meals, macroTargets, myMeals, cheats, histor
       </div>
 
       {copied && <div style={{ textAlign: "center", marginBottom: 12, fontFamily: "var(--f-display)", fontSize: 12.5, fontWeight: 600, color: COLORS.gold }}>✓ {t.copiedToast}</div>}
-      <Card style={{ marginBottom: 14 }}>
+      <Card data-nutri-summary style={{ marginBottom: 14, padding: "20px 16px 16px" }}>
         {(() => {
           const eaten = Math.round(sumMeals(viewMeals, "kcal"));
           const over = kcalGoal > 0 && eaten > kcalGoal;
-          return (
-            <div data-kcal-head style={{ marginBottom: 16 }}>
-              <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 8 }}>
-                <div>
-                  <span style={{ fontFamily: "var(--f-display)", fontSize: 26, fontWeight: 700, color: COLORS.text }}>{eaten}</span>
-                  <span style={{ fontFamily: "var(--f-text)", fontSize: 13, color: COLORS.dim }}> {kcalGoal > 0 ? t.ofKcal.replace("{n}", kcalGoal) : "kcal"}</span>
-                </div>
-                {kcalGoal > 0 && <span style={{ fontFamily: "var(--f-text)", fontSize: 12.5, fontWeight: 600, color: over ? COLORS.coral : COLORS.teal }}>{over ? t.kcalOverN.replace("{n}", eaten - kcalGoal) : t.kcalLeftN.replace("{n}", kcalGoal - eaten)}</span>}
+          const side = (val, label) => (
+            <div style={{ textAlign: "center", minWidth: 64 }}>
+              <div style={{ fontFamily: "var(--f-display)", fontSize: 20, fontWeight: 800, color: COLORS.text, fontVariantNumeric: "tabular-nums" }}>{val}</div>
+              <div style={{ fontFamily: "var(--f-text)", fontSize: 12.5, fontWeight: 600, color: COLORS.dim, marginTop: 2 }}>{label}</div>
+            </div>
+          );
+          const macro = (label, v, target, color) => (
+            <div style={{ flex: 1, minWidth: 0, textAlign: "center" }}>
+              <div style={{ fontFamily: "var(--f-display)", fontSize: 13, fontWeight: 700, color: COLORS.text }}>{label}</div>
+              <div style={{ height: 6, borderRadius: 99, background: COLORS.raised, margin: "7px 6px 6px", overflow: "hidden" }}>
+                <div style={{ width: Math.min(target ? (v / target) * 100 : 0, 100) + "%", height: "100%", borderRadius: 99, background: color }} />
               </div>
-              {kcalGoal > 0 && (
-                <div style={{ height: 6, borderRadius: 3, background: COLORS.raised, overflow: "hidden", marginTop: 8 }}>
-                  <div style={{ height: "100%", width: Math.min(100, (eaten / kcalGoal) * 100) + "%", background: over ? COLORS.coral : COLORS.gold, borderRadius: 3, transition: "width .6s ease" }} />
-                </div>
-              )}
+              <div style={{ fontFamily: "var(--f-text)", fontSize: 12, fontWeight: 600, color: COLORS.dim, fontVariantNumeric: "tabular-nums" }}>{Math.round(v)} / {target} g</div>
+            </div>
+          );
+          return (
+            <div data-kcal-head style={{ marginBottom: 12 }}>
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+                {side(eaten, t.eatenLabel)}
+                <Ring pct={kcalGoal ? (eaten / kcalGoal) * 100 : 0} size={140} stroke={12}>
+                  <div style={{ textAlign: "center" }}>
+                    <div style={{ fontFamily: "var(--f-display)", fontSize: 28, fontWeight: 800, color: over ? COLORS.coral : COLORS.text, lineHeight: 1, fontVariantNumeric: "tabular-nums" }}>{kcalGoal > 0 ? Math.abs(kcalGoal - eaten) : eaten}</div>
+                    <div style={{ fontFamily: "var(--f-text)", fontSize: 12, fontWeight: 600, color: COLORS.dim, marginTop: 5 }}>{kcalGoal > 0 ? (over ? t.kcalOverN.replace("{n}", "").trim() || "kcal" : "kcal " + t.kcalLeft) : "kcal"}</div>
+                  </div>
+                </Ring>
+                {side(kcalGoal, t.goalLabel)}
+              </div>
+              <div style={{ display: "flex", gap: 6, marginTop: 18 }}>
+                {macro(t.carbs, sumMeals(viewMeals, "carbs"), macroTargets.carbs, COLORS.gold)}
+                {macro(t.protein, sumMeals(viewMeals, "protein"), macroTargets.protein, COLORS.teal)}
+                {macro(t.fat, sumMeals(viewMeals, "fat"), macroTargets.fat, "#F5A524")}
+              </div>
             </div>
           );
         })()}
-        <MacroBar label={t.protein} value={sumMeals(viewMeals, "protein")} target={macroTargets.protein} color={COLORS.teal} />
-        <MacroBar label={t.carbs} value={sumMeals(viewMeals, "carbs")} target={macroTargets.carbs} color={COLORS.gold} />
-        <MacroBar label={t.fat} value={sumMeals(viewMeals, "fat")} target={macroTargets.fat} color={COLORS.coral} />
         <LightBar t={t} items={Object.values(viewMeals).flat()} />
         {(() => {
           const fiber = sumMeals(viewMeals, "fiber");
@@ -5259,7 +5278,7 @@ function NutritionScreen({ t, lang, meals, macroTargets, myMeals, cheats, histor
           <div data-tools style={{ display: "flex", gap: 10, overflowX: "auto", margin: "0 -20px 14px", padding: "0 20px 4px" }}>
             {tools.map((x) => (
               <div key={x.k} {...(x.attr ? { [x.attr]: true } : {})} data-tool={x.k} onClick={x.onClick} style={{ flex: "0 0 auto", width: 96, minHeight: 92, boxSizing: "border-box", display: "flex", flexDirection: "column", alignItems: "flex-start", justifyContent: "space-between", gap: 6, padding: "11px 11px 10px", borderRadius: 16, background: x.active ? COLORS.goldSoft : COLORS.surface, border: "1px solid " + (x.active ? COLORS.gold : COLORS.border), cursor: "pointer" }}>
-                <x.icon size={22} color={x.active ? COLORS.gold : COLORS.text} strokeWidth={1.8} />
+                <div style={{ width: 38, height: 38, borderRadius: "50%", background: COLORS.goldSoft, display: "flex", alignItems: "center", justifyContent: "center" }}><x.icon size={20} color={COLORS.gold} /></div>
                 <div>
                   <div style={{ fontFamily: "var(--f-display)", fontSize: 12, fontWeight: 700, color: COLORS.text, lineHeight: 1.2 }}>{x.label}</div>
                   {x.sub && <div style={{ fontFamily: "var(--f-text)", fontSize: 10.5, color: COLORS.dim, marginTop: 2, lineHeight: 1.25 }}>{x.sub}</div>}
@@ -5364,7 +5383,12 @@ function NutritionScreen({ t, lang, meals, macroTargets, myMeals, cheats, histor
                 </span>
               </div>
               <Card style={{ padding: 4 }}>
-                <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "10px 10px 10px 12px", borderBottom: items.length ? `1px solid ${COLORS.border}` : "none" }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "10px 10px 10px 10px", borderBottom: items.length ? `1px solid ${COLORS.border}` : "none" }}>
+                  {(() => {
+                    const mi = { breakfast: [Coffee, "#F5A524"], lunch: [Soup, "#22A06B"], dinner: [Salad, "#2585FF"], snacks: [Apple, "#E8463E"] }[m.key] || [Utensils, COLORS.gold];
+                    const Ic = mi[0];
+                    return <div style={{ width: 44, height: 44, borderRadius: "50%", background: `color-mix(in srgb, ${mi[1]} 14%, transparent)`, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}><Ic size={22} color={mi[1]} /></div>;
+                  })()}
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ fontFamily: "var(--f-display)", fontSize: 16, fontWeight: 700, color: COLORS.text }}>{m.label}</div>
                     <div style={{ fontFamily: "var(--f-text)", fontSize: 12.5, fontWeight: 600, color: COLORS.dim, marginTop: 2, fontVariantNumeric: "tabular-nums" }}>

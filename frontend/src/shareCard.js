@@ -44,11 +44,11 @@ function fitText(ctx, text, maxWidth, startPx, family) {
 
 function footer(ctx, accent) {
   ctx.fillStyle = accent;
-  ctx.font = "700 44px Sora, Inter, sans-serif";
+  ctx.font = "700 44px Nunito, ui-rounded, sans-serif";
   ctx.textAlign = "left";
   ctx.fillText("ASFIT", 72, H - 80);
   ctx.fillStyle = "#8a9099";
-  ctx.font = "400 30px Inter, sans-serif";
+  ctx.font = "400 30px Nunito, ui-rounded, sans-serif";
   ctx.textAlign = "right";
   ctx.fillText("asmarfit-project.onrender.com", W - 72, H - 80);
 }
@@ -58,11 +58,11 @@ function statBox(ctx, x, y, w, label, value, accent) {
   ctx.fillStyle = "rgba(255,255,255,0.06)";
   ctx.fill();
   ctx.fillStyle = "#ffffff";
-  ctx.font = "700 72px Sora, Inter, sans-serif";
+  ctx.font = "700 72px Nunito, ui-rounded, sans-serif";
   ctx.textAlign = "left";
   ctx.fillText(value, x + 36, y + 96);
   ctx.fillStyle = "#9aa3ac";
-  ctx.font = "400 32px Inter, sans-serif";
+  ctx.font = "400 32px Nunito, ui-rounded, sans-serif";
   ctx.fillText(label, x + 36, y + 150);
   void accent;
 }
@@ -71,11 +71,11 @@ function statBox(ctx, x, y, w, label, value, accent) {
 function drawWorkout(ctx, d, accent) {
   base(ctx, accent);
   ctx.fillStyle = "#9aa3ac";
-  ctx.font = "400 34px Inter, sans-serif";
+  ctx.font = "400 34px Nunito, ui-rounded, sans-serif";
   ctx.textAlign = "left";
   ctx.fillText(d.date, 72, 140);
   ctx.fillStyle = "#ffffff";
-  fitText(ctx, d.title, W - 144, 84, "Sora, Inter, sans-serif");
+  fitText(ctx, d.title, W - 144, 84, "Nunito, ui-rounded, sans-serif");
   ctx.fillText(d.title, 72, 250);
   statBox(ctx, 72, 340, (W - 180) / 2, d.durationLabel, d.duration, accent);
   statBox(ctx, 72 + (W - 180) / 2 + 36, 340, (W - 180) / 2, d.volumeLabel, d.volume, accent);
@@ -83,7 +83,7 @@ function drawWorkout(ctx, d, accent) {
   let y = d.kcal ? 850 : 640;
   if (d.records && d.records.length) {
     ctx.fillStyle = accent;
-    ctx.font = "700 40px Sora, Inter, sans-serif";
+    ctx.font = "700 40px Nunito, ui-rounded, sans-serif";
     ctx.fillText(d.recordsLabel, 72, y);
     y += 36;
     for (const r of d.records.slice(0, 4)) {
@@ -91,11 +91,11 @@ function drawWorkout(ctx, d, accent) {
       ctx.fillStyle = "rgba(255,255,255,0.06)";
       ctx.fill();
       ctx.fillStyle = "#ffffff";
-      ctx.font = "600 40px Inter, sans-serif";
+      ctx.font = "600 40px Nunito, ui-rounded, sans-serif";
       ctx.textAlign = "left";
       ctx.fillText("🏆 " + r.name, 100, y + 66);
       ctx.fillStyle = accent;
-      ctx.font = "800 44px Sora, Inter, sans-serif";
+      ctx.font = "800 44px Nunito, ui-rounded, sans-serif";
       ctx.textAlign = "right";
       ctx.fillText(r.value, W - 108, y + 68);
       ctx.textAlign = "left";
@@ -109,19 +109,19 @@ function drawWorkout(ctx, d, accent) {
 function drawDay(ctx, d, accent) {
   base(ctx, accent);
   ctx.fillStyle = "#9aa3ac";
-  ctx.font = "400 34px Inter, sans-serif";
+  ctx.font = "400 34px Nunito, ui-rounded, sans-serif";
   ctx.textAlign = "left";
   ctx.fillText(d.date, 72, 140);
   ctx.fillStyle = "#ffffff";
-  fitText(ctx, d.title, W - 144, 84, "Sora, Inter, sans-serif");
+  fitText(ctx, d.title, W - 144, 84, "Nunito, ui-rounded, sans-serif");
   ctx.fillText(d.title, 72, 250);
   // grosse kcal-Zahl
   ctx.fillStyle = accent;
-  ctx.font = "800 190px Sora, Inter, sans-serif";
+  ctx.font = "800 190px Nunito, ui-rounded, sans-serif";
   ctx.textAlign = "center";
   ctx.fillText(String(d.kcal), W / 2, 580);
   ctx.fillStyle = "#9aa3ac";
-  ctx.font = "400 40px Inter, sans-serif";
+  ctx.font = "400 40px Nunito, ui-rounded, sans-serif";
   ctx.fillText(d.kcalLabel, W / 2, 650);
   // Makros als drei Boxen
   const bw = (W - 144 - 64) / 3;
@@ -135,11 +135,11 @@ function drawDay(ctx, d, accent) {
 function drawWeek(ctx, d, accent) {
   base(ctx, accent);
   ctx.fillStyle = "#9aa3ac";
-  ctx.font = "400 34px Inter, sans-serif";
+  ctx.font = "400 34px Nunito, ui-rounded, sans-serif";
   ctx.textAlign = "left";
   ctx.fillText(d.date, 72, 140);
   ctx.fillStyle = "#ffffff";
-  fitText(ctx, d.title, W - 144, 84, "Sora, Inter, sans-serif");
+  fitText(ctx, d.title, W - 144, 84, "Nunito, ui-rounded, sans-serif");
   ctx.fillText(d.title, 72, 250);
   let y = 380;
   for (const l of (d.lines || []).slice(0, 6)) {
@@ -147,11 +147,11 @@ function drawWeek(ctx, d, accent) {
     ctx.fillStyle = "rgba(255,255,255,0.06)";
     ctx.fill();
     ctx.fillStyle = "#cfd5db";
-    ctx.font = "500 38px Inter, sans-serif";
+    ctx.font = "500 38px Nunito, ui-rounded, sans-serif";
     ctx.textAlign = "left";
     ctx.fillText(l.label, 104, y + 80);
     ctx.fillStyle = accent;
-    ctx.font = "800 48px Sora, Inter, sans-serif";
+    ctx.font = "800 48px Nunito, ui-rounded, sans-serif";
     ctx.textAlign = "right";
     ctx.fillText(String(l.value), W - 108, y + 82);
     ctx.textAlign = "left";
