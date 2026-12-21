@@ -196,8 +196,8 @@ const THEMES = {
 
 // Design-System v2: neutrale Grautöne nach iOS-Vorbild (systemBackground / secondarySystemBackground),
 // damit nur der eine Akzent farbig ist. Gilt für alle Themen.
-const NEUTRAL_DARK = { bg: "#0B0B0D", surface: "#1C1C1F", raised: "#2A2A2E", border: "rgba(255,255,255,0.07)", text: "#F2F2F5", dim: "#8E8E95", teal: "#30D158" };
-const NEUTRAL_LIGHT = { bg: "#F2F2F6", surface: "#FFFFFF", raised: "#EDEDF0", border: "rgba(0,0,0,0.07)", text: "#1C1C1E", dim: "#6C6C72", teal: "#248A3D" };
+const NEUTRAL_DARK = { bg: "#0B0B0D", surface: "#1C1C1F", raised: "#2A2A2E", border: "rgba(255,255,255,0.07)", text: "#F2F2F5", dim: "#8E8E95", teal: "#30D158", cardShadow: "none" };
+const NEUTRAL_LIGHT = { bg: "#F3F4F8", surface: "#FFFFFF", raised: "#EEF0F5", border: "rgba(20,28,60,0.06)", text: "#16192B", dim: "#7A7F93", teal: "#22A06B", cardShadow: "0 2px 14px rgba(22,28,58,0.06)" };
 
 // One colour per section (bottom tab) so you always see where you are.
 // home = theme accent (null -> --c-gold); the others are fixed and chosen for
@@ -229,7 +229,7 @@ function applySection(tabKey = currentSection) {
 // localStorage (asfit.appearance: light / dark / system) always wins.
 let themeMode = "dark";
 try {
-  themeMode = JSON.parse(localStorage.getItem("asfit.appearance") || "\"dark\"");
+  themeMode = JSON.parse(localStorage.getItem("asfit.appearance") || "\"light\"");
 } catch {
   themeMode = "dark";
 }
@@ -3440,7 +3440,7 @@ function MacroBar({ label, value, target, color }) {
 
 function Card({ children, style, onClick }) {
   return (
-    <div onClick={onClick} style={{ background: COLORS.surface, border: `1px solid ${COLORS.border}`, borderRadius: 16, padding: 16, ...style }}>
+    <div onClick={onClick} style={{ background: COLORS.surface, border: `1px solid ${COLORS.border}`, borderRadius: 20, padding: 16, boxShadow: "var(--c-cardShadow)", ...style }}>
       {children}
     </div>
   );
@@ -4971,33 +4971,44 @@ function HomeScreen({ trainingActive = false, planLabel = "", t, profile, meals,
         </div>
       </div>
 
-      <Card style={{ marginBottom: 14, padding: "18px 16px 14px" }}>
-        {/* Auf schmalen Handys (z. B. 320 px) kleinerer Ring, sonst werden "Protein"/"Carbs" abgeschnitten */}
-        <div style={{ display: "flex", alignItems: "center", gap: typeof window !== "undefined" && window.innerWidth < 360 ? 10 : 16 }}>
-          <Ring pct={kcalGoal ? (kcalEaten / (kcalGoal + kcalBurned)) * 100 : 0} size={typeof window !== "undefined" && window.innerWidth < 360 ? 104 : 132} stroke={typeof window !== "undefined" && window.innerWidth < 360 ? 9 : 11}>
-            <div style={{ textAlign: "center" }}>
-              <div style={{ fontFamily: "var(--f-display)", fontSize: 22, fontWeight: 700, color: COLORS.text, lineHeight: 1 }}>{Math.max(kcalGoal + kcalBurned - kcalEaten, 0)}</div>
-              <div style={{ fontFamily: "var(--f-text)", fontSize: 10, color: COLORS.dim, marginTop: 4 }}>kcal {t.kcalLeft}</div>
+      <Card data-home-summary style={{ marginBottom: 14, padding: "20px 16px 18px" }}>
+        {(() => {
+          const narrow = typeof window !== "undefined" && window.innerWidth < 360;
+          const side = (val, label) => (
+            <div style={{ textAlign: "center", minWidth: 64 }}>
+              <div style={{ fontFamily: "var(--f-display)", fontSize: 20, fontWeight: 800, color: COLORS.text, fontVariantNumeric: "tabular-nums" }}>{val}</div>
+              <div style={{ fontFamily: "var(--f-text)", fontSize: 12.5, fontWeight: 600, color: COLORS.dim, marginTop: 2 }}>{label}</div>
             </div>
-          </Ring>
-          <div style={{ flex: 1, minWidth: 0 }}>
-            <MacroBar label={t.protein} value={proteinEaten} target={profile.macroTargets.protein} color={COLORS.teal} />
-            <MacroBar label={t.carbs} value={carbsEaten} target={profile.macroTargets.carbs} color={COLORS.gold} />
-            <MacroBar label={t.fat} value={fatEaten} target={profile.macroTargets.fat} color={COLORS.coral} />
-          </div>
-        </div>
-        <div style={{ display: "flex", justifyContent: "space-around", marginTop: 6, paddingTop: 12, borderTop: "1px solid " + COLORS.border, fontFamily: "var(--f-text)", fontSize: 12, color: COLORS.dim }}>
-          {[
-            [t.eatenLabel, kcalEaten],
-            [t.burnedLabel, kcalBurned],
-            [t.goalLabel, kcalGoal],
-          ].map(([label, val]) => (
-            <div key={label} style={{ textAlign: "center" }}>
-              <div style={{ fontFamily: "var(--f-display)", fontSize: 15, fontWeight: 700, color: COLORS.text }}>{val}</div>
-              {label}
+          );
+          const macro = (label, v, target, color) => (
+            <div style={{ flex: 1, minWidth: 0, textAlign: "center" }}>
+              <div style={{ fontFamily: "var(--f-display)", fontSize: 13, fontWeight: 700, color: COLORS.text }}>{label}</div>
+              <div style={{ height: 6, borderRadius: 99, background: COLORS.raised, margin: "7px 6px 6px", overflow: "hidden" }}>
+                <div style={{ width: Math.min(target ? (v / target) * 100 : 0, 100) + "%", height: "100%", borderRadius: 99, background: color }} />
+              </div>
+              <div style={{ fontFamily: "var(--f-text)", fontSize: 12, fontWeight: 600, color: COLORS.dim, fontVariantNumeric: "tabular-nums" }}>{Math.round(v)} / {target} g</div>
             </div>
-          ))}
-        </div>
+          );
+          return (
+            <>
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+                {side(kcalEaten, t.eatenLabel)}
+                <Ring pct={kcalGoal ? (kcalEaten / (kcalGoal + kcalBurned)) * 100 : 0} size={narrow ? 120 : 148} stroke={narrow ? 10 : 12}>
+                  <div style={{ textAlign: "center" }}>
+                    <div style={{ fontFamily: "var(--f-display)", fontSize: narrow ? 26 : 30, fontWeight: 800, color: COLORS.text, lineHeight: 1, fontVariantNumeric: "tabular-nums" }}>{Math.max(kcalGoal + kcalBurned - kcalEaten, 0)}</div>
+                    <div style={{ fontFamily: "var(--f-text)", fontSize: 12, fontWeight: 600, color: COLORS.dim, marginTop: 5 }}>kcal {t.kcalLeft}</div>
+                  </div>
+                </Ring>
+                {side(kcalBurned, t.burnedLabel)}
+              </div>
+              <div style={{ display: "flex", gap: 6, marginTop: 18 }}>
+                {macro(t.carbs, carbsEaten, profile.macroTargets.carbs, COLORS.gold)}
+                {macro(t.protein, proteinEaten, profile.macroTargets.protein, COLORS.teal)}
+                {macro(t.fat, fatEaten, profile.macroTargets.fat, "#F5A524")}
+              </div>
+            </>
+          );
+        })()}
         {/* Protein prominent: der eine Makro-Wert, der fuers Ziel am meisten zaehlt */}
         {profile.macroTargets.protein > 0 && proteinEaten < profile.macroTargets.protein && (
           <div data-protein-left style={{ marginTop: 12, display: "flex", alignItems: "center", justifyContent: "center", gap: 8, background: "color-mix(in srgb, var(--c-teal) 12%, transparent)", border: "1px solid " + COLORS.teal, borderRadius: 12, padding: "9px 12px", fontFamily: "var(--f-display)", fontSize: 13.5, fontWeight: 700, color: COLORS.teal }}>
@@ -5331,9 +5342,8 @@ function NutritionScreen({ t, lang, meals, macroTargets, myMeals, cheats, histor
           const kcal = items.reduce((s, it) => s + it.kcal, 0);
           if (!isToday && items.length === 0) return null;
           return (
-            <div key={m.key} style={{ marginBottom: 18 }}>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 8 }}>
-                <span style={{ fontFamily: "var(--f-display)", fontSize: 15, fontWeight: 600, color: COLORS.text }}>{m.label}</span>
+            <div key={m.key} data-meal={m.key} style={{ marginBottom: 12 }}>
+              <div style={{ display: "flex", justifyContent: "flex-end", alignItems: "baseline", marginBottom: 4, minHeight: 0 }}>
                 <span style={{ fontFamily: "var(--f-text)", fontSize: 12.5, color: COLORS.dim }}>
                   {(() => {
                     // today: offer yesterday's same meal while this one is still empty;
@@ -5346,7 +5356,6 @@ function NutritionScreen({ t, lang, meals, macroTargets, myMeals, cheats, histor
                       </span>
                     ) : null;
                   })()}
-                  {kcal > 0 ? `${kcal} kcal` : ""}
                   {items.length > 0 && (
                     <span onClick={() => onShare({ t: "meal", title: m.label, slot: m.key, f: items.map(shFoodOut) }, m.label)} title={t.shareButton} style={{ marginLeft: 10, cursor: "pointer", color: COLORS.gold, display: "inline-flex", verticalAlign: "middle" }}>
                       <Share2 size={14} />
@@ -5355,8 +5364,21 @@ function NutritionScreen({ t, lang, meals, macroTargets, myMeals, cheats, histor
                 </span>
               </div>
               <Card style={{ padding: 4 }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "10px 10px 10px 12px", borderBottom: items.length ? `1px solid ${COLORS.border}` : "none" }}>
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div style={{ fontFamily: "var(--f-display)", fontSize: 16, fontWeight: 700, color: COLORS.text }}>{m.label}</div>
+                    <div style={{ fontFamily: "var(--f-text)", fontSize: 12.5, fontWeight: 600, color: COLORS.dim, marginTop: 2, fontVariantNumeric: "tabular-nums" }}>
+                      {kcalGoal > 0 ? kcal + " / " + Math.round((kcalGoal * ({ breakfast: 0.25, lunch: 0.35, dinner: 0.3, snacks: 0.1 }[m.key] || 0.25)) / 10) * 10 + " kcal" : kcal + " kcal"}
+                    </div>
+                  </div>
+                  {isToday && (
+                    <div data-meal-add onClick={() => onOpenFoodSearch(m.key)} aria-label={t.add} style={{ width: 38, height: 38, borderRadius: "50%", background: COLORS.gold, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", flexShrink: 0 }}>
+                      <Plus size={20} color="#fff" strokeWidth={2.6} />
+                    </div>
+                  )}
+                </div>
                 {items.map((it, i) => (
-                  <div key={i} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, padding: "10px 12px", borderBottom: i < items.length - 1 || isToday ? `1px solid ${COLORS.border}` : "none", fontFamily: "var(--f-text)", fontSize: 13.5, color: COLORS.text }}>
+                  <div key={i} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, padding: "10px 12px", borderBottom: i < items.length - 1 ? `1px solid ${COLORS.border}` : "none", fontFamily: "var(--f-text)", fontSize: 13.5, color: COLORS.text }}>
                     <span onClick={isToday && it.grams ? () => setEditing({ slot: m.key, idx: i, grams: it.grams }) : undefined} style={{ cursor: isToday && it.grams ? "pointer" : "default", minWidth: 0 }}>
                       <LightDot item={it} />
                       {it.name}
@@ -5382,11 +5404,6 @@ function NutritionScreen({ t, lang, meals, macroTargets, myMeals, cheats, histor
                     </span>
                   </div>
                 ))}
-                {isToday && (
-                  <div onClick={() => onOpenFoodSearch(m.key)} style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 6, padding: "12px 0", color: COLORS.gold, fontFamily: "var(--f-text)", fontSize: 13, cursor: "pointer" }}>
-                    <Plus size={14} /> {t.add}
-                  </div>
-                )}
               </Card>
             </div>
           );
@@ -15157,7 +15174,7 @@ export default function AsmarFitApp() {
     if (kcalGoal === p.kcalGoal && macrosOk) return p;
     return { ...p, kcalGoal, macroTargets: macrosOk ? mt : computeMacroTargets(kcalGoal, p.macroSplit || "balanced") };
   }, [storedProfile]);
-  const [appearance, setAppearance] = usePersisted("appearance", "dark");
+  const [appearance, setAppearance] = usePersisted("appearance", "light");
   const [colorTheme, setColorTheme] = usePersisted("colorTheme", "auto");
   const [textSize, setTextSize] = usePersisted("textSize", "m");
   // Opening animation: once per app launch, never for people who asked the OS to reduce motion.
