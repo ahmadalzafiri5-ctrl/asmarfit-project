@@ -201,7 +201,7 @@ const THEMES = {
 
 // Design-System v2: neutrale Grautöne nach iOS-Vorbild (systemBackground / secondarySystemBackground),
 // damit nur der eine Akzent farbig ist. Gilt für alle Themen.
-const NEUTRAL_DARK = { bg: "#0B0B0D", surface: "#1C1C1F", raised: "#2A2A2E", border: "rgba(255,255,255,0.07)", text: "#F2F2F5", dim: "#8E8E95", teal: "#30D158", cardShadow: "none" };
+const NEUTRAL_DARK = { bg: "#0E1013", surface: "#24272B", raised: "#33363B", border: "#3A3E44", text: "#F4F6F8", dim: "#A3A8B0", teal: "#30D158", cardShadow: "none" };
 const NEUTRAL_LIGHT = { bg: "#F3F4F8", surface: "#FFFFFF", raised: "#EEF0F5", border: "rgba(20,28,60,0.06)", text: "#16192B", dim: "#7A7F93", teal: "#22A06B", cardShadow: "0 2px 14px rgba(22,28,58,0.06)" };
 
 // One colour per section (bottom tab) so you always see where you are.
@@ -234,7 +234,7 @@ function applySection(tabKey = currentSection) {
 // localStorage (asfit.appearance: light / dark / system) always wins.
 let themeMode = "dark";
 try {
-  themeMode = JSON.parse(localStorage.getItem("asfit.appearance") || "\"light\"");
+  themeMode = JSON.parse(localStorage.getItem("asfit.appearance") || "\"dark\"");
 } catch {
   themeMode = "dark";
 }
@@ -3395,6 +3395,27 @@ function formatDuration(totalSeconds) {
   return `${m}:${String(s).padStart(2, "0")}`;
 }
 
+function GaugeRing({ pct, size = 150, stroke = 10, color = COLORS.gold, track = COLORS.raised, children }) {
+  const r = (size - stroke) / 2 - 4;
+  const cx = size / 2, cy = size / 2;
+  const sweep = 270, start = 135;
+  const p = Math.max(0, Math.min(100, pct || 0)) / 100;
+  const pt = (deg) => [cx + r * Math.cos((deg * Math.PI) / 180), cy + r * Math.sin((deg * Math.PI) / 180)];
+  const arc = (a0, a1) => { const [x0, y0] = pt(a0), [x1, y1] = pt(a1); return `M ${x0} ${y0} A ${r} ${r} 0 ${a1 - a0 > 180 ? 1 : 0} 1 ${x1} ${y1}`; };
+  const endDeg = start + sweep * p;
+  const [dx, dy] = pt(endDeg);
+  return (
+    <div data-gauge style={{ position: "relative", width: size, height: size, flexShrink: 0 }}>
+      <svg width={size} height={size}>
+        <path d={arc(start, start + sweep)} stroke={track} strokeWidth={stroke} fill="none" strokeLinecap="round" />
+        {p > 0.005 && <path d={arc(start, Math.max(endDeg, start + 0.5))} stroke={color} strokeWidth={stroke} fill="none" strokeLinecap="round" />}
+        <circle cx={dx} cy={dy} r={stroke * 0.62} fill={color} />
+      </svg>
+      <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center" }}>{children}</div>
+    </div>
+  );
+}
+
 function Ring({ pct, size = 168, stroke = 14, color = COLORS.gold, track = COLORS.raised, children }) {
   const r = (size - stroke) / 2;
   const c = 2 * Math.PI * r;
@@ -3445,7 +3466,7 @@ function MacroBar({ label, value, target, color }) {
 
 function Card({ children, style, onClick }) {
   return (
-    <div onClick={onClick} style={{ background: COLORS.surface, border: `1px solid ${COLORS.border}`, borderRadius: 20, padding: 16, boxShadow: "var(--c-cardShadow)", ...style }}>
+    <div onClick={onClick} style={{ background: COLORS.surface, border: `1px solid ${COLORS.border}`, borderRadius: 22, padding: 16, borderWidth: 2, boxShadow: "var(--c-cardShadow)", ...style }}>
       {children}
     </div>
   );
@@ -3520,7 +3541,7 @@ function TopBar({ title, lang, setLang, onBack, onSettings, accent = null, onPro
             <ChevronLeft size={22} color={COLORS.text} />
           </div>
         )}
-        <h1 style={{ fontFamily: "var(--f-display)", fontSize: onBack ? 20 : 30, fontWeight: 700, letterSpacing: onBack ? -0.3 : -0.6, color: COLORS.text, margin: 0, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{title}</h1>
+        <h1 style={{ fontFamily: "var(--f-display)", fontSize: onBack ? 21 : 34, fontWeight: 900, letterSpacing: onBack ? -0.2 : -0.4, color: COLORS.text, margin: 0, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{title}</h1>
       </div>
       <div style={{ display: "flex", alignItems: "center", gap: 8, flexShrink: 0 }}>
         {onSettings && (
@@ -3545,7 +3566,7 @@ function TopBar({ title, lang, setLang, onBack, onSettings, accent = null, onPro
 
 function Chip({ label, active, onClick }) {
   return (
-    <div onClick={onClick} style={{ padding: "7px 14px", borderRadius: 999, fontFamily: "var(--f-text)", fontSize: 13, fontWeight: 600, cursor: "pointer", background: active ? COLORS.text : COLORS.raised, color: active ? COLORS.bg : COLORS.text, border: "none", whiteSpace: "nowrap" }}>
+    <div onClick={onClick} style={{ padding: "7px 14px", borderRadius: 999, fontFamily: "var(--f-text)", fontSize: 13.5, fontWeight: 700, cursor: "pointer", background: active ? "color-mix(in srgb, var(--c-gold) 32%, #050B16)" : COLORS.surface, color: COLORS.text, border: "2px solid " + (active ? COLORS.gold : COLORS.border), whiteSpace: "nowrap" }}>
       {label}
     </div>
   );
@@ -3555,7 +3576,7 @@ function Chip({ label, active, onClick }) {
 function SectionLabel({ children, action, onAction }) {
   return (
     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", margin: "22px 2px 10px" }}>
-      <span style={{ fontFamily: "var(--f-display)", fontSize: 17, fontWeight: 700, letterSpacing: -0.2, color: COLORS.text }}>{children}</span>
+      <span style={{ fontFamily: "var(--f-display)", fontSize: 22, fontWeight: 900, letterSpacing: -0.2, color: COLORS.text }}>{children}</span>
       {action && (
         <span onClick={onAction} style={{ fontFamily: "var(--f-display)", fontSize: 12, fontWeight: 600, color: COLORS.gold, cursor: "pointer" }}>
           {action}
@@ -4998,18 +5019,18 @@ function HomeScreen({ trainingActive = false, planLabel = "", t, profile, meals,
             <>
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
                 {side(kcalEaten, t.eatenLabel)}
-                <Ring pct={kcalGoal ? (kcalEaten / (kcalGoal + kcalBurned)) * 100 : 0} size={narrow ? 120 : 148} stroke={narrow ? 10 : 12}>
+                <GaugeRing pct={kcalGoal ? (kcalEaten / (kcalGoal + kcalBurned)) * 100 : 0} size={narrow ? 124 : 152} stroke={narrow ? 8 : 9}>
                   <div style={{ textAlign: "center" }}>
                     <div style={{ fontFamily: "var(--f-display)", fontSize: narrow ? 26 : 30, fontWeight: 800, color: COLORS.text, lineHeight: 1, fontVariantNumeric: "tabular-nums" }}>{Math.max(kcalGoal + kcalBurned - kcalEaten, 0)}</div>
                     <div style={{ fontFamily: "var(--f-text)", fontSize: 12, fontWeight: 600, color: COLORS.dim, marginTop: 5 }}>kcal {t.kcalLeft}</div>
                   </div>
-                </Ring>
+                </GaugeRing>
                 {side(kcalBurned, t.burnedLabel)}
               </div>
               <div style={{ display: "flex", gap: 6, marginTop: 18 }}>
                 {macro(t.carbs, carbsEaten, profile.macroTargets.carbs, COLORS.gold)}
-                {macro(t.protein, proteinEaten, profile.macroTargets.protein, COLORS.teal)}
-                {macro(t.fat, fatEaten, profile.macroTargets.fat, "#F5A524")}
+                {macro(t.protein, proteinEaten, profile.macroTargets.protein, COLORS.gold)}
+                {macro(t.fat, fatEaten, profile.macroTargets.fat, COLORS.gold)}
               </div>
             </>
           );
@@ -5235,12 +5256,12 @@ function NutritionScreen({ t, lang, meals, macroTargets, myMeals, cheats, histor
             <div data-kcal-head style={{ marginBottom: 12 }}>
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
                 {side(eaten, t.eatenLabel)}
-                <Ring pct={kcalGoal ? (eaten / kcalGoal) * 100 : 0} size={140} stroke={12}>
+                <GaugeRing pct={kcalGoal ? (eaten / kcalGoal) * 100 : 0} size={148} stroke={9}>
                   <div style={{ textAlign: "center" }}>
                     <div style={{ fontFamily: "var(--f-display)", fontSize: 28, fontWeight: 800, color: over ? COLORS.coral : COLORS.text, lineHeight: 1, fontVariantNumeric: "tabular-nums" }}>{kcalGoal > 0 ? Math.abs(kcalGoal - eaten) : eaten}</div>
                     <div style={{ fontFamily: "var(--f-text)", fontSize: 12, fontWeight: 600, color: COLORS.dim, marginTop: 5 }}>{kcalGoal > 0 ? (over ? t.kcalOverN.replace("{n}", "").trim() || "kcal" : "kcal " + t.kcalLeft) : "kcal"}</div>
                   </div>
-                </Ring>
+                </GaugeRing>
                 {side(kcalGoal, t.goalLabel)}
               </div>
               <div style={{ display: "flex", gap: 6, marginTop: 18 }}>
@@ -5397,8 +5418,8 @@ function NutritionScreen({ t, lang, meals, macroTargets, myMeals, cheats, histor
                     </div>
                   </div>
                   {isToday && (
-                    <div data-meal-add onClick={() => onOpenFoodSearch(m.key)} aria-label={t.add} style={{ width: 38, height: 38, borderRadius: "50%", background: COLORS.gold, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", flexShrink: 0 }}>
-                      <Plus size={20} color="#fff" strokeWidth={2.6} />
+                    <div data-meal-add onClick={() => onOpenFoodSearch(m.key)} aria-label={t.add} style={{ width: 42, height: 42, borderRadius: "50%", background: COLORS.text, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", flexShrink: 0 }}>
+                      <Plus size={22} color={COLORS.bg} strokeWidth={2.8} />
                     </div>
                   )}
                 </div>
@@ -15193,7 +15214,7 @@ export default function AsmarFitApp() {
     if (kcalGoal === p.kcalGoal && macrosOk) return p;
     return { ...p, kcalGoal, macroTargets: macrosOk ? mt : computeMacroTargets(kcalGoal, p.macroSplit || "balanced") };
   }, [storedProfile]);
-  const [appearance, setAppearance] = usePersisted("appearance", "light");
+  const [appearance, setAppearance] = usePersisted("appearance", "dark");
   const [colorTheme, setColorTheme] = usePersisted("colorTheme", "auto");
   const [textSize, setTextSize] = usePersisted("textSize", "m");
   // Opening animation: once per app launch, never for people who asked the OS to reduce motion.
@@ -17185,7 +17206,7 @@ export default function AsmarFitApp() {
                 {({ de: "Schliesse zuerst dein ASFIT-Premium-Abo ab.", fr: "Active d'abord ton abonnement ASFIT Premium.", it: "Attiva prima il tuo abbonamento ASFIT Premium.", es: "Activa primero tu suscripción ASFIT Premium.", tr: "Önce ASFIT Premium aboneliğini başlat." }[lang] || "Activate your ASFIT Premium subscription first.")}
               </div>
             )}
-            <div data-tabbar style={{ display: "flex", justifyContent: "space-around", padding: isPhone ? "8px 6px calc(8px + env(safe-area-inset-bottom))" : "8px 6px 18px", borderTop: `0.5px solid ${COLORS.border}`, background: "color-mix(in srgb, var(--c-bg) 82%, transparent)", backdropFilter: "saturate(180%) blur(20px)", WebkitBackdropFilter: "saturate(180%) blur(20px)" }}>
+            <div data-tabbar style={{ display: "flex", justifyContent: "space-around", alignItems: "center", margin: isPhone ? "0 12px calc(6px + env(safe-area-inset-bottom))" : "0 12px 14px", padding: "6px", borderRadius: 34, border: "1.5px solid color-mix(in srgb, var(--c-gold) 30%, transparent)", background: "color-mix(in srgb, var(--c-gold) 10%, color-mix(in srgb, var(--c-surface) 88%, transparent))", backdropFilter: "saturate(180%) blur(20px)", WebkitBackdropFilter: "saturate(180%) blur(20px)" }}>
               {nav.map(({ key, icon: Icon, label }) => {
                 const active = tab === key && !overlay;
                 return (
@@ -17205,10 +17226,10 @@ export default function AsmarFitApp() {
                     }}
                     data-tab={key}
                     data-active={active ? "true" : "false"}
-                    style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 4, cursor: "pointer", padding: "0 8px 4px", position: "relative" }}
+                    style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: 3, cursor: "pointer", padding: "7px 2px 6px", borderRadius: 28, background: active ? "rgba(255,255,255,0.08)" : "transparent", position: "relative" }}
                   >
-                    <Icon size={23} color={active ? COLORS.gold : COLORS.dim} strokeWidth={active ? 2.1 : 1.7} />
-                    <span style={{ fontFamily: "var(--f-text)", fontSize: 10.5, fontWeight: 500, color: active ? COLORS.gold : COLORS.dim }}>{label}</span>
+                    <Icon size={23} color={active ? COLORS.gold : COLORS.text} />
+                    <span style={{ fontFamily: "var(--f-text)", fontSize: 11, fontWeight: 700, color: active ? COLORS.gold : COLORS.text }}>{label}</span>
                   </div>
                 );
               })}

@@ -22,7 +22,9 @@ const C = {
 export const ACCENTS = [
   // ASFIT-Rot = die Farbe des App-Icons; aufgehellt genug für dunklen Grund. Standard, solange nichts gewählt ist.
   // ASFIT-Blau = die Farbe des App-Icons. Standard, solange nichts gewählt ist.
-  { id: "asfit", c: "#2585FF", soft: "rgba(37,133,255,0.14)", de: "ASFIT-Blau", en: "ASFIT Blue" },
+  // ASFIT-Blau = die Farbe des App-Icons, auf dunklem Grund etwas heller. Standard, solange nichts gewählt ist.
+  { id: "asfit", c: "#3D95FF", soft: "rgba(61,149,255,0.16)", de: "ASFIT-Blau", en: "ASFIT Blue" },
+  { id: "mint", c: "#2BE0B1", soft: "rgba(43,224,177,0.16)", de: "Mint", en: "Mint" },
   { id: "red", c: "#E8463E", soft: "rgba(232,70,62,0.16)", de: "Rot", en: "Red" },
   { id: "gold", c: "#D4AF37", soft: "rgba(212,175,55,0.18)", de: "Gold", en: "Gold" },
   { id: "green", c: "#3DD68C", soft: "rgba(61,214,140,0.16)", de: "Grün", en: "Green" },
