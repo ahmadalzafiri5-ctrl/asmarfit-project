@@ -7329,8 +7329,8 @@ function seasonAccessory(season, body) {
 function Sprout({ mood = "ok", size = 64, who = "none", season = null }) {
   const weak = mood === "weak";
   const strong = mood === "strong";
-  const body = weak ? "#B9A6A6" : "#E3262E";
-  const dark = weak ? "#8F7E7F" : "#9E1219";
+  const body = weak ? "#A9B3C4" : "#2585FF";
+  const dark = weak ? "#7E8798" : "#1A5FC0";
   const belly = weak ? "#DDD1D0" : "#F7B9A8";
   const leaf = weak ? "#A39D5C" : "#35B26B";
   const ink = "#2A1416";
@@ -14291,9 +14291,7 @@ function SettingsScreen({ t, profile, reminders, onNav, onShare, shareMsg, lang 
           {profile.avatarUrl ? (
             <img src={profile.avatarUrl} alt="" style={{ width: 60, height: 60, borderRadius: "50%", objectFit: "cover", flexShrink: 0, border: "2px solid " + COLORS.gold }} />
           ) : (
-            <div style={{ width: 60, height: 60, borderRadius: "50%", background: `linear-gradient(150deg, ${COLORS.gold}, ${COLORS.teal})`, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
-              <span style={{ fontFamily: "var(--f-display)", fontSize: 24, fontWeight: 700, color: COLORS.bg }}>{(profile.name || "?").charAt(0).toUpperCase()}</span>
-            </div>
+            <Avatar avatar={(loadPub() || {}).avatar} name={profile.name} size={60} />
           )}
           <div style={{ flex: 1, minWidth: 0 }}>
             <div style={{ fontFamily: "var(--f-display)", fontSize: 19, fontWeight: 700, color: COLORS.text }}>{profile.name}</div>
@@ -14602,20 +14600,7 @@ const LOGO_EDGE = { stroke: "#0D0D0D", strokeWidth: 9, strokeLinejoin: "round", 
 
 function IntroLogo() {
   return (
-    <svg viewBox="104 138 304 228" style={{ display: "block", width: "calc(var(--s) * 0.56)", overflow: "visible", filter: "drop-shadow(0 8px 14px rgba(0,0,0,0.25))" }}>
-      <g style={{ transformBox: "fill-box", transformOrigin: "50% 100%", animation: "introSprout 0.75s cubic-bezier(0.25, 1.3, 0.4, 1) 1s both" }}>
-        <rect x="252" y="196" width="8" height="106" rx="4" fill="#E3262E" style={LOGO_EDGE} />
-        <path d="M256 222 C 234 172, 186 164, 160 180 C 172 220, 220 240, 256 222 Z" fill="#E3262E" style={LOGO_EDGE} />
-        <path d="M261 212 C 278 170, 320 152, 354 160 C 344 202, 302 222, 261 212 Z" fill="#9E1219" style={LOGO_EDGE} />
-      </g>
-      <g style={{ animation: "introBell 0.75s cubic-bezier(0.25, 1.3, 0.4, 1) 1s both" }}>
-        <rect x="168" y="292" width="176" height="18" rx="6" fill="#E3262E" style={LOGO_EDGE} />
-        <rect x="118" y="270" width="24" height="62" rx="6" fill="#9E1219" style={LOGO_EDGE} />
-        <rect x="144" y="250" width="28" height="102" rx="7" fill="#E3262E" style={LOGO_EDGE} />
-        <rect x="370" y="270" width="24" height="62" rx="6" fill="#9E1219" style={LOGO_EDGE} />
-        <rect x="340" y="250" width="28" height="102" rx="7" fill="#E3262E" style={LOGO_EDGE} />
-      </g>
-    </svg>
+    <img src="/icon-512.png" alt="ASFIT" style={{ display: "block", width: "calc(var(--s) * 0.5)", height: "calc(var(--s) * 0.5)", borderRadius: "22%", boxShadow: "0 10px 28px rgba(0,0,0,0.22)", animation: "introBell 0.75s cubic-bezier(0.25, 1.3, 0.4, 1) 0.6s both" }} />
   );
 }
 

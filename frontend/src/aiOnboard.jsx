@@ -477,8 +477,8 @@ export function AsfitOrb({ state = "idle", size = 190, onClick }) {
 
       // Raumglow
       const glow = ctx.createRadialGradient(cx, cy, R * 0.2, cx, cy, size * 0.52);
-      glow.addColorStop(0, `rgba(232,70,62,${0.16 + energy * 0.2})`);
-      glow.addColorStop(1, "rgba(232,70,62,0)");
+      glow.addColorStop(0, `rgba(37,133,255,${0.16 + energy * 0.2})`);
+      glow.addColorStop(1, "rgba(37,133,255,0)");
       ctx.fillStyle = glow;
       ctx.fillRect(0, 0, size, size);
 
@@ -490,7 +490,7 @@ export function AsfitOrb({ state = "idle", size = 190, onClick }) {
       // wogender Licht-Ring (3 Schichten: breiter Schein, Kante, heisse Spitze)
       const wob = (ang, k1, k2, amp) => Math.sin(ang * k1 + t * 1.9) * amp + Math.sin(ang * k2 - t * 1.3) * amp * 0.6;
       const layers = [
-        { w: 10, alpha: 0.10 + energy * 0.10, amp: 4 + energy * 9, blur: 18, col: "232,70,62" },
+        { w: 10, alpha: 0.10 + energy * 0.10, amp: 4 + energy * 9, blur: 18, col: "37,133,255" },
         { w: 3.2, alpha: 0.5 + energy * 0.35, amp: 3.4 + energy * 8, blur: 8, col: "255,110,90" },
         { w: 1.4, alpha: 0.85, amp: 3.4 + energy * 8, blur: 3, col: "255,196,180" },
       ];
@@ -1501,8 +1501,8 @@ function CensoredPreview({ lang, data, onUnlock }) {
           {lockBadge}
           <div style={blurred}>
             {(String(lang).slice(0, 2) === "de"
-              ? ["Montag (Push: Brust, Schultern, Trizeps", "Mittwoch) Pull: Rücken, Bizeps", "Freitag (Beine & Core", "Täglich) Protein-Ziel & Schritte"]
-              : ["Monday (Push: chest, shoulders, triceps", "Wednesday) Pull: back, biceps", "Friday (Legs & core", "Daily) protein target & steps"]
+              ? ["Montag. Push: Brust, Schultern, Trizeps", "Mittwoch. Pull: Rücken, Bizeps", "Freitag. Beine & Core", "Täglich. Protein-Ziel & Schritte"]
+              : ["Monday. Push: chest, shoulders, triceps", "Wednesday. Pull: back, biceps", "Friday. Legs & core", "Daily. Protein target & steps"]
             ).map((l) => (
               <div key={l} style={{ fontFamily: "var(--f-text)", fontSize: 13, color: C.text, padding: "7px 0", borderBottom: `1px solid ${C.border}` }}>{l}</div>
             ))}
