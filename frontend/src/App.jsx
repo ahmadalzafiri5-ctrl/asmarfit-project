@@ -3918,6 +3918,8 @@ function Onboarding({ t, lang, setLang, onFinish, country = null, onPickCountry 
   }
   if (obMode === "ai") {
     return (
+      // KI-Gespräch immer auf hellem, neutralem Grund (wie ein Sprachassistent), egal welches App-Design aktiv ist
+      <div data-ai-neutral style={{ "--c-bg": "#F3F4F6", "--c-surface": "#FFFFFF", "--c-raised": "#ECEEF1", "--c-border": "rgba(17,24,39,0.08)", "--c-text": "#16181D", "--c-dim": "#6B7280", background: "#F3F4F6", color: "#16181D", height: "100%" }}>
       <AiOnboarding
         lang={lang}
         onManual={() => setObMode("manual")}
@@ -3949,6 +3951,7 @@ function Onboarding({ t, lang, setLang, onFinish, country = null, onPickCountry 
           });
         }}
       />
+      </div>
     );
   }
 
