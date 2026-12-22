@@ -73,7 +73,7 @@ jobs:
         run: |
           NAME="${{ inputs.version_name }}"
           /usr/libexec/PlistBuddy -c "Print" App/Info.plist > /dev/null
-          sed -i '' "s/MARKETING_VERSION = [^;]*;/MARKETING_VERSION = ${NAME:-1.0.31};/g" App.xcodeproj/project.pbxproj
+          sed -i '' "s/MARKETING_VERSION = [^;]*;/MARKETING_VERSION = ${NAME:-1.0.32};/g" App.xcodeproj/project.pbxproj
           sed -i '' "s/CURRENT_PROJECT_VERSION = [^;]*;/CURRENT_PROJECT_VERSION = ${GITHUB_RUN_NUMBER};/g" App.xcodeproj/project.pbxproj
           grep -m2 "MARKETING_VERSION\|CURRENT_PROJECT_VERSION" App.xcodeproj/project.pbxproj
 
@@ -203,3 +203,4 @@ jobs:
 # Build-Trigger: 1.0.31 Verlauf-Icon 21.12.2026
 # Build-Trigger: 1.0.31 Startseite Icon-Kreise (Verlauf, Wasser, Schritte) 21.12.2026
 # Build-Trigger: 1.0.31 Yazio-Farbstimmung in Blau 21.12.2026
+# Build-Trigger: 1.0.32 Test (Sprach-KI, Intro, Kugel) 22.12.2026
