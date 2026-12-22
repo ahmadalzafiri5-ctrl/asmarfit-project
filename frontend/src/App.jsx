@@ -14687,10 +14687,12 @@ function FlexFigure() {
     const draw = (now) => {
       if (!t0) t0 = now;
       const W = canvas.clientWidth;
-      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const dpr = Math.min(4, Math.max(2, (window.devicePixelRatio || 1) * 1.5)); // scharf auch auf 3x-Displays
       const px = Math.round(W * dpr);
       if (canvas.width !== px) { canvas.width = px; canvas.height = px; }
       const ctx = canvas.getContext("2d");
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
       ctx.clearRect(0, 0, px, px);
       const t = reduce ? 1.3 : (now - t0) / 1000;
       const inhale = ease(seg(t, 0.15, 0.55));
@@ -14711,7 +14713,7 @@ function FlexFigure() {
       const jw = tremor * 0.006;
       const sw = img.naturalWidth;
       const sh = img.naturalHeight;
-      const rows = 256;
+      const rows = Math.max(256, Math.round(px / 1.5)); // feine Zeilen, damit die Verformung glatt bleibt
       // Zielposition einer Quellzeile y (0..1): Kopf starr, Hals überblendet, Rumpf hebt sich und wird gestaucht
       const mapY = (y) => {
         const body = smooth(0.3, 0.45, y);

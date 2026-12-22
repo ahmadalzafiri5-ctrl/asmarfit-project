@@ -448,11 +448,28 @@ export function AsfitOrb({ state = "idle", size = 190, onClick }) {
   useEffect(() => {
     const canvas = ref.current;
     if (!canvas) return undefined;
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
-    canvas.width = size * dpr;
-    canvas.height = size * dpr;
+    // Hohe Auflösung: bis zu 4-fach, damit die Kugel auch auf 3x-Displays gestochen scharf ist
+    const dpr = Math.min(4, Math.max(2, (window.devicePixelRatio || 1) * 1.5));
+    canvas.width = Math.round(size * dpr);
+    canvas.height = Math.round(size * dpr);
     const ctx = canvas.getContext("2d");
     ctx.scale(dpr, dpr);
+    // feines Rauschen gegen sichtbare Farbstufen in den Verläufen (einmal erzeugt)
+    const noise = document.createElement("canvas");
+    noise.width = 128;
+    noise.height = 128;
+    const nctx = noise.getContext("2d");
+    const nd = nctx.createImageData(128, 128);
+    for (let i = 0; i < nd.data.length; i += 4) {
+      const v = Math.random() * 255;
+      nd.data[i] = v;
+      nd.data[i + 1] = v;
+      nd.data[i + 2] = v;
+      nd.data[i + 3] = 255;
+    }
+    nctx.putImageData(nd, 0, 0);
+    const noisePat = ctx.createPattern(noise, "repeat");
+    if (noisePat && noisePat.setTransform && window.DOMMatrix) noisePat.setTransform(new DOMMatrix().scale(1 / dpr));
     const cx = size / 2;
     const cy = size / 2;
     const R = size * 0.32; // Platz lassen, damit der weiche Rand nicht am Bildrand abgeschnitten wird
@@ -517,6 +534,12 @@ export function AsfitOrb({ state = "idle", size = 190, onClick }) {
       hi.addColorStop(1, "rgba(255,255,255,0)");
       ctx.fillStyle = hi;
       ctx.fillRect(cx - E, cy - E, E * 2, E * 2);
+      // Dithering: hauchdünnes Rauschen glättet die Verläufe
+      ctx.globalCompositeOperation = "source-atop";
+      ctx.globalAlpha = 0.022;
+      ctx.fillStyle = noisePat;
+      ctx.fillRect(cx - E, cy - E, E * 2, E * 2);
+      ctx.globalAlpha = 1;
       // weiche Ausblendung nach aussen
       ctx.globalCompositeOperation = "destination-in";
       const fade = ctx.createRadialGradient(cx, cy, 0, cx, cy, E);
