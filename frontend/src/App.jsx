@@ -40,7 +40,7 @@ import { toCsv, foodRows, bodyRows, workoutRows, csvHeader } from "./exportCsv.j
 import { NOTIF_KINDS, normalizeNotif, legacyNotif, planNotifications, dueNow, intakeDueOffsets } from "./notifyPlan.js";
 import { pushSync, pullSync, applySync } from "./sync.js";
 import { ACCENTS, applyAccentOverride, saveAccent, savedAccent, AccentPicker, AvatarPicker, PublicProfileScreen, loadPub, savePub, soc, Avatar } from "./social.jsx";
-import { OnboardModePick, AiOnboarding } from "./aiOnboard.jsx";
+import { OnboardModePick, AiOnboarding, prewarmRealtime } from "./aiOnboard.jsx";
 import { Health } from "@capgo/capacitor-health";
 import { BarcodeScanner, BarcodeFormat } from "@capacitor-mlkit/barcode-scanning";
 // @zxing/* (the browser barcode fallback) is loaded lazily inside scanWeb()
@@ -15278,6 +15278,9 @@ export default function AsmarFitApp() {
       /* storage unavailable */
     }
   }, []);
+  useEffect(() => {
+    if (!onboarded && introOn && !introDone) prewarmRealtime(lang);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const finishIntro = () => {
     try {
       localStorage.setItem("asfit.introEver", "1");
@@ -17169,6 +17172,8 @@ export default function AsmarFitApp() {
 
         {!onboarded ? (
           <div style={isPhone ? { flex: 1, minHeight: 0 } : { height: 720 }}>
+            {/* Während des Intros nur die KI-Verbindung vorbereiten; das Gespräch (Mikrofon, Begrüssung) startet erst danach */}
+            {introOn && !introDone ? null : (
             <Onboarding
               t={t}
               lang={lang}
@@ -17180,6 +17185,7 @@ export default function AsmarFitApp() {
               onAuthed={applyLogin}
               onAuthSkip={() => setAuthSkipped(true)}
             />
+            )}
           </div>
         ) : (premiumActive || pendingCs) && !auth && !authSkipped ? (
           // Konto NACH der Zahlung: Der Kauf ist durch (Play-Kauf oder Stripe-Gast-

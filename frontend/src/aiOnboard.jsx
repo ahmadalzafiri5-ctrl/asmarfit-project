@@ -7,6 +7,7 @@
 import { useState, useEffect, useRef } from "react";
 import { speak, stopSpeaking, unlockAudio, playClip, warmClips, audioReady } from "./voice.js";
 import { gifFor } from "./gifList.js";
+import { Capacitor, registerPlugin } from "@capacitor/core";
 
 const C = {
   bg: "var(--c-bg)",
@@ -639,6 +640,44 @@ export function AiOnboarding({ lang, onDone, onManual }) {
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL || "http://localhost:3001";
 
+// iPhone: Sprachmodus von Apple (Echo-Unterdrückung, Lautsprecher). Ältere App-Versionen haben das
+// Plugin nicht; dann bleibt das Unterbrechen aus, damit die KI sich nicht selbst ins Wort fällt.
+const AsfitAudio = registerPlugin("AsfitAudio");
+const isIOSNative = () => {
+  try {
+    return Capacitor.getPlatform() === "ios";
+  } catch {
+    return false;
+  }
+};
+const hasVoiceMode = () => isIOSNative() && Capacitor.isPluginAvailable("AsfitAudio");
+const rtCaps = () => ["set_language", ...(!isIOSNative() || hasVoiceMode() ? ["barge_in"] : [])];
+const rtLang = (lang) => {
+  const s2 = String(lang || "de").slice(0, 2);
+  return FIELD_LABELS[s2] ? s2 : "en";
+};
+const fetchTicket = (l2) =>
+  fetch(API_BASE + "/api/ai/realtime-session", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ lang: l2, caps: rtCaps() }),
+  })
+    .then((r) => (r.ok ? r.json() : null))
+    .catch(() => null);
+// Ticket schon während des Intros holen, damit die KI ohne Pause zu sprechen beginnt
+let rtPrewarm = null;
+export function prewarmRealtime(lang) {
+  const l2 = rtLang(lang);
+  if (rtPrewarm && rtPrewarm.l2 === l2 && Date.now() - rtPrewarm.at < 40000) return;
+  rtPrewarm = { l2, at: Date.now(), p: fetchTicket(l2) };
+}
+const takeTicket = (l2) => {
+  const w = rtPrewarm;
+  rtPrewarm = null;
+  if (w && w.l2 === l2 && Date.now() - w.at < 45000) return w.p.then((t) => t || fetchTicket(l2));
+  return fetchTicket(l2);
+};
+
 // Live-Gespräch mit OpenAIs Echtzeit-Modell: Audio in beide Richtungen per WebRTC,
 // die KI stellt die Fragen frei, versteht die Antworten selbst und füllt die
 // Felder über Werkzeug-Aufrufe (set_field/finish). Der API-Schlüssel bleibt auf
@@ -672,6 +711,7 @@ function LiveVoiceOnboarding({ lang, onDone, onManual, onFallback }) {
     try {
       if (c.audioEl) c.audioEl.srcObject = null;
     } catch {}
+    if (hasVoiceMode()) AsfitAudio.stopVoiceChat().catch(() => {});
   };
   const fallback = () => {
     if (fellRef.current || doneRef.current) return;
@@ -724,20 +764,22 @@ function LiveVoiceOnboarding({ lang, onDone, onManual, onFallback }) {
       // Ticket längst geholt — die KI spricht direkt danach los.
       // (Echo-Entfernung ist entscheidend: ohne sie hört die KI ihre eigene
       // Stimme aus dem Lautsprecher und fühlt sich ständig unterbrochen.)
-      const [sRes, mic] = await Promise.all([
-        fetch(API_BASE + "/api/ai/realtime-session", {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({ lang: l2, caps: ["set_language"] }),
-        }),
+      const [ticket, mic] = await Promise.all([
+        takeTicket(l2),
         navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }),
       ]);
-      if (!sRes.ok || fellRef.current) {
+      if (!ticket || fellRef.current) {
         mic.getTracks().forEach((t) => t.stop());
         if (!fellRef.current) fallback();
         return;
       }
-      const { client_secret, model, instructionsTemplate } = await sRes.json();
+      // iPhone: Echo-Unterdrückung und Lautsprecher einschalten, bevor die KI spricht
+      if (hasVoiceMode()) {
+        try {
+          await AsfitAudio.startVoiceChat();
+        } catch {}
+      }
+      const { client_secret, model, instructionsTemplate } = ticket;
       const pc = new RTCPeerConnection();
       const audioEl = new Audio();
       audioEl.autoplay = true;

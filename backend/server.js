@@ -595,6 +595,9 @@ app.post("/api/ai/realtime-session", async (req, res) => {
   const language = REALTIME_LANGS[l2] || "English";
   // Neuere Apps verarbeiten das Werkzeug set_language; ältere bekommen es nicht (sonst bliebe das Gespräch hängen)
   const canSwitch = Array.isArray(req.body?.caps) && req.body.caps.includes("set_language");
+  // Unterbrechen wie bei ChatGPT nur, wenn die App eine Echo-Unterdrückung meldet (iPhone: Sprachmodus von Apple).
+  // Ohne sie würde die KI von ihrer eigenen Stimme aus dem Lautsprecher unterbrochen.
+  const bargeIn = Array.isArray(req.body?.caps) && req.body.caps.includes("barge_in");
   const instructions = realtimeInstructions(language, canSwitch);
 
   try {
@@ -616,7 +619,7 @@ app.post("/api/ai/realtime-session", async (req, res) => {
               noise_reduction: { type: "near_field" },
               // "low": wartet geduldig, bis der Satz WIRKLICH zu Ende ist, statt in
               // kurzen Denkpausen loszureden — Wunsch des Betreibers (20.11.).
-              turn_detection: { type: "semantic_vad", eagerness: "low", interrupt_response: false, create_response: true },
+              turn_detection: { type: "semantic_vad", eagerness: "low", interrupt_response: bargeIn, create_response: true },
             },
             output: { voice: REALTIME_VOICE },
           },
