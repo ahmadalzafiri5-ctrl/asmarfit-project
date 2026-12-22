@@ -455,91 +455,81 @@ export function AsfitOrb({ state = "idle", size = 190, onClick }) {
     ctx.scale(dpr, dpr);
     const cx = size / 2;
     const cy = size / 2;
-    const R = size * 0.3;
-    // Partikel auf elliptischen Bahnen (leicht 3D durch z-Skalierung)
-    const P = Array.from({ length: 30 }, (_, i) => ({
-      a: Math.random() * Math.PI * 2,
-      sp: (0.12 + Math.random() * 0.5) * (Math.random() < 0.5 ? 1 : -1),
-      r: R * (1.12 + Math.random() * 0.55),
-      tilt: 0.45 + Math.random() * 0.5,
-      size: 0.8 + Math.random() * 1.9,
-      tw: Math.random() * Math.PI * 2,
-    }));
+    const R = size * 0.36;
+    // Weiche Farbwolken in der Kugel (wie ein Sprachassistent): jede kreist langsam auf eigener Bahn
+    const BLOBS = [
+      { c: "255,255,255", r: 0.62, a: 0.0, sp: 0.35, orbit: 0.42, alpha: 0.85 },
+      { c: "150,205,255", r: 0.75, a: 2.1, sp: -0.27, orbit: 0.38, alpha: 0.9 },
+      { c: "37,133,255", r: 0.9, a: 4.0, sp: 0.21, orbit: 0.33, alpha: 0.95 },
+      { c: "20,92,230", r: 0.7, a: 1.2, sp: -0.4, orbit: 0.45, alpha: 0.8 },
+      { c: "120,190,255", r: 0.55, a: 3.3, sp: 0.5, orbit: 0.5, alpha: 0.75 },
+    ];
     let raf = 0;
     let t = 0;
     let energy = 0; // weiche Überblendung zwischen den Zuständen
+    let pulse = 1;
     const draw = () => {
       const st = stRef.current;
-      const target = st === "listen" ? 1 : st === "speak" ? 0.55 : 0.22;
-      energy += (target - energy) * 0.04;
-      t += 0.016 * (0.7 + energy * 1.6);
+      const target = st === "listen" ? 1 : st === "speak" ? 0.7 : 0.25;
+      energy += (target - energy) * 0.05;
+      t += 0.016 * (0.6 + energy * 1.4);
       ctx.clearRect(0, 0, size, size);
 
-      // Raumglow
-      const glow = ctx.createRadialGradient(cx, cy, R * 0.2, cx, cy, size * 0.52);
-      glow.addColorStop(0, `rgba(37,133,255,${0.16 + energy * 0.2})`);
+      // Grösse folgt der „Stimme": beim Sprechen pulsiert die Kugel, beim Zuhören atmet sie
+      const voice = st === "speak" ? Math.abs(Math.sin(t * 5.2) * Math.sin(t * 2.3) + 0.4 * Math.sin(t * 9.1)) : 0;
+      const breathe = Math.sin(t * (st === "listen" ? 3.2 : 1.4)) * (0.015 + energy * 0.025);
+      const pulseTarget = 1 + breathe + voice * 0.09;
+      pulse += (pulseTarget - pulse) * 0.25;
+      const r = R * pulse;
+
+      // sanfter Schein um die Kugel
+      const glow = ctx.createRadialGradient(cx, cy, r * 0.8, cx, cy, r * 1.35);
+      glow.addColorStop(0, `rgba(37,133,255,${0.18 + energy * 0.17})`);
       glow.addColorStop(1, "rgba(37,133,255,0)");
       ctx.fillStyle = glow;
       ctx.fillRect(0, 0, size, size);
 
-      ctx.globalCompositeOperation = "lighter";
-
-      // „Stimme": simulierte Amplitude (mehrere überlagerte Frequenzen)
-      const voice = st === "speak" ? 0.55 + 0.45 * Math.abs(Math.sin(t * 5.2) * Math.sin(t * 2.3) + 0.4 * Math.sin(t * 9.1)) : 1;
-
-      // wogender Licht-Ring (3 Schichten: breiter Schein, Kante, heisse Spitze)
-      const wob = (ang, k1, k2, amp) => Math.sin(ang * k1 + t * 1.9) * amp + Math.sin(ang * k2 - t * 1.3) * amp * 0.6;
-      const layers = [
-        { w: 10, alpha: 0.10 + energy * 0.10, amp: 4 + energy * 9, blur: 18, col: "37,133,255" },
-        { w: 3.2, alpha: 0.5 + energy * 0.35, amp: 3.4 + energy * 8, blur: 8, col: "255,110,90" },
-        { w: 1.4, alpha: 0.85, amp: 3.4 + energy * 8, blur: 3, col: "255,196,180" },
-      ];
-      for (const L of layers) {
-        ctx.beginPath();
-        for (let i = 0; i <= 120; i++) {
-          const ang = (i / 120) * Math.PI * 2;
-          const rr = R + wob(ang, 5, 9, L.amp) * voice;
-          const x = cx + Math.cos(ang) * rr;
-          const y = cy + Math.sin(ang) * rr;
-          i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
-        }
-        ctx.closePath();
-        ctx.strokeStyle = `rgba(${L.col},${L.alpha})`;
-        ctx.lineWidth = L.w;
-        ctx.shadowColor = `rgba(${L.col},0.9)`;
-        ctx.shadowBlur = L.blur;
-        ctx.stroke();
-      }
-      ctx.shadowBlur = 0;
-
-      // atmender Kern
-      const breathe = 1 + Math.sin(t * (st === "listen" ? 4.2 : 1.6)) * (0.05 + energy * 0.1);
-      const coreR = R * 0.5 * breathe * (st === "speak" ? 0.82 + voice * 0.25 : 1);
-      const core = ctx.createRadialGradient(cx - coreR * 0.2, cy - coreR * 0.25, coreR * 0.08, cx, cy, coreR);
-      core.addColorStop(0, "rgba(255,236,228,0.95)");
-      core.addColorStop(0.35, `rgba(255,140,115,${0.6 + energy * 0.3})`);
-      core.addColorStop(1, "rgba(180,25,30,0)");
-      ctx.fillStyle = core;
+      ctx.save();
       ctx.beginPath();
-      ctx.arc(cx, cy, coreR, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.clip();
 
-      // glühende Partikel, die den Ring umkreisen
-      for (const p of P) {
-        p.a += p.sp * 0.013 * (0.7 + energy * 1.8);
-        const px = cx + Math.cos(p.a) * p.r;
-        const py = cy + Math.sin(p.a) * p.r * p.tilt;
-        const depth = (Math.sin(p.a) + 1) / 2; // hinten dunkler/kleiner
-        const tw = 0.55 + 0.45 * Math.sin(t * 3 + p.tw);
+      // Grundfarbe: Blau, oben heller
+      const base = ctx.createLinearGradient(cx, cy - r, cx, cy + r);
+      base.addColorStop(0, "#BFE0FF");
+      base.addColorStop(0.45, "#3D95FF");
+      base.addColorStop(1, "#1452C8");
+      ctx.fillStyle = base;
+      ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+
+      // wandernde Wolken
+      for (const b of BLOBS) {
+        const ang = b.a + t * b.sp;
+        const orb = r * b.orbit * (1 + energy * 0.25);
+        const bx = cx + Math.cos(ang) * orb;
+        const by = cy + Math.sin(ang * 1.3) * orb * 0.8;
+        const br = r * b.r * (1 + Math.sin(t * 1.7 + b.a) * 0.08);
+        const g = ctx.createRadialGradient(bx, by, 0, bx, by, br);
+        g.addColorStop(0, `rgba(${b.c},${b.alpha})`);
+        g.addColorStop(1, `rgba(${b.c},0)`);
+        ctx.fillStyle = g;
         ctx.beginPath();
-        ctx.arc(px, py, p.size * (0.6 + depth * 0.7), 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(255,${150 + depth * 60},${120 + depth * 50},${(0.25 + depth * 0.6) * tw})`;
-        ctx.shadowColor = "rgba(255,140,110,0.9)";
-        ctx.shadowBlur = 6;
+        ctx.arc(bx, by, br, 0, Math.PI * 2);
         ctx.fill();
       }
-      ctx.shadowBlur = 0;
-      ctx.globalCompositeOperation = "source-over";
+
+      // Glanzlicht oben links und weicher Schatten unten für Tiefe
+      const hi = ctx.createRadialGradient(cx - r * 0.35, cy - r * 0.45, 0, cx - r * 0.35, cy - r * 0.45, r * 0.7);
+      hi.addColorStop(0, "rgba(255,255,255,0.55)");
+      hi.addColorStop(1, "rgba(255,255,255,0)");
+      ctx.fillStyle = hi;
+      ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+      const sh = ctx.createRadialGradient(cx, cy, r * 0.55, cx, cy, r);
+      sh.addColorStop(0, "rgba(8,30,90,0)");
+      sh.addColorStop(1, "rgba(8,30,90,0.35)");
+      ctx.fillStyle = sh;
+      ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+      ctx.restore();
       raf = requestAnimationFrame(draw);
     };
     raf = requestAnimationFrame(draw);
