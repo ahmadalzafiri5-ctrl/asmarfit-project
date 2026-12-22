@@ -482,13 +482,6 @@ export function AsfitOrb({ state = "idle", size = 190, onClick }) {
       pulse += (pulseTarget - pulse) * 0.25;
       const r = R * pulse;
 
-      // sanfter Schein um die Kugel
-      const glow = ctx.createRadialGradient(cx, cy, r * 0.8, cx, cy, r * 1.35);
-      glow.addColorStop(0, `rgba(37,133,255,${0.18 + energy * 0.17})`);
-      glow.addColorStop(1, "rgba(37,133,255,0)");
-      ctx.fillStyle = glow;
-      ctx.fillRect(0, 0, size, size);
-
       ctx.save();
       ctx.beginPath();
       ctx.arc(cx, cy, r, 0, Math.PI * 2);
