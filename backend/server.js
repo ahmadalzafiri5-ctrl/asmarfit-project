@@ -520,7 +520,7 @@ setInterval(() => {
   const now = Date.now();
   for (const [ip, b] of realtimeHour) if (now - b.t0 > 3600_000) realtimeHour.delete(ip);
 }, 10 * 60_000).unref();
-const REALTIME_LANGS = { de: "German", en: "English", fr: "French", it: "Italian", es: "Spanish", tr: "Turkish", pt: "Portuguese", ru: "Russian", pl: "Polish", nl: "Dutch", ar: "Arabic", hi: "Hindi", id: "Indonesian", ja: "Japanese", ko: "Korean", zh: "Chinese" };
+const REALTIME_LANGS = { de: "German", en: "English", fr: "French", it: "Italian", es: "Spanish", tr: "Turkish", pt: "Portuguese", ru: "Russian", pl: "Polish", nl: "Dutch", ar: "Arabic", hi: "Hindi", id: "Indonesian", ja: "Japanese", ko: "Korean", zh: "Chinese", sq: "Albanian", sr: "Serbian", hr: "Croatian", bs: "Bosnian", mk: "Macedonian", sl: "Slovenian", sv: "Swedish", nb: "Norwegian", da: "Danish", fi: "Finnish", is: "Icelandic", el: "Greek", uk: "Ukrainian", cs: "Czech", sk: "Slovak", hu: "Hungarian", ro: "Romanian", bg: "Bulgarian", lt: "Lithuanian", lv: "Latvian", et: "Estonian", ca: "Catalan", he: "Hebrew", fa: "Persian", ur: "Urdu", bn: "Bengali", ta: "Tamil", te: "Telugu", mr: "Marathi", th: "Thai", vi: "Vietnamese", ms: "Malay", tl: "Filipino (Tagalog)", sw: "Swahili", af: "Afrikaans", az: "Azerbaijani", kk: "Kazakh", hy: "Armenian", ka: "Georgian" };
 
 // Prüfung alle 10 Minuten, ob das OpenAI-Konto noch funktioniert (winzige Embedding-Anfrage, Bruchteile
 // eines Rappens). Ist das Guthaben leer, nimmt die App automatisch das Clip-Onboarding statt stumm zu

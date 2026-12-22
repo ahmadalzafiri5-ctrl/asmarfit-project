@@ -9,6 +9,7 @@ import { speak, stopSpeaking, unlockAudio, playClip, warmClips, audioReady } fro
 import { gifFor } from "./gifList.js";
 import { Capacitor, registerPlugin } from "@capacitor/core";
 import { Device } from "@capacitor/device";
+import { EXTRA_LANGS, LANG_ALIASES } from "./aiLangsExtra.js";
 
 const C = {
   bg: "var(--c-bg)",
@@ -435,7 +436,7 @@ const AI = {
     skip: "改为手动填写",
   },
 };
-export const aiT = (lang) => AI[String(lang || "de").slice(0, 2)] || AI.en;
+export const aiT = (lang) => ({ ...AI.en, ...(AI[String(lang || "de").slice(0, 2)] || {}) });
 
 // ---------------------------------------------------------------------------
 // Der ASFIT-Orb: Echtzeit-Canvas-Animation in Flaggschiff-Qualität.
@@ -678,9 +679,14 @@ const fetchTicket = (l2) =>
     .catch(() => null);
 // Sprache des Geräts: auf dem Handy direkt vom System (die WebView meldet sonst oft nur die
 // Sprache, in die die App übersetzt ist), im Browser aus den Browser-Einstellungen.
+// "de-CH" -> "de", "fil" -> "tl", "no" -> "nb" usw.
+const normLang = (code) => {
+  const base = String(code || "en").toLowerCase().split(/[-_]/)[0];
+  return LANG_ALIASES[base] || base;
+};
 const browserLang = () => {
   try {
-    return String((navigator.languages && navigator.languages[0]) || navigator.language || "en").slice(0, 2).toLowerCase();
+    return normLang((navigator.languages && navigator.languages[0]) || navigator.language || "en");
   } catch {
     return "en";
   }
@@ -692,7 +698,7 @@ export function getDeviceLang() {
       try {
         if (Capacitor.isNativePlatform()) {
           const r = await Device.getLanguageCode();
-          if (r && r.value) return String(r.value).slice(0, 2).toLowerCase();
+          if (r && r.value) return normLang(r.value);
         }
       } catch {}
       return browserLang();
@@ -1045,6 +1051,14 @@ const GENDER_WORDS = {
   ko: { male: "남성", female: "여성", diverse: "기타" },
   zh: { male: "男", female: "女", diverse: "多元" },
 };
+
+for (const [code, L] of Object.entries(EXTRA_LANGS)) {
+  FIELD_LABELS[code] = L.f;
+  DATA_TITLE[code] = L.d;
+  GOAL_WORDS[code] = L.g;
+  GENDER_WORDS[code] = L.s;
+  AI[code] = L.t;
+}
 
 function AiVoiceOnboarding({ lang, onDone, onManual }) {
   const t = aiT(lang);
