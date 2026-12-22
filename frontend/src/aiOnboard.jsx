@@ -455,7 +455,7 @@ export function AsfitOrb({ state = "idle", size = 190, onClick }) {
     ctx.scale(dpr, dpr);
     const cx = size / 2;
     const cy = size / 2;
-    const R = size * 0.36;
+    const R = size * 0.32; // Platz lassen, damit der weiche Rand nicht am Bildrand abgeschnitten wird
     // Weiche Farbwolken in der Kugel (wie ein Sprachassistent): jede kreist langsam auf eigener Bahn
     const BLOBS = [
       { c: "255,255,255", r: 0.62, a: 0.0, sp: 0.35, orbit: 0.42, alpha: 0.85 },
@@ -482,18 +482,18 @@ export function AsfitOrb({ state = "idle", size = 190, onClick }) {
       pulse += (pulseTarget - pulse) * 0.25;
       const r = R * pulse;
 
+      // Kein harter Rand: die Kugel wird grösser gezeichnet und am Ende weich ausgeblendet,
+      // so läuft sie stufenlos in den Hintergrund aus.
+      const E = r * 1.45;
       ctx.save();
-      ctx.beginPath();
-      ctx.arc(cx, cy, r, 0, Math.PI * 2);
-      ctx.clip();
 
       // Grundfarbe: Blau, oben heller
-      const base = ctx.createLinearGradient(cx, cy - r, cx, cy + r);
+      const base = ctx.createLinearGradient(cx, cy - E, cx, cy + E);
       base.addColorStop(0, "#BFE0FF");
       base.addColorStop(0.45, "#3D95FF");
       base.addColorStop(1, "#1452C8");
       ctx.fillStyle = base;
-      ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+      ctx.fillRect(cx - E, cy - E, E * 2, E * 2);
 
       // wandernde Wolken
       for (const b of BLOBS) {
@@ -516,12 +516,18 @@ export function AsfitOrb({ state = "idle", size = 190, onClick }) {
       hi.addColorStop(0, "rgba(255,255,255,0.55)");
       hi.addColorStop(1, "rgba(255,255,255,0)");
       ctx.fillStyle = hi;
-      ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
-      const sh = ctx.createRadialGradient(cx, cy, r * 0.55, cx, cy, r);
-      sh.addColorStop(0, "rgba(8,30,90,0)");
-      sh.addColorStop(1, "rgba(8,30,90,0.35)");
-      ctx.fillStyle = sh;
-      ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+      ctx.fillRect(cx - E, cy - E, E * 2, E * 2);
+      // weiche Ausblendung nach aussen
+      ctx.globalCompositeOperation = "destination-in";
+      const fade = ctx.createRadialGradient(cx, cy, 0, cx, cy, E);
+      fade.addColorStop(0, "rgba(0,0,0,1)");
+      fade.addColorStop(0.55, "rgba(0,0,0,1)");
+      fade.addColorStop(0.72, "rgba(0,0,0,0.75)");
+      fade.addColorStop(0.86, "rgba(0,0,0,0.28)");
+      fade.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = fade;
+      ctx.fillRect(0, 0, size, size);
+      ctx.globalCompositeOperation = "source-over";
       ctx.restore();
       raf = requestAnimationFrame(draw);
     };
