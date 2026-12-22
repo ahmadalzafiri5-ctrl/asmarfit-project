@@ -15279,7 +15279,7 @@ export default function AsmarFitApp() {
     }
   }, []);
   useEffect(() => {
-    if (!onboarded && introOn && !introDone) prewarmRealtime(lang);
+    if (!onboarded && introOn && !introDone) prewarmRealtime();
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const finishIntro = () => {
     try {

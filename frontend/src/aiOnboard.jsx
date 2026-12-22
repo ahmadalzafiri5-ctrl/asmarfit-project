@@ -8,6 +8,7 @@ import { useState, useEffect, useRef } from "react";
 import { speak, stopSpeaking, unlockAudio, playClip, warmClips, audioReady } from "./voice.js";
 import { gifFor } from "./gifList.js";
 import { Capacitor, registerPlugin } from "@capacitor/core";
+import { Device } from "@capacitor/device";
 
 const C = {
   bg: "var(--c-bg)",
@@ -632,8 +633,19 @@ export function OnboardModePick({ lang, onPick }) {
 // Live-Gespräch versucht (OpenAI-Echtzeitmodell per WebRTC — hört zu, versteht,
 // antwortet frei wie ChatGPT). Scheitert Verbindung oder Mikrofon, übernimmt
 // nahtlos das bewährte Clip-Onboarding.
-export function AiOnboarding({ lang, onDone, onManual }) {
+// Das Gespräch läuft in der Sprache des iPhones (bzw. Geräts) des Nutzers, nicht in der App-Sprache.
+// Nicht unterstützte Sprachen fallen auf Englisch zurück; per Sprache wechseln geht weiterhin.
+export function AiOnboarding({ onDone, onManual }) {
   const [mode, setMode] = useState("live"); // live | clips
+  const [lang, setLang] = useState(null);
+  useEffect(() => {
+    let on = true;
+    getDeviceLang().then((l) => on && setLang(l));
+    return () => {
+      on = false;
+    };
+  }, []);
+  if (!lang) return null;
   if (mode === "clips") return <AiVoiceOnboarding lang={lang} onDone={onDone} onManual={onManual} />;
   return <LiveVoiceOnboarding lang={lang} onDone={onDone} onManual={onManual} onFallback={() => setMode("clips")} />;
 }
@@ -664,10 +676,34 @@ const fetchTicket = (l2) =>
   })
     .then((r) => (r.ok ? r.json() : null))
     .catch(() => null);
+// Sprache des Geräts: auf dem Handy direkt vom System (die WebView meldet sonst oft nur die
+// Sprache, in die die App übersetzt ist), im Browser aus den Browser-Einstellungen.
+const browserLang = () => {
+  try {
+    return String((navigator.languages && navigator.languages[0]) || navigator.language || "en").slice(0, 2).toLowerCase();
+  } catch {
+    return "en";
+  }
+};
+let deviceLangP = null;
+export function getDeviceLang() {
+  if (!deviceLangP) {
+    deviceLangP = (async () => {
+      try {
+        if (Capacitor.isNativePlatform()) {
+          const r = await Device.getLanguageCode();
+          if (r && r.value) return String(r.value).slice(0, 2).toLowerCase();
+        }
+      } catch {}
+      return browserLang();
+    })();
+  }
+  return deviceLangP;
+}
 // Ticket schon während des Intros holen, damit die KI ohne Pause zu sprechen beginnt
 let rtPrewarm = null;
-export function prewarmRealtime(lang) {
-  const l2 = rtLang(lang);
+export async function prewarmRealtime() {
+  const l2 = rtLang(await getDeviceLang());
   if (rtPrewarm && rtPrewarm.l2 === l2 && Date.now() - rtPrewarm.at < 40000) return;
   rtPrewarm = { l2, at: Date.now(), p: fetchTicket(l2) };
 }
