@@ -14677,6 +14677,10 @@ function FlexFigure() {
       return k * k * (3 - 2 * k);
     };
     const ease = (x) => 1 - Math.pow(1 - x, 3);
+    // Bewegung wie bei einem echten Menschen: einatmen, mit Schwung in die Pose, zitternd halten, ausatmen.
+    // Jede Bildzeile wird verschoben und gedehnt; alle Werte ändern sich stetig, deshalb reisst nichts.
+    const backOut = (x) => 1 + 2.2 * Math.pow(x - 1, 3) + 1.2 * Math.pow(x - 1, 2); // mit leichtem Überschwingen
+    const seg = (t, a, b) => Math.min(1, Math.max(0, (t - a) / (b - a)));
     const draw = (now) => {
       if (!t0) t0 = now;
       const W = canvas.clientWidth;
@@ -14685,32 +14689,46 @@ function FlexFigure() {
       if (canvas.width !== px) { canvas.width = px; canvas.height = px; }
       const ctx = canvas.getContext("2d");
       ctx.clearRect(0, 0, px, px);
-      // Anspannung über die Zeit: locker, anspannen, zittern, halten, etwas lösen
-      const p = reduce ? 0.6 : Math.max(0, (now - t0) / 1000 - 0.2) / 1.9;
-      let flex = 0;
-      if (p < 0.22) flex = 0;
-      else if (p < 0.42) flex = ease((p - 0.22) / 0.2);
-      else if (p < 0.86) flex = 1;
-      else flex = 1 - 0.7 * ease(Math.min(1, (p - 0.86) / 0.14));
-      const shaking = p > 0.44 && p < 0.72 && !reduce;
-      const jitter = shaking ? Math.sin(now / 22) * 0.006 * px : 0;
-      const maxW = -0.06 + flex * 0.19; // von 6 % schmaler bis 13 % breiter
+      const t = reduce ? 1.3 : (now - t0) / 1000;
+      const inhale = ease(seg(t, 0.15, 0.55));
+      const crunch = backOut(seg(t, 0.55, 0.95));
+      const release = ease(seg(t, 1.75, 2.15));
+      const pose = crunch * (1 - release * 0.75);
+      const breath = 1 - pose; // Atmung zählt nur, solange nicht angespannt
+      // Breite von Brust und Armen, Schulterhub, Kopf, Stauchung des Rumpfs
+      const widen = -0.03 + inhale * 0.04 * breath + pose * 0.15;
+      const shoulderUp = -(inhale * 0.008 * breath + pose * 0.02);
+      const headDy = -inhale * 0.008 * breath + pose * 0.012;
+      const squash = pose * 0.05;
+      // Zittern: mehrere Frequenzen, Stärke schwankt wie bei echter Muskelspannung
+      const hold = seg(t, 0.95, 1.05) * (1 - seg(t, 1.6, 1.8));
+      const sec = now / 1000;
+      const tremor = reduce ? 0 : hold * (Math.sin(sec * 47) * 0.6 + Math.sin(sec * 71 + 1.3) * 0.4) * (0.6 + 0.4 * Math.sin(sec * 5.3));
+      const jx = tremor * 0.005 * px;
+      const jw = tremor * 0.006;
       const sw = img.naturalWidth;
       const sh = img.naturalHeight;
       const rows = 256;
+      // Zielposition einer Quellzeile y (0..1): Kopf starr, Hals überblendet, Rumpf hebt sich und wird gestaucht
+      const mapY = (y) => {
+        const body = smooth(0.3, 0.45, y);
+        const below = Math.max(0, y - 0.45);
+        return y + headDy * (1 - body) + shoulderUp * body - squash * below;
+      };
       for (let i = 0; i < rows; i++) {
         const y0 = i / rows;
-        const wgt = smooth(0.34, 0.52, y0 + 0.5 / rows); // 0 am Kopf, 1 ab der Brust
-        const scale = 1 + maxW * wgt;
+        const y1 = (i + 1) / rows;
+        const wgt = smooth(0.33, 0.52, (y0 + y1) / 2);
+        const scale = 1 + (widen + jw) * wgt;
         const dw = px * scale;
-        const dx = (px - dw) / 2 + jitter * wgt;
+        const dx = (px - dw) / 2 + jx * wgt;
         const syi = Math.floor(y0 * sh);
-        const shi = Math.max(1, Math.floor(((i + 1) / rows) * sh) - syi);
-        const dy = Math.floor(y0 * px);
-        const dh = Math.ceil(((i + 1) / rows) * px) - dy + 0.5;
-        ctx.drawImage(img, 0, syi, sw, shi, dx, dy, dw, dh);
+        const shi = Math.max(1, Math.floor(y1 * sh) - syi);
+        const d0 = mapY(y0) * px;
+        const d1 = mapY(y1) * px;
+        ctx.drawImage(img, 0, syi, sw, shi, dx, Math.floor(d0), dw, Math.ceil(d1 - Math.floor(d0)) + 0.5);
       }
-      if (!reduce && p < 1.1) raf = requestAnimationFrame(draw);
+      if (!reduce && t < 2.4) raf = requestAnimationFrame(draw);
     };
     const start = () => { raf = requestAnimationFrame(draw); };
     if (img.complete) start(); else img.onload = start;
