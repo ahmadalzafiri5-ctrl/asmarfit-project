@@ -14659,6 +14659,66 @@ function IntroLogo() {
   );
 }
 
+// Figur aus dem App-Icon, die die Muskeln anspannt. Wird Zeile für Zeile gezeichnet: Der Kopf bleibt
+// unverändert, ab dem Hals wird jede Zeile stufenlos etwas breiter bis zur vollen Breite an Brust und Armen.
+// So gibt es keine Bruchkante zwischen Kopf und Körper.
+function FlexFigure() {
+  const ref = useRef(null);
+  useEffect(() => {
+    const canvas = ref.current;
+    if (!canvas) return undefined;
+    const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const img = new Image();
+    img.src = "/intro-figure.png";
+    let raf = 0;
+    let t0 = 0;
+    const smooth = (a, b, x) => {
+      const k = Math.min(1, Math.max(0, (x - a) / (b - a)));
+      return k * k * (3 - 2 * k);
+    };
+    const ease = (x) => 1 - Math.pow(1 - x, 3);
+    const draw = (now) => {
+      if (!t0) t0 = now;
+      const W = canvas.clientWidth;
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const px = Math.round(W * dpr);
+      if (canvas.width !== px) { canvas.width = px; canvas.height = px; }
+      const ctx = canvas.getContext("2d");
+      ctx.clearRect(0, 0, px, px);
+      // Anspannung über die Zeit: locker, anspannen, zittern, halten, etwas lösen
+      const p = reduce ? 0.6 : Math.max(0, (now - t0) / 1000 - 0.2) / 1.9;
+      let flex = 0;
+      if (p < 0.22) flex = 0;
+      else if (p < 0.42) flex = ease((p - 0.22) / 0.2);
+      else if (p < 0.86) flex = 1;
+      else flex = 1 - 0.7 * ease(Math.min(1, (p - 0.86) / 0.14));
+      const shaking = p > 0.44 && p < 0.72 && !reduce;
+      const jitter = shaking ? Math.sin(now / 22) * 0.006 * px : 0;
+      const maxW = -0.06 + flex * 0.19; // von 6 % schmaler bis 13 % breiter
+      const sw = img.naturalWidth;
+      const sh = img.naturalHeight;
+      const rows = 256;
+      for (let i = 0; i < rows; i++) {
+        const y0 = i / rows;
+        const wgt = smooth(0.34, 0.52, y0 + 0.5 / rows); // 0 am Kopf, 1 ab der Brust
+        const scale = 1 + maxW * wgt;
+        const dw = px * scale;
+        const dx = (px - dw) / 2 + jitter * wgt;
+        const syi = Math.floor(y0 * sh);
+        const shi = Math.max(1, Math.floor(((i + 1) / rows) * sh) - syi);
+        const dy = Math.floor(y0 * px);
+        const dh = Math.ceil(((i + 1) / rows) * px) - dy + 0.5;
+        ctx.drawImage(img, 0, syi, sw, shi, dx, dy, dw, dh);
+      }
+      if (!reduce && p < 1.1) raf = requestAnimationFrame(draw);
+    };
+    const start = () => { raf = requestAnimationFrame(draw); };
+    if (img.complete) start(); else img.onload = start;
+    return () => cancelAnimationFrame(raf);
+  }, []);
+  return <canvas ref={ref} data-intro-figure style={{ position: "absolute", inset: 0, width: "100%", height: "100%", display: "block", pointerEvents: "none" }} />;
+}
+
 // full = the whole show (very first start and first open of each day), otherwise the quick version
 function StartIntro({ onDone, accent, full }) {
   const [phase, setPhase] = useState("play"); // play → exit (colour floods the screen) or skip (quick fade)
@@ -14684,10 +14744,8 @@ function StartIntro({ onDone, accent, full }) {
   }, []);
   const exit = phase === "exit";
   const skip = phase === "skip";
-  // Die Figur aus dem App-Icon spannt die Muskeln an: Kopf und Oberkörper sind zwei Ebenen desselben Bildes.
+  // Die Figur aus dem App-Icon spannt die Muskeln an (FlexFigure verformt sie stufenlos, der Kopf bleibt ruhig).
   // Der Oberkörper wird breiter und zittert kurz, dazu Leuchten und Kraftlinien an den Schultern.
-  const NECK = 37; // Prozent der Bildhöhe, wo Kopf und Körper getrennt werden
-  const img = { position: "absolute", inset: 0, width: "100%", height: "100%", display: "block", userSelect: "none", pointerEvents: "none" };
   const LINES = [
     [-58, 44, -150], [-62, 58, -175], [-55, 72, 160],
     [58, 44, -30], [62, 58, -5], [55, 72, 20],
@@ -14737,8 +14795,7 @@ function StartIntro({ onDone, accent, full }) {
         <div data-flex style={{ position: "absolute", inset: "-10%", borderRadius: "50%", border: "3px solid rgba(255,255,255,0.7)", animation: "flexRing 1.8s ease-out 0.25s both" }} />
         <div data-flex style={{ position: "absolute", inset: 0, animation: "flexIn 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.2) both" }}>
           <div data-flex style={{ position: "absolute", inset: 0, animation: "flexGlow 1.9s ease-out 0.2s both" }}>
-            <img src="/intro-figure.png" alt="" data-flex style={{ ...img, clipPath: `inset(${NECK}% 0 0 0)`, transformOrigin: `50% ${NECK}%`, animation: "flexBody 1.9s cubic-bezier(0.3, 0.7, 0.3, 1) 0.2s both" }} />
-            <img src="/intro-figure.png" alt="" data-flex style={{ ...img, clipPath: `inset(0 0 ${100 - NECK - 0.6}% 0)`, animation: "flexHead 1.9s cubic-bezier(0.3, 0.7, 0.3, 1) 0.2s both" }} />
+            <FlexFigure />
           </div>
           {LINES.map(([x, y, a], i) => (
             <div key={i} style={{ position: "absolute", left: `${50 + x * 0.72}%`, top: `${y}%`, width: 0, height: 0 }}>
