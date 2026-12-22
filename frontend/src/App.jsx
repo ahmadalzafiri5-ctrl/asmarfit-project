@@ -14684,6 +14684,14 @@ function StartIntro({ onDone, accent, full }) {
   }, []);
   const exit = phase === "exit";
   const skip = phase === "skip";
+  // Die Figur aus dem App-Icon spannt die Muskeln an: Kopf und Oberkörper sind zwei Ebenen desselben Bildes.
+  // Der Oberkörper wird breiter und zittert kurz, dazu Leuchten und Kraftlinien an den Schultern.
+  const NECK = 37; // Prozent der Bildhöhe, wo Kopf und Körper getrennt werden
+  const img = { position: "absolute", inset: 0, width: "100%", height: "100%", display: "block", userSelect: "none", pointerEvents: "none" };
+  const LINES = [
+    [-58, 44, -150], [-62, 58, -175], [-55, 72, 160],
+    [58, 44, -30], [62, 58, -5], [55, 72, 20],
+  ];
   return (
     <div
       ref={rootRef}
@@ -14693,105 +14701,50 @@ function StartIntro({ onDone, accent, full }) {
         position: "fixed",
         inset: 0,
         zIndex: 10000,
-        background: COLORS.bg,
+        background: "#2585FF",
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
         overflow: "hidden",
         opacity: exit || skip ? 0 : 1,
-        transition: exit ? `opacity ${0.4 * k}s ease ${0.5 * k}s` : skip ? "opacity 0.3s ease" : "none",
-        "--s": "min(86vw, 46vh, 440px)",
+        transition: exit ? `opacity ${0.35 * k}s ease ${0.25 * k}s` : skip ? "opacity 0.3s ease" : "none",
+        "--s": "min(78vw, 44vh, 420px)",
       }}
     >
       <style>{`
-        @keyframes introSplat { 0% { transform: scale(0); } 100% { transform: scale(1); } }
-        @keyframes introWobble { 0%,100% { transform: translate(0, 0) scale(1); } 50% { transform: translate(0.6px, -0.8px) scale(1.04); } }
-        @keyframes introLogoIn { 0% { transform: translateX(70vw) rotate(-12deg); opacity: 0; filter: blur(6px); } 65% { transform: translateX(-1.5vw) rotate(1.5deg); opacity: 1; filter: blur(0); } 100% { transform: translateX(0) rotate(0); opacity: 1; filter: blur(0); } }
-        @keyframes introPunch { 0% { transform: scale(1); } 40% { transform: scale(1.14); } 100% { transform: scale(1); } }
-        @keyframes introRipple { 0% { transform: scale(0.35); opacity: 0; } 15% { opacity: 0.8; } 100% { transform: scale(1.35); opacity: 0; } }
-        @keyframes introFly { 0% { transform: translate(var(--fx), var(--fy)) scale(0.15); opacity: 0; } 55% { transform: translate(0, 0) scale(1.18); opacity: 1; } 100% { transform: translate(0, 0) scale(1); opacity: 1; } }
-        @keyframes introSprout { 0% { transform: translate(0, 0) rotate(0); } 100% { transform: translate(-6px, -58px) rotate(-7deg); } }
-        @keyframes introBell { 0% { transform: translate(0, 0); } 100% { transform: translate(0, 46px); } }
+        @keyframes flexIn { 0% { transform: translateY(14px) scale(0.92); opacity: 0; } 100% { transform: translateY(0) scale(1); opacity: 1; } }
+        @keyframes flexBody {
+          0%, 22% { transform: scale(0.94, 1.01); }
+          42% { transform: scale(1.12, 0.96); }
+          48% { transform: scale(1.11, 0.962) translateX(-0.8%); }
+          54% { transform: scale(1.125, 0.958) translateX(0.8%); }
+          60% { transform: scale(1.11, 0.962) translateX(-0.7%); }
+          66% { transform: scale(1.125, 0.958) translateX(0.7%); }
+          74%, 86% { transform: scale(1.12, 0.96); }
+          100% { transform: scale(1.03, 0.99); }
+        }
+        @keyframes flexHead { 0%, 22% { transform: translateY(0); } 42%, 86% { transform: translateY(1.2%); } 100% { transform: translateY(0.4%); } }
+        @keyframes flexGlow {
+          0%, 30% { filter: drop-shadow(0 0 0 rgba(255,255,255,0)); }
+          55%, 82% { filter: drop-shadow(0 0 calc(var(--s) * 0.035) rgba(255,255,255,0.85)); }
+          100% { filter: drop-shadow(0 0 calc(var(--s) * 0.015) rgba(255,255,255,0.4)); }
+        }
+        @keyframes flexLine { 0%, 40% { transform: rotate(var(--a)) translateX(0) scaleX(0.2); opacity: 0; } 55% { opacity: 1; } 85% { transform: rotate(var(--a)) translateX(calc(var(--s) * 0.09)) scaleX(1); opacity: 0; } 100% { opacity: 0; } }
+        @keyframes flexRing { 0%, 38% { transform: scale(0.6); opacity: 0; } 50% { opacity: 0.55; } 100% { transform: scale(1.5); opacity: 0; } }
+        @media (prefers-reduced-motion: reduce) { [data-flex] { animation: none !important; } }
       `}</style>
-      <div style={{ position: "relative", width: "var(--s)", height: "calc(var(--s) * 1.2)" }}>
-        <svg viewBox="0 0 100 120" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", overflow: "visible" }}>
-          <defs>
-            <filter id="introGoo" x="-20%" y="-20%" width="140%" height="140%">
-              <feGaussianBlur in="SourceGraphic" stdDeviation="2.2" result="b" />
-              <feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9" />
-            </filter>
-          </defs>
-          <g filter="url(#introGoo)" style={{ fill: accent }}>
-            {INTRO_SPLAT.map(([cx, cy, r], i) => (
-              <circle
-                key={i}
-                cx={cx}
-                cy={cy}
-                r={r}
-                style={{ transformBox: "fill-box", transformOrigin: "center", animation: `introSplat 0.65s cubic-bezier(0.2, 0.9, 0.3, 1.25) ${0.7 + (i % 4) * 0.06}s both, introWobble 1.4s ease-in-out ${1.4 + (i % 3) * 0.1}s 1` }}
-              />
-            ))}
-            {INTRO_DROPS.map(([cx, cy, r], i) => (
-              <circle key={"d" + i} cx={cx} cy={cy} r={r} style={{ transformBox: "fill-box", transformOrigin: "center", animation: `introSplat 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.4) ${0.95 + i * 0.07}s both` }} />
-            ))}
-          </g>
-        </svg>
-        {[0, 0.4, 0.8].map((d) => (
-          <div key={d} style={{ position: "absolute", left: "20%", right: "20%", top: "43%", height: "14%", borderRadius: "50%", border: "2px solid rgba(0,0,0,0.5)", animation: `introRipple 1.5s ease-out ${0.85 + d}s infinite both` }} />
-        ))}
-        {full && INTRO_CHIPS.map((Icon, i) => {
-          const a = (i / INTRO_CHIPS.length) * Math.PI * 2;
-          const x = Math.sin(a);
-          const y = Math.cos(a);
-          return (
-            <div key={i} style={{ position: "absolute", left: `${50 + 47 * x}%`, top: `${50 - 50 * y}%`, width: 0, height: 0 }}>
-              <div style={{ position: "absolute", transform: "translate(-50%, -50%)" }}>
-                <div
-                  style={{
-                    "--fx": `calc(var(--s) * ${-0.47 * x})`,
-                    "--fy": `calc(var(--s) * ${0.6 * y})`,
-                    width: "calc(var(--s) * 0.13)",
-                    height: "calc(var(--s) * 0.13)",
-                    borderRadius: "50%",
-                    background: COLORS.bg,
-                    border: `2px solid ${accent}`,
-                    boxShadow: "0 4px 10px rgba(0,0,0,0.18)",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    animation: `introFly 0.5s cubic-bezier(0.25, 1.2, 0.4, 1) ${1.15 + i * 0.06}s both`,
-                  }}
-                >
-                  <Icon size="56%" color={COLORS.text} strokeWidth={2.1} />
-                </div>
-              </div>
-            </div>
-          );
-        })}
-        <div
-          style={{
-            position: "absolute",
-            left: "50%",
-            top: "50%",
-            width: "40vmax",
-            height: "40vmax",
-            marginLeft: "-20vmax",
-            marginTop: "-20vmax",
-            borderRadius: "50%",
-            background: accent,
-            transform: exit ? "scale(7)" : "scale(0)",
-            transition: exit ? `transform ${0.55 * k}s cubic-bezier(0.5, 0, 0.2, 1)` : "none",
-            pointerEvents: "none",
-          }}
-        />
-        <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center" }}>
-          <div style={{ transition: `transform ${0.5 * k}s cubic-bezier(0.55, 0, 0.9, 0.5), opacity ${0.4 * k}s ease ${0.1 * k}s`, transform: exit ? "scale(5)" : "scale(1)", opacity: exit ? 0 : 1 }}>
-            <div style={{ animation: "introLogoIn 0.55s cubic-bezier(0.2, 0.8, 0.3, 1) 0.05s both" }}>
-              <div style={{ animation: "introPunch 0.4s ease-out 0.7s both" }}>
-                <IntroLogo />
-              </div>
-            </div>
+      <div style={{ position: "relative", width: "var(--s)", height: "var(--s)", transition: `transform ${0.45 * k}s cubic-bezier(0.55, 0, 0.9, 0.5)`, transform: exit ? "scale(1.25)" : "scale(1)" }}>
+        <div data-flex style={{ position: "absolute", inset: "-10%", borderRadius: "50%", border: "3px solid rgba(255,255,255,0.7)", animation: "flexRing 1.8s ease-out 0.25s both" }} />
+        <div data-flex style={{ position: "absolute", inset: 0, animation: "flexIn 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.2) both" }}>
+          <div data-flex style={{ position: "absolute", inset: 0, animation: "flexGlow 1.9s ease-out 0.2s both" }}>
+            <img src="/intro-figure.png" alt="" data-flex style={{ ...img, clipPath: `inset(${NECK}% 0 0 0)`, transformOrigin: `50% ${NECK}%`, animation: "flexBody 1.9s cubic-bezier(0.3, 0.7, 0.3, 1) 0.2s both" }} />
+            <img src="/intro-figure.png" alt="" data-flex style={{ ...img, clipPath: `inset(0 0 ${100 - NECK - 0.6}% 0)`, animation: "flexHead 1.9s cubic-bezier(0.3, 0.7, 0.3, 1) 0.2s both" }} />
           </div>
+          {LINES.map(([x, y, a], i) => (
+            <div key={i} style={{ position: "absolute", left: `${50 + x * 0.72}%`, top: `${y}%`, width: 0, height: 0 }}>
+              <div data-flex style={{ "--a": `${a}deg`, position: "absolute", width: "calc(var(--s) * 0.1)", height: 4, marginTop: -2, borderRadius: 2, background: "#fff", transformOrigin: "0 50%", animation: `flexLine 1.9s ease-out ${0.2 + (i % 3) * 0.05}s both` }} />
+            </div>
+          ))}
         </div>
       </div>
     </div>
@@ -17245,7 +17198,7 @@ export default function AsmarFitApp() {
             <Check size={15} /> {shareToast}
           </div>
         )}
-        {introOn && !introDone && <StartIntroPro onDone={finishIntro} accent={(ACCENTS.find((a) => a.id === savedAccent()) || {}).c || (THEMES[colorTheme === "auto" ? profile.gender : colorTheme] || THEMES.neutral).dark.gold} />}
+        {introOn && !introDone && <StartIntro full onDone={finishIntro} accent={(ACCENTS.find((a) => a.id === savedAccent()) || {}).c || (THEMES[colorTheme === "auto" ? profile.gender : colorTheme] || THEMES.neutral).dark.gold} />}
       </div>
     </div>
     </CountryCtx.Provider>
