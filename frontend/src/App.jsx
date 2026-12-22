@@ -15175,6 +15175,7 @@ export default function AsmarFitApp() {
   const [introDone, setIntroDone] = useState(() => {
     try {
       // Das Intro kommt genau EINMAL (allererster Start) — danach nie wieder.
+      if (/[?&]intro=1/.test(window.location.search)) return false; // zum Vorführen: ?intro=1 spielt es erneut
       if (localStorage.getItem("asfit.introEver")) return true;
       if (sessionStorage.getItem("asfit.introShown")) return true;
     } catch {
