@@ -3543,7 +3543,7 @@ function TextField({ value, onChange, placeholder, type = "text" }) {
   );
 }
 
-function TopBar({ title, lang, setLang, onBack, onSettings, accent = null, onProfile = null, alertCount = 0, profileName = "" }) {
+function TopBar({ title, lang, setLang, onBack, onSettings, accent = null, onProfile = null, alertCount = 0, profileName = "", onAlerts = null }) {
   // Profil oben rechts (Bild oder Tier-Charakter); ein rotes Ausrufezeichen
   // zeigt offene Erinnerungen von heute an.
   const pub = onProfile ? loadPub() : null;
@@ -3567,7 +3567,7 @@ function TopBar({ title, lang, setLang, onBack, onSettings, accent = null, onPro
           <div data-topbar-profile onClick={onProfile} style={{ position: "relative", cursor: "pointer", flexShrink: 0 }}>
             <Avatar avatar={pub && pub.avatar} name={(pub && pub.username) || profileName} size={34} />
             {alertCount > 0 && (
-              <span data-topbar-alert title={String(alertCount)} style={{ position: "absolute", top: -4, right: -4, minWidth: 16, height: 16, borderRadius: 9, background: "#E5484D", border: `2px solid ${COLORS.bg}`, color: "#fff", fontFamily: "var(--f-display)", fontSize: 10.5, fontWeight: 800, display: "flex", alignItems: "center", justifyContent: "center", padding: "0 2px", lineHeight: 1 }}>
+              <span data-topbar-alert title={String(alertCount)} onClick={onAlerts ? (e) => { e.stopPropagation(); onAlerts(); } : undefined} style={{ padding: 0, cursor: "pointer", position: "absolute", top: -4, right: -4, minWidth: 16, height: 16, borderRadius: 9, background: "#E5484D", border: `2px solid ${COLORS.bg}`, color: "#fff", fontFamily: "var(--f-display)", fontSize: 10.5, fontWeight: 800, display: "flex", alignItems: "center", justifyContent: "center", padding: "0 2px", lineHeight: 1 }}>
                 {alertCount > 9 ? "9+" : alertCount}
               </span>
             )}
@@ -15082,6 +15082,7 @@ export default function AsmarFitApp() {
     } catch {}
   }, [lang]);
   const [overlay, setOverlay] = useState(null);
+  const [alertsOpen, setAlertsOpen] = useState(false);
   const [libraryReturnTo, setLibraryReturnTo] = useState("main");
   const [activeMealKey, setActiveMealKey] = useState("snacks");
   const [planName, setPlanName] = usePersisted("planName", null);
@@ -16419,7 +16420,7 @@ export default function AsmarFitApp() {
   // Offene Erinnerungen von heute — fürs rote Ausrufezeichen auf dem Profil oben rechts
   const openReminders = useMemo(() => {
     try {
-      return dueNow({ now: Date.now(), cfg: notif, lang, today: todayInfo }).length;
+      return dueNow({ now: Date.now(), cfg: notif, lang, today: todayInfo }).filter((x) => !(HIDE_INTAKE && x.key.startsWith("intake-"))).length;
     } catch {
       return 0;
     }
@@ -17098,7 +17099,16 @@ export default function AsmarFitApp() {
               onProfile={!showBack && !paywallLocked ? () => setOverlay("settings") : null}
               alertCount={openReminders}
               profileName={profile.name}
+              onAlerts={() => setAlertsOpen(true)}
             />
+            {/* Rote Zahl am Profilbild: zeigt, was heute noch offen ist (Wunsch 23.12.2026) */}
+            {alertsOpen && (
+              <div data-alerts-sheet onClick={() => setAlertsOpen(false)} style={{ position: "fixed", inset: 0, zIndex: 80, background: "rgba(0,0,0,0.45)", display: "flex", alignItems: "flex-start", justifyContent: "center", paddingTop: "calc(env(safe-area-inset-top) + 64px)" }}>
+                <div onClick={(e) => e.stopPropagation()} style={{ width: "100%", maxWidth: 460, padding: "0 14px" }}>
+                  <TodayOpen t={t} lang={lang} cfg={notif} info={todayInfo} hideIntake={HIDE_INTAKE} onGo={(g) => { setAlertsOpen(false); goToday(g); }} onSettings={() => { setAlertsOpen(false); setOverlay("settings"); }} />
+                </div>
+              </div>
+            )}
             {/* Upsell-Dialog: Wochen-Limit erreicht oder Premium-exklusive Funktion angetippt */}
             {aiLimitHit && (
               <div data-ai-limit style={{ position: "fixed", inset: 0, zIndex: 500, background: "rgba(0,0,0,0.6)", display: "flex", alignItems: "center", justifyContent: "center", padding: 24 }}>
