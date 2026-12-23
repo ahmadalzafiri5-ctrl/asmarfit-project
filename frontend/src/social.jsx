@@ -49,7 +49,7 @@ export function saveAccent(id) {
 // Wunschfarbe gewählt wurde (sonst bleibt die Theme-Farbe).
 export function applyAccentOverride(root) {
   // Ohne eigene Wahl gilt ASFIT-Rot (die Farbe des App-Icons) als Standard-Akzent.
-  const a = ACCENTS.find((x) => x.id === savedAccent()) || ACCENTS.find((x) => x.id === DEFAULT_ACCENT);
+  const a = ACCENTS.find((x) => x.id === DEFAULT_ACCENT); // nur noch ASFIT-Blau (Wunsch 23.12.)
   if (!a) return;
   root.style.setProperty("--c-gold", a.c);
   root.style.setProperty("--c-goldSoft", a.soft);

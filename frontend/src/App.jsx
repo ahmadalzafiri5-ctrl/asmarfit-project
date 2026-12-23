@@ -242,7 +242,7 @@ try {
 function applyTheme(gender, mode = themeMode) {
   themeMode = mode;
   const dark = mode === "dark" || (mode === "system" && typeof window !== "undefined" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
-  const theme = { ...(THEMES[gender] || THEMES.neutral)[dark ? "dark" : "light"], ...(dark ? NEUTRAL_DARK : NEUTRAL_LIGHT) };
+  const theme = { ...THEMES.neutral[dark ? /* nur noch ASFIT-Look, keine Geschlechts-Themen (Wunsch 23.12.) */ "dark" : "light"], ...(dark ? NEUTRAL_DARK : NEUTRAL_LIGHT) };
   const root = document.documentElement;
   Object.entries(theme).forEach(([k, v]) => root.style.setProperty("--c-" + k, v));
   // Wunsch-Akzentfarbe aus dem Onboarding: überschreibt nur den Akzent — der
@@ -1280,6 +1280,13 @@ const STR = {
     premiumSave: "Save 40%",
     premiumTrialNote: "CHF 49.90 / year. Cancel anytime. Full access right away.",
     premiumToday: "Instant full access to everything",
+    trialCta: "Start 3-day free trial",
+    trialHead: "3 days free",
+    trialThen: "then {p}",
+    trialRow1: "Today: full access, free for 3 days",
+    trialRow2: "Cancel before day 3 and you pay nothing",
+    trialRow3: "After 3 days your subscription starts automatically",
+    trialLegal: "Free for 3 days, then {p} unless cancelled at least 24 hours before the trial ends. The free trial is for new subscribers only.",
     premiumFromDay4: "From day 4: {p}",
     premiumCancelAnytime: "Cancel anytime",
     billingPayHint: "Pay securely with Visa, Mastercard, Apple Pay or Google Pay",
@@ -2625,6 +2632,13 @@ const STR = {
     premiumSave: "40 % sparen",
     premiumTrialNote: "CHF 49.90 / Jahr. Jederzeit kündbar. Voller Zugriff ab sofort.",
     premiumToday: "Sofort voller Zugriff auf alles",
+    trialCta: "3 Tage gratis testen",
+    trialHead: "3 Tage gratis",
+    trialThen: "danach {p}",
+    trialRow1: "Heute: voller Zugriff, 3 Tage gratis",
+    trialRow2: "Vor Tag 3 kündigen und du zahlst nichts",
+    trialRow3: "Nach 3 Tagen startet dein Abo automatisch",
+    trialLegal: "3 Tage gratis, danach {p}, sofern nicht mindestens 24 Stunden vor Ende der Testphase gekündigt wird. Die Testphase gilt nur für neue Abonnenten.",
     premiumFromDay4: "Ab dem 4. Tag: {p}",
     premiumCancelAnytime: "Jederzeit kündbar",
     billingPayHint: "Sicher bezahlen mit Visa, Mastercard, Apple Pay oder Google Pay",
@@ -3847,7 +3861,7 @@ function Onboarding({ t, lang, setLang, onFinish, country = null, onPickCountry 
 
   // Gekürztes Onboarding: nur noch 5 Screens (Willkommen, Geschlecht, Ziel, Zahlen, Fertig).
   // Die Schritt-Nummern bleiben die alten Kennungen; FLOW bestimmt die Reihenfolge.
-  const FLOW = [0, 1, 2, 3, 7, 13]; // Profil-Schritt (14) entfernt — Wunsch 21.11.
+  const FLOW = [0, 1, 3, 7, 13]; // Farbauswahl (2) entfernt, Wunsch 23.12. // Profil-Schritt (14) entfernt — Wunsch 21.11.
   const flowIdx = FLOW.indexOf(step);
   const LAST_STEP = 13;
   // "Überspringen": sinnvolle Standardwerte setzen und weiter — niemand bleibt hängen
@@ -14138,6 +14152,8 @@ function PremiumScreen({ t, lang, premium, onChange, billing = false, authed = f
     );
   }
 
+  const trial = Capacitor.getPlatform() === "ios"; // 3 Tage gratis: nur über Apple eingerichtet (23.12.)
+  const selPrice = "CHF " + PREMIUM_PLANS[sel].chf + " " + (sel === "yearly" ? t.premiumPerYear : t.premiumPerMonth);
   return (
     <div style={{ padding: "0 20px 28px" }}>
       <div style={{ textAlign: "center", margin: "6px 0 18px" }}>
@@ -14167,6 +14183,7 @@ function PremiumScreen({ t, lang, premium, onChange, billing = false, authed = f
           </div>
           <div style={{ flex: 1 }}>
             <div style={{ fontFamily: "var(--f-display)", fontSize: 14.5, fontWeight: 700, color: COLORS.text }}>{p.key === "yearly" ? t.premiumYearly : t.premiumMonthly}</div>
+            {trial && <div style={{ fontFamily: "var(--f-display)", fontSize: 12, fontWeight: 700, color: COLORS.gold, marginTop: 2 }}>{t.trialHead}</div>}
             {p.sub && <div style={{ ...small, fontSize: 11.5, marginTop: 2 }}>{p.sub}</div>}
           </div>
           <div style={{ fontFamily: "var(--f-display)", fontSize: 15, fontWeight: 800, color: COLORS.text, whiteSpace: "nowrap" }}>
@@ -14181,11 +14198,18 @@ function PremiumScreen({ t, lang, premium, onChange, billing = false, authed = f
 
       {/* Vertrauens-Zeile: sofortiger Vollzugriff, jederzeit kündbar — kein Kleingedrucktes */}
       <div data-premium-trialbox style={{ background: COLORS.surface, border: "1px solid " + COLORS.border, borderRadius: 16, padding: "14px 16px", marginTop: 4 }}>
-        {[
-          { icon: "✓", text: t.premiumToday, strong: true },
-          { icon: "✓", text: t.premiumCancelAnytime },
-        ].map((r, i) => (
-          <div key={i} style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: i < 1 ? 8 : 0 }}>
+        {(trial
+          ? [
+              { icon: "✓", text: t.trialRow1, strong: true },
+              { icon: "✓", text: t.trialRow2 },
+              { icon: "✓", text: t.trialRow3 },
+            ]
+          : [
+              { icon: "✓", text: t.premiumToday, strong: true },
+              { icon: "✓", text: t.premiumCancelAnytime },
+            ]
+        ).map((r, i, arr) => (
+          <div key={i} style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: i < arr.length - 1 ? 8 : 0 }}>
             <span style={{ fontFamily: "var(--f-display)", fontSize: 13, fontWeight: 700, color: COLORS.gold, width: 16, textAlign: "center" }}>{r.icon}</span>
             <span style={{ fontFamily: r.strong ? "var(--f-display)" : "var(--f-text)", fontSize: r.strong ? 14 : 12.5, fontWeight: r.strong ? 700 : 400, color: r.strong ? COLORS.text : COLORS.dim }}>{r.text}</span>
           </div>
@@ -14198,13 +14222,14 @@ function PremiumScreen({ t, lang, premium, onChange, billing = false, authed = f
         onClick={() => (isPlay ? buyPlay() : billing ? onCheckout(sel) : start(sel))}
         style={{ width: "100%", marginTop: 12, background: `linear-gradient(135deg, ${COLORS.gold}, ${COLORS.coral})`, color: "#fff", border: "none", borderRadius: 16, padding: "17px 16px", fontFamily: "var(--f-display)", fontWeight: 800, fontSize: 15.5, letterSpacing: 0.3, cursor: "pointer", opacity: buying ? 0.6 : 1, boxShadow: "0 12px 30px rgba(0,0,0,0.35)" }}
       >
-        {buying ? t.authBusy : t.premiumStartTrial}
+        {buying ? t.authBusy : trial ? t.trialCta : t.premiumStartTrial}
       </button>
+      {trial && <div data-premium-trialthen style={{ ...small, fontSize: 12.5, marginTop: 8, textAlign: "center", fontWeight: 600 }}>{t.trialHead + ", " + t.trialThen.replace("{p}", selPrice)}</div>}
       {buyErr && <div data-premium-buyerr style={{ ...small, fontSize: 12, marginTop: 8, textAlign: "center", color: COLORS.coral }}>{buyErr}</div>}
       {/* Konto kommt NACH der Zahlung — hier ist keine Anmeldung mehr nötig */}
       {isPlay ? <div style={{ ...small, fontSize: 11.5, marginTop: 8, textAlign: "center" }}>{Capacitor.getPlatform() === "ios" ? t.applePayHint : t.playPayHint}</div> : billing && <div style={{ ...small, fontSize: 11.5, marginTop: 8, textAlign: "center" }}>{t.billingPayHint}</div>}
       {/* Pflichtangaben für Store-Abos: Verlängerung, Käufe wiederherstellen, AGB + Datenschutz */}
-      <div data-premium-autorenew style={{ ...small, fontSize: 10.5, marginTop: 10, textAlign: "center", lineHeight: 1.5 }}>{t.premiumAutoRenew}</div>
+      <div data-premium-autorenew style={{ ...small, fontSize: 10.5, marginTop: 10, textAlign: "center", lineHeight: 1.5 }}>{trial ? t.trialLegal.replace("{p}", selPrice) + " " : ""}{t.premiumAutoRenew}</div>
       <div style={{ display: "flex", justifyContent: "center", flexWrap: "wrap", gap: "6px 14px", marginTop: 10, ...small, fontSize: 11.5 }}>
         {isPlay && (
           <span data-premium-restore onClick={restore} style={{ color: COLORS.gold, fontWeight: 600, cursor: "pointer" }}>
@@ -14578,14 +14603,6 @@ function DisplaySettings({ t, lang, setLang, display }) {
         <Chip label={t.setLight} active={display.appearance === "light"} onClick={() => display.setAppearance("light")} />
         <Chip label={t.setDark} active={display.appearance === "dark"} onClick={() => display.setAppearance("dark")} />
         <Chip label={t.setSystem} active={display.appearance === "system"} onClick={() => display.setAppearance("system")} />
-      </div>
-      <SettingsLabel>{t.setColorTheme}</SettingsLabel>
-      <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-        <Chip label={t.setThemeAuto} active={display.colorTheme === "auto"} onClick={() => display.setColorTheme("auto")} />
-        <Chip label={t.setThemeNeutral} active={display.colorTheme === "neutral"} onClick={() => display.setColorTheme("neutral")} />
-        <Chip label={t.setThemeFemale} active={display.colorTheme === "female"} onClick={() => display.setColorTheme("female")} />
-        <Chip label={t.setThemeMale} active={display.colorTheme === "male"} onClick={() => display.setColorTheme("male")} />
-        <Chip label={t.setThemeDiverse} active={display.colorTheme === "diverse"} onClick={() => display.setColorTheme("diverse")} />
       </div>
       <SettingsLabel>{t.seasonLook}</SettingsLabel>
       <div data-season-chips style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
@@ -17187,12 +17204,13 @@ export default function AsmarFitApp() {
             />
             )}
           </div>
-        ) : (premiumActive || pendingCs) && !auth && !authSkipped ? (
-          // Konto NACH der Zahlung: Der Kauf ist durch (Play-Kauf oder Stripe-Gast-
-          // Session) — jetzt den Zugang mit einem Konto sichern; der Login verknüpft
-          // das bezahlte Abo automatisch mit dem neuen Konto.
+        ) : !auth && !((premiumActive || pendingCs) && authSkipped) ? (
+          // Konto VOR der Zahlung (Wunsch 23.12.): Nach dem Onboarding zuerst anmelden
+          // oder registrieren, erst danach erscheint das Abo. So hängt der Kauf sofort am
+          // Konto und gilt auch auf Android und im Web. Wer schon bezahlt und früher
+          // „Später“ gewählt hat, wird nicht ausgesperrt.
           <div style={isPhone ? { flex: 1, minHeight: 0 } : { height: 720 }}>
-            <AuthScreen t={t} onDone={applyLogin} onSkip={() => setAuthSkipped(true)} />
+            <AuthScreen t={t} onDone={applyLogin} />
           </div>
         ) : (
           <>
@@ -17285,7 +17303,7 @@ export default function AsmarFitApp() {
             <Check size={15} /> {shareToast}
           </div>
         )}
-        {introOn && !introDone && <StartIntro full onDone={finishIntro} accent={(ACCENTS.find((a) => a.id === savedAccent()) || {}).c || (THEMES[colorTheme === "auto" ? profile.gender : colorTheme] || THEMES.neutral).dark.gold} />}
+        {introOn && !introDone && <StartIntro full onDone={finishIntro} accent={ACCENTS[0].c} />}
       </div>
     </div>
     </CountryCtx.Provider>
