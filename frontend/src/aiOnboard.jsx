@@ -1279,9 +1279,10 @@ function AiVoiceOnboarding({ lang, onDone, onManual }) {
     if (!nx) {
       stepRef.current = "final";
       setStep("final");
-      const fin = t.final(d.name || "");
+      // Kein "So könntest du aussehen" mehr (Wunsch 23.12.2026): neutraler Abschluss ohne vorab gesprochenen Clip
+      const fin = t.previewTitle;
       setQuestion(fin);
-      sayLine("ob_final", fin, () => setStep("preview"));
+      sayLine("ob_ready", fin, () => setStep("preview"));
       return;
     }
     ask(nx);
@@ -1411,7 +1412,7 @@ function AiChatOnboarding({ lang, onDone, onManual }) {
     const nx = ORDER.find((k) => d[k] == null || d[k] === "");
     if (!nx) {
       setStep("preview");
-      say(t.final(d.name || ""));
+      say(t.previewTitle);
       return;
     }
     setStep(nx);
@@ -1566,7 +1567,7 @@ const previewKcal = (d) => {
 
 function CensoredPreview({ lang, data, onUnlock }) {
   const t = aiT(lang);
-  // Die Vorschau "So könntest du aussehen" kurz zeigen, dann direkt zum Abo — ohne Extra-Tippen
+  // Die Vorschau "Dein Plan ist bereit" kurz zeigen, dann direkt zum Abo — ohne Extra-Tippen
   const unlockRef = useRef(onUnlock);
   unlockRef.current = onUnlock;
   useEffect(() => {
@@ -1588,7 +1589,7 @@ function CensoredPreview({ lang, data, onUnlock }) {
       <div style={{ textAlign: "center", padding: "26px 0 6px" }}>
         <div style={{ width: 44, height: 2, background: C.gold, margin: "0 auto 18px" }} />
         <h2 style={{ fontFamily: "var(--f-display)", fontSize: 21, fontWeight: 800, color: C.text, margin: "0 0 8px" }}>{t.previewTitle}</h2>
-        <p style={{ fontFamily: "var(--f-text)", fontSize: 13, color: C.dim, margin: 0, lineHeight: 1.5 }}>{t.previewSub}</p>
+        <p style={{ fontFamily: "var(--f-text)", fontSize: 13, color: C.dim, margin: 0, lineHeight: 1.5 }}>{String(t.previewSub || "").replace(/^[^.!?。！？।۔]*[.!?。！？।۔]\s*/, "")}</p>
       </div>
 
       <div style={{ background: C.surface, border: `1px solid ${C.border}`, borderRadius: 16, padding: 14, margin: "16px 0 10px" }}>
