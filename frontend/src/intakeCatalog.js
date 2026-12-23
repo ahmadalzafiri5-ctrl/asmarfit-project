@@ -122,16 +122,16 @@ const R = [
   // growth hormone secretagogues
   // other peptides
   // GLP-1 and similar
-  ["Semaglutid", "semaglutide ozempic wegovy rybelsus", "inject", "mg", "glp"],
-  ["Tirzepatid", "tirzepatide mounjaro zepbound", "inject", "mg", "glp"],
+  ["Semaglutide", "semaglutide ozempic wegovy rybelsus", "inject", "mg", "glp"],
+  ["Tirzepatide", "tirzepatide mounjaro zepbound", "inject", "mg", "glp"],
   ["Liraglutid", "liraglutide saxenda victoza", "inject", "mg", "glp"],
   ["Retatrutid", "retatrutide", "inject", "mg", "glp"],
   ["Cagrilintid", "cagrilintide", "inject", "mg", "glp"],
   // SARMs
   // supplements and support (the rest is below, in groups)
   ["TUDCA", "tudca tauroursodeoxycholic", "oral", "mg", "supp"],
-  ["NAC (N-Acetylcystein)", "nac n-acetylcysteine acc", "oral", "mg", "supp"],
-  ["Berberin", "berberine", "oral", "mg", "supp"],
+  ["NAC (N-acetylcysteine)", "nac n-acetylcysteine acc", "oral", "mg", "supp"],
+  ["Berberine", "berberine", "oral", "mg", "supp"],
   ["Metformin", "metformin", "oral", "mg", "supp"],
   ["Telmisartan", "telmisartan micardis", "oral", "mg", "supp"],
   ["Candesartan", "candesartan atacand", "oral", "mg", "supp"],

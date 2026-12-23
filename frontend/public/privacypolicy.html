@@ -15,7 +15,7 @@
       <div class="topbar">
         <a href="/" target="_top">← ASFIT</a>
         <span class="spacer"></span>
-        <a href="#de" class="accent">Deutsch</a>
+        <a href="#de">Deutsch</a>
         <a href="#en">English</a>
       </div>
 
@@ -52,6 +52,7 @@
           <tr><td>KI-Coach</td><td>Deine Frage; wenn der Schalter „Meine Daten teilen" an ist, eine Zusammenfassung deiner Daten (Profil, Ziele, Mahlzeiten, Gewicht, Schritte, Training der letzten Tage)</td><td>Anthropic (Claude API, USA)</td><td>Persönliche Antworten geben</td></tr>
           <tr><td>KI-Wochenplan</td><td>Kalorien- und Makroziele, Ernährungsform, Lebensmittel, die du nicht magst</td><td>Anthropic (Claude API, USA)</td><td>Wochenplan und Einkaufsliste erstellen</td></tr>
           <tr><td>Rezept-Import</td><td>Link oder Text, den du einfügst; bei einem Link ruft unser Server die Seite ab</td><td>Die verlinkte Webseite; Anthropic (Claude API, USA)</td><td>Rezept aus einer Webseite übernehmen</td></tr>
+          <tr><td>KI-Gespräch beim Einrichten</td><td>Deine Stimme bzw. getippte Antworten während des Gesprächs (Ziel, Name, Geschlecht, Alter, Gewicht, Größe, Zielgewicht)</td><td>OpenAI (Realtime API, USA)</td><td>Das Gespräch führen und deine Angaben ausfüllen; nichts wird von uns gespeichert</td></tr>
           <tr><td>Potenzial-Prognose</td><td>Dein Ziel in Worten, Zeitraum, Gewicht, Größe, Alter; optional dein verkleinertes Foto (Einwilligung, ab 18)</td><td>Anthropic (Claude API, USA); für ein Beispielbild nur, wenn der Betreiber einen Bilddienst eingerichtet hat, zusätzlich OpenAI oder Google (Foto und Beschreibung)</td><td>Ehrliche Prognose und optional ein Beispielbild erstellen</td></tr>
           <tr><td>„Antwort melden"</td><td>Die gemeldete KI-Antwort, der gewählte Grund, deine optionale Notiz, die App-Sprache</td><td>Nur unser Server (Render); Eintrag im Server-Protokoll</td><td>Fehlerhafte oder unpassende KI-Antworten prüfen und die KI-Funktionen verbessern</td></tr>
         </table>
@@ -67,8 +68,8 @@
         <h2>5. Gesundheitsdaten (Health Connect / Apple Health)</h2>
         <p>Auf Wunsch liest ASFIT deine Tagesschritte, dein Gewicht und deine Workouts der letzten Tage aus Health Connect bzw. Apple Health, um Kalorienverbrauch zu schätzen und den Trainingsverlauf zu ergänzen. Die Android-App fordert dafür ausschließlich diese drei Berechtigungen an (Lesen von Schritten, Gewicht und Trainingseinheiten), keine weiteren Gesundheitsdaten. Diese Werte bleiben ausschließlich auf deinem Gerät und werden nicht an unseren Server gesendet. Du kannst den Zugriff jederzeit in den Einstellungen deines Geräts oder in ASFIT unter „Verbindungen" widerrufen.</p>
 
-        <h2>6. Eigene Fotos (Profilbild, Fortschrittsfotos, eigenes Rezeptfoto)</h2>
-        <p>Fotos, die du selbst auswählst (Profilbild, Fortschrittsvergleich, eigenes Rezeptbild), werden ausschließlich lokal auf deinem Gerät gespeichert und nirgends hochgeladen.</p>
+        <h2>6. Eigene Fotos (Profilbild, eigenes Rezeptfoto)</h2>
+        <p>Fotos, die du selbst auswählst (Profilbild, eigenes Rezeptbild), werden ausschließlich lokal auf deinem Gerät gespeichert und nirgends hochgeladen.</p>
 
         <h2>7. Rechtsgrundlage</h2>
         <p>Die Verarbeitung erfolgt auf Grundlage deiner Einwilligung (Art. 6 Abs. 1 lit. a DSGVO) bzw. zur Erfüllung der von dir gewünschten Funktion und des Nutzungsvertrags, einschliesslich Konto und Abo (Art. 6 Abs. 1 lit. b DSGVO). Für Schweizer Nutzer gilt zusätzlich das Bundesgesetz über den Datenschutz (DSG).</p>
@@ -113,6 +114,7 @@
           <tr><td>AI coach</td><td>Your question; if the switch "Share my data" is on, a summary of your data (profile, goals, meals, weight, steps, recent training)</td><td>Anthropic (Claude API, USA)</td><td>Give personal answers</td></tr>
           <tr><td>AI weekly meal plan</td><td>Calorie and macro targets, diet, foods you dislike</td><td>Anthropic (Claude API, USA)</td><td>Create a weekly plan and shopping list</td></tr>
           <tr><td>Recipe import</td><td>A link or text you paste; for a link our server fetches the page</td><td>The linked website; Anthropic (Claude API, USA)</td><td>Take over a recipe from a web page</td></tr>
+          <tr><td>AI conversation during setup</td><td>Your voice or typed answers during the conversation (goal, name, gender, age, weight, height, target weight)</td><td>OpenAI (Realtime API, USA)</td><td>Run the conversation and fill in your details; nothing is stored by us</td></tr>
           <tr><td>Potential preview</td><td>Your goal in words, time frame, weight, height, age; optionally your downscaled photo (consent, 18+)</td><td>Anthropic (Claude API, USA); for an example picture only if the operator has set up an image service, additionally OpenAI or Google (photo and description)</td><td>Create an honest forecast and optionally an example picture</td></tr>
           <tr><td>"Report this answer"</td><td>The reported AI answer, the reason you picked, your optional note, the app language</td><td>Only our server (Render); an entry in the server log</td><td>Review wrong or inappropriate AI answers and improve the AI features</td></tr>
         </table>
@@ -128,8 +130,8 @@
         <h2>5. Health data (Health Connect / Apple Health)</h2>
         <p>On request, ASFIT reads your daily steps, your weight and your workouts of the last days from Health Connect or Apple Health to estimate calories burned and complete your training history. The Android app requests only these three permissions (read steps, weight and exercise sessions), no other health data. These values stay on your device only and are never sent to our server. You can revoke access at any time in your device settings or in ASFIT under "Connections".</p>
 
-        <h2>6. Your own photos (profile picture, progress photos, own recipe photo)</h2>
-        <p>Photos you choose yourself (profile picture, progress comparison, your own recipe photo) are stored exclusively on your device and never uploaded anywhere.</p>
+        <h2>6. Your own photos (profile picture, own recipe photo)</h2>
+        <p>Photos you choose yourself (profile picture, your own recipe photo) are stored exclusively on your device and never uploaded anywhere.</p>
 
         <h2>7. Legal basis</h2>
         <p>Processing is based on your consent (Art. 6(1)(a) GDPR) or on performing the feature you requested and the usage contract, including account and subscription (Art. 6(1)(b) GDPR). Swiss users are additionally covered by the Federal Act on Data Protection (FADP).</p>

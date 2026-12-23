@@ -8,8 +8,8 @@
   --c-border: #e1e4e8;
   --c-text: #161a1d;
   --c-dim: #656d76;
-  --c-gold: #008563;
-  --c-goldSoft: rgba(0, 133, 99, 0.14);
+  --c-gold: #1F6FE0;
+  --c-goldSoft: rgba(37, 133, 255, 0.12);
   --c-coral: #e2694f;
 }
 @media (prefers-color-scheme: dark) {
@@ -20,8 +20,8 @@
     --c-border: #2f363b;
     --c-text: #f1f4f5;
     --c-dim: #9aa5ac;
-    --c-gold: #1fd1a2;
-    --c-goldSoft: rgba(31, 209, 162, 0.16);
+    --c-gold: #3d95ff;
+    --c-goldSoft: rgba(61, 149, 255, 0.16);
     --c-coral: #f0806a;
   }
 }

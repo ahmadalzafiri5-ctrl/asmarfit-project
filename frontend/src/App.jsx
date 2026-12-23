@@ -533,6 +533,7 @@ const STR = {
     addExerciseBtn: "Add exercise",
     saveWeight: "Save",
     weightInputPlaceholder: "Weight in kg",
+    weightRangeHint: "Please enter a weight between 30 and 300 kg.",
     needMoreWeights: "Log your weight regularly to see the trend.",
     exerciseProgress: "Exercise progress",
     exerciseProgressHint: "Log this exercise in at least two workouts.",
@@ -922,6 +923,7 @@ const STR = {
     dayTotal: "Total",
     dayToday: "Today",
     daysUnit: "days",
+    dayUnit1: "day",
     recordsAuto: "Your best lifts & sessions",
     recordsCustom: "My challenges",
     recordsAdd: "New challenge",
@@ -1291,11 +1293,12 @@ const STR = {
     premiumCancelAnytime: "Cancel anytime",
     billingPayHint: "Pay securely with Visa, Mastercard, Apple Pay or Google Pay",
     premiumStart: "Start subscription",
+    premiumUnavailable: "Payment is not available right now. Please check your connection and try again.",
     premiumStartTrial: "Unlock Premium now",
     playErr: "The purchase was not completed. Please try again.",
     playPayHint: "Secure payment through Google Play. Cancel anytime in the Play Store.",
     applePayHint: "Secure payment through the App Store. Cancel anytime in your Apple subscriptions.",
-    premiumAutoRenew: "Subscriptions renew automatically at the price shown unless cancelled at least 24 hours before the end of the current period. Payment is charged to your store account. Manage or cancel anytime in your account settings.",
+    premiumAutoRenew: "Subscriptions renew automatically at the price shown unless cancelled at least 24 hours before the end of the current period. Payment is charged to your App Store or Google Play account (on the web: to your card). Manage or cancel anytime in your account settings.",
     premiumRestore: "Restore purchases",
     restoreDone: "Purchases restored. Premium is active.",
     restoreNone: "No active purchase found for this account.",
@@ -1323,6 +1326,8 @@ const STR = {
     authRegisterBtn: "Create account",
     authSwitchToLogin: "Already have an account? Sign in",
     authSwitchToRegister: "New here? Create account",
+    authForgot: "Forgot your password?",
+    authForgotBody: "Please reset the password for my ASFIT account (email above).",
     authSkip: "Continue without account",
     authSlogan: "Your training. Your nutrition. One app.",
     authTrialBadge: "Your body. Your plan. ASFIT Premium.",
@@ -1339,6 +1344,8 @@ const STR = {
     authLogout: "Sign out",
     authDelete: "Delete account",
     authDeleteSure: "Really delete your account? Premium is lost with it.",
+    authDeleteStoreHint: "Your account and synced data are deleted for good. A subscription from the App Store or Google Play keeps running until you cancel it in your store account.",
+    authDeleteConfirm: "Delete for good",
     authNotSignedIn: "Not signed in",
     billingPay: "Continue to payment (Visa, Apple Pay, Google Pay)",
     billingManage: "Manage payment method & card",
@@ -1885,6 +1892,7 @@ const STR = {
     addExerciseBtn: "Übung hinzufügen",
     saveWeight: "Speichern",
     weightInputPlaceholder: "Gewicht in kg",
+    weightRangeHint: "Bitte gib ein Gewicht zwischen 30 und 300 kg ein.",
     needMoreWeights: "Trage regelmäßig dein Gewicht ein, um den Verlauf zu sehen.",
     exerciseProgress: "Übungs-Fortschritt",
     exerciseProgressHint: "Trage diese Übung in mindestens zwei Workouts ein.",
@@ -2274,6 +2282,7 @@ const STR = {
     dayTotal: "Gesamt",
     dayToday: "Heute",
     daysUnit: "Tage",
+    dayUnit1: "Tag",
     recordsAuto: "Deine Bestleistungen",
     recordsCustom: "Meine Herausforderungen",
     recordsAdd: "Neue Herausforderung",
@@ -2643,11 +2652,12 @@ const STR = {
     premiumCancelAnytime: "Jederzeit kündbar",
     billingPayHint: "Sicher bezahlen mit Visa, Mastercard, Apple Pay oder Google Pay",
     premiumStart: "Abo starten",
+    premiumUnavailable: "Bezahlen ist gerade nicht möglich. Bitte prüfe deine Verbindung und versuche es erneut.",
     premiumStartTrial: "Jetzt Premium freischalten",
     playErr: "Der Kauf wurde nicht abgeschlossen. Bitte versuch es noch einmal.",
     playPayHint: "Sichere Zahlung über Google Play. Kündigen jederzeit im Play Store.",
     applePayHint: "Sichere Zahlung über den App Store. Kündigen jederzeit in deinen Apple-Abos.",
-    premiumAutoRenew: "Abos verlängern sich automatisch zum angezeigten Preis, sofern sie nicht mindestens 24 Stunden vor Ende der laufenden Periode gekündigt werden. Die Zahlung erfolgt über dein Store-Konto. Verwalten oder kündigen jederzeit in den Kontoeinstellungen.",
+    premiumAutoRenew: "Abos verlängern sich automatisch zum angezeigten Preis, sofern sie nicht mindestens 24 Stunden vor Ende der laufenden Periode gekündigt werden. Die Zahlung erfolgt über dein App-Store- oder Google-Play-Konto (im Web: über deine Karte). Verwalten oder kündigen jederzeit in den Kontoeinstellungen.",
     premiumRestore: "Käufe wiederherstellen",
     restoreDone: "Käufe wiederhergestellt. Premium ist aktiv.",
     restoreNone: "Für dieses Konto wurde kein aktiver Kauf gefunden.",
@@ -2675,6 +2685,8 @@ const STR = {
     authRegisterBtn: "Konto erstellen",
     authSwitchToLogin: "Schon ein Konto? Anmelden",
     authSwitchToRegister: "Neu hier? Konto erstellen",
+    authForgot: "Passwort vergessen?",
+    authForgotBody: "Bitte setzt das Passwort meines ASFIT-Kontos zurück (E-Mail oben).",
     authSkip: "Ohne Konto fortfahren",
     authSlogan: "Dein Training. Deine Ernährung. Eine App.",
     authTrialBadge: "Dein Körper. Dein Plan. ASFIT Premium.",
@@ -2691,6 +2703,8 @@ const STR = {
     authLogout: "Abmelden",
     authDelete: "Konto löschen",
     authDeleteSure: "Konto wirklich löschen? Premium geht damit verloren.",
+    authDeleteStoreHint: "Dein Konto und die synchronisierten Daten werden endgültig gelöscht. Ein Abo aus dem App Store oder Google Play läuft weiter, bis du es in deinem Store-Konto kündigst.",
+    authDeleteConfirm: "Endgültig löschen",
     authNotSignedIn: "Nicht angemeldet",
     billingPay: "Weiter zur Zahlung (Visa, Apple Pay, Google Pay)",
     billingManage: "Zahlungsmittel & Karte verwalten",
@@ -3578,9 +3592,15 @@ function TopBar({ title, lang, setLang, onBack, onSettings, accent = null, onPro
   );
 }
 
+// Gramm-Eingabe: ganze Gramm; "12,5" oder "12.5" wird 12 (nicht 125)
+function gramsIn(v) {
+  const whole = String(v || "").replace(",", ".").split(".")[0].replace(/\D/g, "");
+  return whole ? Number(whole) : 0;
+}
+
 function Chip({ label, active, onClick }) {
   return (
-    <div onClick={onClick} style={{ padding: "7px 14px", borderRadius: 999, fontFamily: "var(--f-text)", fontSize: 13.5, fontWeight: 700, cursor: "pointer", background: active ? "color-mix(in srgb, var(--c-gold) 32%, #050B16)" : COLORS.surface, color: COLORS.text, border: "2px solid " + (active ? COLORS.gold : COLORS.border), whiteSpace: "nowrap" }}>
+    <div onClick={onClick} style={{ padding: "7px 14px", borderRadius: 999, fontFamily: "var(--f-text)", fontSize: 13.5, fontWeight: 700, cursor: "pointer", background: active ? "color-mix(in srgb, var(--c-gold) 22%, var(--c-surface))" : COLORS.surface, color: COLORS.text, border: "2px solid " + (active ? COLORS.gold : COLORS.border), whiteSpace: "nowrap" }}>
       {label}
     </div>
   );
@@ -3810,6 +3830,12 @@ function AuthScreen({ t, compact = false, onDone, onSkip = null }) {
       >
         {mode === "register" ? t.authSwitchToLogin : t.authSwitchToRegister}
       </div>
+      {mode === "login" && (
+        // Passwort vergessen: vorerst über den Support (eigene Reset-Mail braucht eine Absender-Domain)
+        <a data-auth-forgot href={"mailto:as@development-info.org?subject=" + encodeURIComponent("ASFIT: " + t.authForgot) + "&body=" + encodeURIComponent((email ? email + "\n\n" : "") + t.authForgotBody)} style={{ display: "block", fontFamily: "var(--f-text)", fontSize: 12.5, color: COLORS.dim, textAlign: "center", marginTop: 12, textDecoration: "underline" }}>
+          {t.authForgot}
+        </a>
+      )}
       {!compact && (
         <div data-auth-back onClick={() => { setMode("welcome"); setErr(null); }} style={{ fontFamily: "var(--f-text)", fontSize: 12.5, color: COLORS.dim, textAlign: "center", marginTop: 18, cursor: "pointer" }}>
           ← {t.authBack}
@@ -3872,9 +3898,13 @@ function Onboarding({ t, lang, setLang, onFinish, country = null, onPickCountry 
     }
     if (step === 3 && !goal) setGoal("maintain");
     if (step === 7) {
-      if (!(Number(weight) > 0)) setWeight("80");
-      if (!(Number(height) > 0)) setHeight("175");
-      if (!(Number(target) > 0)) setTarget(weight && Number(weight) > 0 ? weight : "80");
+      // Auch beim Überspringen nur sinnvolle Werte übernehmen (30–300 kg, 100–250 cm)
+      const num = (v) => Number(String(v || "").replace(",", "."));
+      const okW = (v) => num(v) >= 30 && num(v) <= 300;
+      const w = okW(weight) ? String(weight) : "80";
+      if (!okW(weight)) setWeight(w);
+      if (!(num(height) >= 100 && num(height) <= 250)) setHeight("175");
+      if (!okW(target)) setTarget(w);
       if (tooYoung) setBirth((b) => ({ ...b, y: String(new Date().getFullYear() - 25) }));
     }
     setStep(FLOW[flowIdx + 1]);
@@ -3977,7 +4007,7 @@ function Onboarding({ t, lang, setLang, onFinish, country = null, onPickCountry 
           data-ob-lang-switch
           value={lang}
           onChange={(e) => setLang(e.target.value)}
-          style={{ background: COLORS.surface, border: `1px solid ${COLORS.border}`, borderRadius: 999, padding: "6px 12px", fontSize: 11.5, fontWeight: 600, fontFamily: "var(--f-display)", color: COLORS.text, appearance: "none", cursor: "pointer" }}
+          style={{ display: LANG_LIST.length > 1 ? undefined : "none", background: COLORS.surface, border: `1px solid ${COLORS.border}`, borderRadius: 999, padding: "6px 12px", fontSize: 11.5, fontWeight: 600, fontFamily: "var(--f-display)", color: COLORS.text, appearance: "none", cursor: "pointer" }}
         >
           {LANG_LIST.map((l) => (
             <option key={l.code} value={l.code}>
@@ -3995,7 +4025,9 @@ function Onboarding({ t, lang, setLang, onFinish, country = null, onPickCountry 
         </div>
       )}
 
-      <div style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column", justifyContent: "center", overflowY: "auto" }}>
+      {/* Mittig, aber scrollbar, wenn der Inhalt höher ist (kleine iPhones): Abstandhalter statt justifyContent center */}
+      <div style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column", overflowY: "auto", paddingBottom: 8 }}>
+        <div style={{ flex: "1 0 0" }} />
         {step === 0 && (
           <div style={{ textAlign: "center" }}>
             <img src="/icon-192.png" alt="ASFIT" style={{ width: 84, height: 84, borderRadius: 24, display: "block", margin: "0 auto 26px" }} />
@@ -4117,6 +4149,7 @@ function Onboarding({ t, lang, setLang, onFinish, country = null, onPickCountry 
             </div>
           </div>
         )}
+        <div style={{ flex: "1 0 0" }} />
       </div>
 
       <div style={{ display: "flex", gap: 10 }}>
@@ -5480,7 +5513,7 @@ function NutritionScreen({ t, lang, meals, macroTargets, myMeals, cheats, histor
               <div onClick={() => setEditing((e) => ({ ...e, grams: Math.max(5, Math.round(e.grams) - 10) }))} style={{ width: 34, height: 34, borderRadius: 9, background: COLORS.raised, border: `1px solid ${COLORS.border}`, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}>
                 <Minus size={14} color={COLORS.text} />
               </div>
-              <input type="text" inputMode="decimal" value={editing.grams || ""} onChange={(e) => setEditing((x) => ({ ...x, grams: Math.max(0, Math.min(5000, Number(e.target.value) || 0)) }))} style={{ ...numInputStyle, width: 100, textAlign: "center", fontWeight: 700 }} />
+              <input type="text" inputMode="decimal" value={editing.grams || ""} onChange={(e) => setEditing((x) => ({ ...x, grams: Math.min(5000, gramsIn(e.target.value)) }))} style={{ ...numInputStyle, width: 100, textAlign: "center", fontWeight: 700 }} />
               <span style={{ fontFamily: "var(--f-text)", fontSize: 13, color: COLORS.dim }}>{viewMeals[editing.slot][editing.idx]?.unit || "g"}</span>
               <div onClick={() => setEditing((e) => ({ ...e, grams: Math.min(5000, Math.round(e.grams) + 10) }))} style={{ width: 34, height: 34, borderRadius: 9, background: COLORS.raised, border: `1px solid ${COLORS.border}`, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}>
                 <Plus size={14} color={COLORS.text} />
@@ -5999,7 +6032,7 @@ function TrainingScreen({ t, lang, planName, planDays = [], personalBests, worko
               {planDays.map((d) => (
                 <Chip
                   key={d.id}
-                  label={(wdsOf(d).length ? wdsOf(d).sort((a, b) => WEEKDAY_ORDER.indexOf(a) - WEEKDAY_ORDER.indexOf(b)).map((w) => wdShort(w, lang)).join("/") + " · " : "") + d.name + (wdsOf(d).includes(new Date().getDay()) ? " ●" : "")}
+                  label={(wdsOf(d).length ? wdsOf(d).sort((a, b) => WEEKDAY_ORDER.indexOf(a) - WEEKDAY_ORDER.indexOf(b)).map((w) => wdShort(w, lang)).join("/") + (wdsOf(d).some((w) => wdLong(w, lang) === d.name) ? "" : " · ") : "") + (wdsOf(d).some((w) => wdLong(w, lang) === d.name) ? "" : d.name) + (wdsOf(d).includes(new Date().getDay()) ? " ●" : "")}
                   active={(selectedDay && selectedDay.id) === d.id}
                   onClick={() => setSelectedDayId(d.id)}
                 />
@@ -6402,6 +6435,7 @@ function ProgressScreen({ t, lang, weightLog, workoutHistory, onAddWeight, onDel
     setCropSrc(null);
   };
   const [weightInput, setWeightInput] = useState("");
+  const [weightErr, setWeightErr] = useState(false);
   const [exKey, setExKey] = useState(null);
   const [exMetric, setExMetric] = useState("weight");
 
@@ -6426,10 +6460,12 @@ function ProgressScreen({ t, lang, weightLog, workoutHistory, onAddWeight, onDel
 
   const saveWeight = () => {
     const kg = parseFloat(weightInput.replace(",", "."));
-    if (kg > 0) {
-      onAddWeight(kg);
+    // Nur realistische Werte (30–300 kg), sonst Hinweis statt stillem Ignorieren
+    if (kg >= 30 && kg <= 300) {
+      onAddWeight(Math.round(kg * 10) / 10);
       setWeightInput("");
-    }
+      setWeightErr(false);
+    } else setWeightErr(true);
   };
 
   return (
@@ -6453,11 +6489,12 @@ function ProgressScreen({ t, lang, weightLog, workoutHistory, onAddWeight, onDel
           )}
         </div>
         <div style={{ display: "flex", gap: 8, marginBottom: 12 }}>
-          <input type="text" inputMode="decimal" value={weightInput} onChange={(e) => setWeightInput(e.target.value)} placeholder={t.weightInputPlaceholder} style={{ ...numInputStyle, flex: 1 }} />
+          <input type="text" inputMode="decimal" value={weightInput} onChange={(e) => { setWeightInput(e.target.value); setWeightErr(false); }} placeholder={t.weightInputPlaceholder} style={{ ...numInputStyle, flex: 1 }} />
           <button onClick={saveWeight} style={{ background: COLORS.gold, color: COLORS.bg, border: "none", borderRadius: 10, padding: "0 16px", fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 13.5, cursor: "pointer" }}>
             {t.saveWeight}
           </button>
         </div>
+        {weightErr && <div data-weight-err style={{ fontFamily: "var(--f-text)", fontSize: 12.5, color: COLORS.coral, margin: "-4px 0 10px" }}>{t.weightRangeHint}</div>}
         {shownWeights.length >= 2 ? (
           <LineChart points={shownWeights.map((w) => w.kg)} color={COLORS.teal} unit="kg" />
         ) : (
@@ -7674,13 +7711,13 @@ function WorkoutSummary({ t, lang, summary, onDone, onDifficulty = () => {} }) {
           <div style={{ fontFamily: "var(--f-text)", fontSize: 12, color: COLORS.dim, marginTop: 2 }}>{t.duration}</div>
         </Card>
         <Card>
-          <Flame size={17} color={COLORS.coral} />
+          <Flame size={17} color="#FF9F0A" />
           <div style={{ fontFamily: "var(--f-display)", fontSize: 20, fontWeight: 700, color: COLORS.text, marginTop: 8 }}>{Math.round(summary?.volumeKg || 0)} kg</div>
           <div style={{ fontFamily: "var(--f-text)", fontSize: 12, color: COLORS.dim, marginTop: 2 }}>{t.volume}</div>
         </Card>
       </div>
 
-      {summary?.burnedKcal > 0 && <div style={{ fontFamily: "var(--f-display)", fontSize: 14, fontWeight: 600, color: COLORS.coral, marginBottom: 18 }}>≈ {summary.burnedKcal} {t.kcalBurnedLabel}</div>}
+      {summary?.burnedKcal > 0 && <div style={{ fontFamily: "var(--f-display)", fontSize: 14, fontWeight: 600, color: COLORS.dim, marginBottom: 18 }}>≈ {summary.burnedKcal} {t.kcalBurnedLabel}</div>}
 
       {summary?.motivation && (
         <Card style={{ textAlign: "left", marginBottom: 20 }}>
@@ -8173,7 +8210,7 @@ function FoodSearchScreen({ t, lang, onAdd, onOpenBarcode, onOpenPhoto, myMeals 
             <div onClick={() => setGrams((g) => Math.max(5, Math.round(g) - 10))} style={{ width: 34, height: 34, borderRadius: 9, background: COLORS.raised, border: `1px solid ${COLORS.border}`, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", flexShrink: 0 }}>
               <Minus size={14} color={COLORS.text} />
             </div>
-            <input type="text" inputMode="decimal" value={grams || ""} onChange={(e) => setGrams(Math.max(0, Math.min(5000, Number(e.target.value) || 0)))} style={{ ...numInputStyle, width: 90, textAlign: "center", fontWeight: 700 }} />
+            <input type="text" inputMode="decimal" value={grams || ""} onChange={(e) => setGrams(Math.min(5000, gramsIn(e.target.value)))} style={{ ...numInputStyle, width: 90, textAlign: "center", fontWeight: 700 }} />
             <span style={{ fontFamily: "var(--f-text)", fontSize: 13, color: COLORS.dim }}>{unit}</span>
             <div onClick={() => setGrams((g) => Math.min(5000, Math.round(g) + 10))} style={{ width: 34, height: 34, borderRadius: 9, background: COLORS.raised, border: `1px solid ${COLORS.border}`, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", flexShrink: 0 }}>
               <Plus size={14} color={COLORS.text} />
@@ -8523,7 +8560,7 @@ function HistoryScreen({ t, lang, history, streak, workoutHistory, kcalGoal }) {
       <div style={{ display: "flex", gap: 8, marginBottom: 14 }}>
         {stat(t.streakDaysLabel, String(streak.current))}
         {stat(t.streakBest, streak.best)}
-        {stat(t.streakThisMonth, monthTracked + " " + t.daysUnit, HIST_GREEN)}
+        {stat(t.streakThisMonth, monthTracked + " " + (monthTracked === 1 ? t.dayUnit1 : t.daysUnit), HIST_GREEN)}
       </div>
 
       <Card style={{ marginBottom: 14 }}>
@@ -8900,7 +8937,7 @@ function BarcodeScanScreen({ t, lang, onAdd, onDone, pantry = [], onPantrySave }
             <div onClick={() => setGrams((g) => Math.max(5, Math.round(g) - 10))} style={{ width: 34, height: 34, borderRadius: 9, background: COLORS.raised, border: `1px solid ${COLORS.border}`, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", flexShrink: 0 }}>
               <Minus size={14} color={COLORS.text} />
             </div>
-            <input type="text" inputMode="decimal" value={grams || ""} onChange={(e) => setGrams(Math.max(0, Math.min(5000, Number(e.target.value) || 0)))} style={{ ...numInputStyle, width: 90, textAlign: "center", fontWeight: 700 }} />
+            <input type="text" inputMode="decimal" value={grams || ""} onChange={(e) => setGrams(Math.min(5000, gramsIn(e.target.value)))} style={{ ...numInputStyle, width: 90, textAlign: "center", fontWeight: 700 }} />
             <span style={{ fontFamily: "var(--f-text)", fontSize: 13, color: COLORS.dim }}>g</span>
             <div onClick={() => setGrams((g) => Math.min(5000, Math.round(g) + 10))} style={{ width: 34, height: 34, borderRadius: 9, background: COLORS.raised, border: `1px solid ${COLORS.border}`, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", flexShrink: 0 }}>
               <Plus size={14} color={COLORS.text} />
@@ -9763,7 +9800,7 @@ function StepsCard({ t, steps, source, weightKg, goal, onSaveGoal, onConnect, on
               onClick={() => {
                 const v = parseInt(input, 10);
                 if (v >= 0) {
-                  onSaveManual(v);
+                  onSaveManual(Math.min(v, 100000)); // mehr als 100 000 Schritte am Tag sind unrealistisch
                   setInput("");
                 }
               }}
@@ -9897,7 +9934,7 @@ function FastFoodMenu({ t, lang, chain, items, onAdd, onDelete, onDeleteChain, o
           <div data-world-sel style={{ marginTop: 6, padding: 12, background: COLORS.raised, borderRadius: 12 }}>
             <div style={{ fontFamily: "var(--f-display)", fontSize: 13.5, fontWeight: 700, color: COLORS.text, marginBottom: 8 }}>{sel.name}</div>
             <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
-              <input data-grams type="text" inputMode="decimal" value={grams} onChange={(e) => setGrams(Math.max(0, Math.min(3000, Number(e.target.value) || 0)))} style={{ ...numInputStyle, width: 100, textAlign: "center" }} />
+              <input data-grams type="text" inputMode="decimal" value={grams} onChange={(e) => setGrams(Math.min(3000, gramsIn(e.target.value)))} style={{ ...numInputStyle, width: 100, textAlign: "center" }} />
               <span style={small}>{sel.unit === "ml" ? "ml" : "g"} · {t.ffPortion}</span>
             </div>
             <div style={{ ...small, marginBottom: 10 }}>{scaled.kcal} kcal · {t.protein} {scaled.protein} g · {t.carbs} {scaled.carbs} g · {t.fat} {scaled.fat} g</div>
@@ -10452,9 +10489,9 @@ const pantryEmojiFor = (name) => {
   const n = String(name || "").toLowerCase();
   if (/früh|break/.test(n)) return "🥣";
   if (/carb|nudel|reis|pasta|brot|bread/.test(n)) return "🍝";
-  if (/prot|fleisch|meat|fisch|fish|\bei(er)?\b|egg/.test(n)) return "🥩";
-  if (/snack|süß|sweet|riegel|\bbar\b/.test(n)) return "🍫";
   if (/gemüse|veg|salat|obst|fruit|frucht|beere/.test(n)) return "🥦";
+  if (/prot|fleisch|meat|fisch|fish|\bei(er)?\b|\beggs?\b/.test(n)) return "🥩";
+  if (/snack|süß|sweet|riegel|\bbar\b/.test(n)) return "🍫";
   if (/milch|joghurt|dairy|käse|cheese|quark/.test(n)) return "🥛";
   return "🥫";
 };
@@ -10612,7 +10649,7 @@ function PantryScreen({ t, lang, pantry, initialSlot, openId, onAddTo, onCreateF
                             <div onClick={() => setAmount(it, g - pantryStep(g))} style={box}>
                               <Minus size={13} color={COLORS.text} />
                             </div>
-                            <input type="text" inputMode="decimal" value={g || ""} onChange={(e) => setAmount(it, Number(e.target.value) || 0)} style={{ ...numInputStyle, width: 58, textAlign: "center", fontWeight: 700, padding: "7px 4px" }} />
+                            <input type="text" inputMode="decimal" value={g || ""} onChange={(e) => setAmount(it, gramsIn(e.target.value))} style={{ ...numInputStyle, width: 58, textAlign: "center", fontWeight: 700, padding: "7px 4px" }} />
                             <span style={{ ...small, width: 14 }}>{unit}</span>
                             <div onClick={() => setAmount(it, g + pantryStep(g))} style={box}>
                               <Plus size={13} color={COLORS.text} />
@@ -12207,7 +12244,7 @@ function PlanBuilder({ t, lang, name, setName, days, setDays, selectedDay, setSe
   const removeExercise = (dayId, idx) => setDays(days.map((d) => (d.id === dayId ? { ...d, exercises: d.exercises.filter((_, i) => i !== idx) } : d)));
   const firstWd = (d) => { const w = wdsOf(d); return w.length ? Math.min(...w.map((x) => WEEKDAY_ORDER.indexOf(x))) : 99; };
   const cards = [...days].sort((a, b) => firstWd(a) - firstWd(b));
-  const canSave = selWds.length > 0;
+  const canSave = selWds.length > 0 && days.some((d) => wdsOf(d).length && d.exercises.length > 0);
   const label = { fontFamily: "var(--f-display)", fontSize: 13, fontWeight: 700, color: COLORS.text, marginBottom: 10 };
 
   return (
@@ -14093,8 +14130,8 @@ function PremiumScreen({ t, lang, premium, onChange, billing = false, authed = f
       <button
         data-premium-start
         disabled={buying}
-        onClick={() => (isPlay ? buyPlay() : billing ? onCheckout(sel) : start(sel))}
-        style={{ width: "100%", marginTop: 12, background: `linear-gradient(135deg, ${COLORS.gold}, ${COLORS.coral})`, color: "#fff", border: "none", borderRadius: 16, padding: "17px 16px", fontFamily: "var(--f-display)", fontWeight: 800, fontSize: 15.5, letterSpacing: 0.3, cursor: "pointer", opacity: buying ? 0.6 : 1, boxShadow: "0 12px 30px rgba(0,0,0,0.35)" }}
+        onClick={() => (isPlay ? buyPlay() : billing ? onCheckout(sel) : import.meta.env.DEV ? start(sel) : setBuyErr(t.premiumUnavailable))}
+        style={{ width: "100%", marginTop: 12, background: COLORS.gold, color: "#fff", border: "none", borderRadius: 16, padding: "17px 16px", fontFamily: "var(--f-display)", fontWeight: 800, fontSize: 15.5, letterSpacing: 0.3, cursor: "pointer", opacity: buying ? 0.6 : 1, boxShadow: "0 12px 30px rgba(0,0,0,0.35)" }}
       >
         {buying ? t.authBusy : trial ? t.trialCta : t.premiumStartTrial}
       </button>
@@ -14152,16 +14189,25 @@ function AccountScreen({ t, auth, onAuthed, onLogout, onDelete }) {
       <button data-account-logout onClick={onLogout} style={{ width: "100%", background: COLORS.raised, color: COLORS.text, border: "1px solid " + COLORS.border, borderRadius: 12, padding: "13px 16px", fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 14, cursor: "pointer" }}>
         {t.authLogout}
       </button>
-      <div
-        data-account-delete
-        onClick={() => {
-          if (confirm) onDelete();
-          else setConfirm(true);
-        }}
-        style={{ ...small, color: COLORS.coral, textAlign: "center", marginTop: 16, cursor: "pointer", fontWeight: confirm ? 700 : 400 }}
-      >
-        {confirm ? t.authDeleteSure : t.authDelete}
-      </div>
+      {!confirm ? (
+        <div data-account-delete onClick={() => setConfirm(true)} style={{ ...small, color: COLORS.coral, textAlign: "center", marginTop: 16, cursor: "pointer", padding: 8 }}>
+          {t.authDelete}
+        </div>
+      ) : (
+        // Klare Bestätigung mit Abbrechen und Hinweis aufs Store-Abo (Fund aus dem Komplett-Test 23.12.2026)
+        <Card style={{ marginTop: 16 }}>
+          <div style={{ fontFamily: "var(--f-display)", fontSize: 15, fontWeight: 700, color: COLORS.text, marginBottom: 6 }}>{t.authDeleteSure}</div>
+          <div style={{ ...small, lineHeight: 1.5, marginBottom: 14 }}>{t.authDeleteStoreHint}</div>
+          <div style={{ display: "flex", gap: 8 }}>
+            <button onClick={() => setConfirm(false)} style={{ flex: 1, background: COLORS.raised, color: COLORS.text, border: "1px solid " + COLORS.border, borderRadius: 12, padding: "12px 10px", fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 14, cursor: "pointer" }}>
+              {t.recipeCancel}
+            </button>
+            <button data-account-delete-confirm onClick={onDelete} style={{ flex: 1, background: COLORS.coral, color: "#fff", border: "none", borderRadius: 12, padding: "12px 10px", fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 14, cursor: "pointer" }}>
+              {t.authDeleteConfirm}
+            </button>
+          </div>
+        </Card>
+      )}
     </div>
   );
 }
@@ -14280,7 +14326,7 @@ function SettingsScreen({ t, profile, reminders, onNav, onShare, shareMsg, lang 
             value={lang}
             onChange={(e) => setLang(e.target.value)}
             aria-label={t.language}
-            style={{ flex: 1, background: COLORS.raised, border: "none", borderRadius: 12, padding: "7px 10px", fontFamily: "var(--f-display)", fontSize: 12, fontWeight: 600, color: COLORS.text, textAlign: "center", textAlignLast: "center", appearance: "none", cursor: "pointer" }}
+            style={{ display: LANG_LIST.length > 1 ? undefined : "none", flex: 1, background: COLORS.raised, border: "none", borderRadius: 12, padding: "7px 10px", fontFamily: "var(--f-display)", fontSize: 12, fontWeight: 600, color: COLORS.text, textAlign: "center", textAlignLast: "center", appearance: "none", cursor: "pointer" }}
           >
             {LANG_LIST.map((l) => (
               <option key={l.code} value={l.code}>
@@ -14505,8 +14551,9 @@ function DisplaySettings({ t, lang, setLang, display }) {
         <Chip label={t.introOff} active={!display.intro} onClick={() => display.setIntro(false)} />
       </div>
       <div style={{ fontFamily: "var(--f-text)", fontSize: 12, color: COLORS.dim, marginTop: 8 }}>{t.introHint}</div>
-      <SettingsLabel>{t.language}</SettingsLabel>
-      <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+      {/* Nur eine Sprache aktiv: keine Sprachwahl anzeigen */}
+      {LANG_LIST.length > 1 && <SettingsLabel>{t.language}</SettingsLabel>}
+      <div style={{ display: LANG_LIST.length > 1 ? "flex" : "none", gap: 8, flexWrap: "wrap" }}>
         {LANG_LIST.map((l) => (
           <Chip key={l.code} label={l.label} active={lang === l.code} onClick={() => setLang(l.code)} />
         ))}
@@ -16660,7 +16707,7 @@ export default function AsmarFitApp() {
     topTitle = t.recordsTitle;
     showBack = () => setOverlay(null);
   } else if (overlay === "privacy") {
-    content = <PrivacyScreen t={t} />;
+    content = <LegalPageScreen src="/privacypolicy.html#en" />; // vollständige Datenschutzerklärung statt Kurzfassung
     topTitle = t.privacyTitle;
     showBack = () => setOverlay("settings");
   } else if (overlay === "terms") {
@@ -16668,7 +16715,7 @@ export default function AsmarFitApp() {
     topTitle = t.setTermsRow;
     showBack = () => setOverlay("settings");
   } else if (overlay === "impressum") {
-    content = <LegalPageScreen src="/impressum.html" />;
+    content = <LegalPageScreen src="/impressum.html#en" />;
     topTitle = t.setImprintRow;
     showBack = () => setOverlay("settings");
   } else if (overlay === "mealplan") {

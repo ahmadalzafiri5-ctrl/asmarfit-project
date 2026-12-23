@@ -980,8 +980,10 @@ function LiveVoiceOnboarding({ lang, onDone, onManual, onFallback }) {
 
       {/* Kopf: Stift-Symbol als Ausweg zum Formular */}
       <div style={{ display: "flex", alignItems: "center", justifyContent: "flex-end", padding: "16px 0 0", zIndex: 1 }}>
-        <div data-ai-manual onClick={onManual} style={{ width: 34, height: 34, borderRadius: 10, border: `1px solid ${C.border}`, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", opacity: 0.6 }}>
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#9aa" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+        <div data-ai-manual onClick={onManual} style={{ height: 34, padding: "0 12px", borderRadius: 999, border: `1px solid ${C.border}`, background: C.surface, display: "flex", alignItems: "center", gap: 7, cursor: "pointer", color: C.dim, fontFamily: "var(--f-display)", fontSize: 12.5, fontWeight: 700 }}>
+          {/* Sichtbar beschriftet, damit man ohne Mikrofon den Weg zum Formular findet */}
+          <span>{aiT(lang).skip || "Fill in manually"}</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
             <path d="M12 20h9" />
             <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
           </svg>
@@ -1338,8 +1340,9 @@ function AiVoiceOnboarding({ lang, onDone, onManual }) {
 
       {/* Kopf: nur ein dezentes Stift-Symbol als Ausweg zum Formular — sonst kein Text */}
       <div style={{ display: "flex", alignItems: "center", justifyContent: "flex-end", padding: "16px 0 0", zIndex: 1 }}>
-        <div data-ai-manual onClick={onManual} title={t.skip} style={{ width: 34, height: 34, borderRadius: 10, border: `1px solid ${C.border}`, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", opacity: 0.6 }}>
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#9aa" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+        <div data-ai-manual onClick={onManual} title={t.skip} style={{ height: 34, padding: "0 12px", borderRadius: 999, border: `1px solid ${C.border}`, background: C.surface, display: "flex", alignItems: "center", gap: 7, cursor: "pointer", color: C.dim, fontFamily: "var(--f-display)", fontSize: 12.5, fontWeight: 700 }}>
+          <span>{t.skip}</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
             <path d="M12 20h9" />
             <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
           </svg>
