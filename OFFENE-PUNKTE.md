@@ -35,10 +35,10 @@
 3. **Marco (Apple, Fall 103025655984):** Antwort mit der Privera-Rechnung schicken. Ohne sie erscheint die App nicht in den EU-Ländern.
 
 ## Offen – Entscheidung von dir nötig
-4. **„Passwort vergessen“:** Im Moment öffnet sich nur eine Mail an as@development-info.org. Zurücksetzen kann man ein Passwort noch nicht. Für eine echte Reset-Mail braucht es eine eigene Domain, z. B. asfit.ch.
-5. **3 Tage gratis auf Android** bei Google Play einrichten?
-6. **Copyright im App Store:** „© 2026 AS Development“ eintragen?
-7. **App-Store-Bilder auf Deutsch** und in weiteren Sprachen?
+4. ~~„Passwort vergessen“~~ erledigt 24.12.: 6-stelliger Code per E-Mail, neues Passwort, direkt angemeldet (Server live, App ab dem nächsten Update).
+5. ~~3 Tage gratis auf Android~~ erledigt 24.12.: Angebote bei Google Play aktiv; Android 1.0.34 (versionCode 1034) gebaut, Upload zu Google Play steht noch aus.
+6. **Copyright „© 2026 AS Development“:** beim nächsten iOS-Update eintragen (geht nicht, solange 1.0.33 in der Prüfung ist).
+7. **App-Store-Bilder auf Deutsch:** fertig in Downloads/asfit-shots/store/final-de (Skript make-store-de.mjs). Hochladen mit dem nächsten iOS-Update (Sprache de-DE anlegen).
 8. **Firmenname im App Store** („AS Development“ statt deines Namens): Das geht nur mit einer GmbH und einer D-U-N-S-Nummer.
 
 ## Offen – später
