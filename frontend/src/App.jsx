@@ -1327,7 +1327,15 @@ const STR = {
     authSwitchToLogin: "Already have an account? Sign in",
     authSwitchToRegister: "New here? Create account",
     authForgot: "Forgot your password?",
-    authForgotBody: "Please reset the password for my ASFIT account (email above).",
+    authForgotSub: "Enter the email of your ASFIT account. We'll send you a 6-digit code.",
+    authForgotSend: "Send code",
+    authResetTitle: "Set a new password",
+    authResetSub: "If an account exists for {e}, we just sent it a 6-digit code. It is valid for 15 minutes.",
+    authResetCode: "6-digit code",
+    authResetNewPw: "New password (min. 8 characters)",
+    authResetGo: "Save password and sign in",
+    authResetAgain: "Send a new code",
+    authResetBadCode: "This code is wrong or has expired.",
     authSkip: "Continue without account",
     authSlogan: "Your training. Your nutrition. One app.",
     authTrialBadge: "Your body. Your plan. ASFIT Premium.",
@@ -2686,7 +2694,15 @@ const STR = {
     authSwitchToLogin: "Schon ein Konto? Anmelden",
     authSwitchToRegister: "Neu hier? Konto erstellen",
     authForgot: "Passwort vergessen?",
-    authForgotBody: "Bitte setzt das Passwort meines ASFIT-Kontos zurück (E-Mail oben).",
+    authForgotSub: "Gib die E-Mail deines ASFIT-Kontos ein. Wir schicken dir einen 6-stelligen Code.",
+    authForgotSend: "Code senden",
+    authResetTitle: "Neues Passwort festlegen",
+    authResetSub: "Falls es ein Konto für {e} gibt, haben wir dorthin gerade einen 6-stelligen Code geschickt. Er gilt 15 Minuten.",
+    authResetCode: "6-stelliger Code",
+    authResetNewPw: "Neues Passwort (mind. 8 Zeichen)",
+    authResetGo: "Passwort speichern und anmelden",
+    authResetAgain: "Neuen Code senden",
+    authResetBadCode: "Dieser Code ist falsch oder abgelaufen.",
     authSkip: "Ohne Konto fortfahren",
     authSlogan: "Dein Training. Deine Ernährung. Eine App.",
     authTrialBadge: "Dein Körper. Dein Plan. ASFIT Premium.",
@@ -3668,6 +3684,7 @@ function AuthScreen({ t, compact = false, onDone, onSkip = null }) {
   const [mode, setMode] = useState(compact ? "register" : "welcome");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [code, setCode] = useState("");
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState(null);
@@ -3752,6 +3769,63 @@ function AuthScreen({ t, compact = false, onDone, onSkip = null }) {
 
   const input = { ...numInputStyle, width: "100%", boxSizing: "border-box", marginBottom: 10, fontFamily: "var(--f-text)" };
 
+  // Passwort vergessen: 1) Code per E-Mail anfordern, 2) Code + neues Passwort eingeben (meldet direkt an)
+  const sendCode = async () => {
+    setErr(null);
+    if (!/^\S+@\S+\.\S{2,}$/.test(email.trim())) return setErr(t.authErrEmail);
+    setBusy(true);
+    try {
+      const r = await fetch(API_BASE + "/api/auth/forgot", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: email.trim(), lang: JSON.parse(localStorage.getItem("asfit.lang") || '"de"') }) });
+      if (r.ok) { setMode("reset"); setCode(""); setPassword(""); }
+      else { const d = await r.json().catch(() => ({})); setErr(d.error === "too_many" ? t.authErrMany : t.authErrServer); }
+    } catch {
+      setErr(t.authErrServer);
+    }
+    setBusy(false);
+  };
+  const doReset = async () => {
+    setErr(null);
+    if (code.replace(/\D/g, "").length !== 6) return setErr(t.authResetBadCode);
+    if (password.length < 8) return setErr(t.authErrWeak);
+    setBusy(true);
+    try {
+      const r = await fetch(API_BASE + "/api/auth/reset", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: email.trim(), code, password }) });
+      const d = await r.json().catch(() => ({}));
+      if (r.ok && d.token) onDone({ token: d.token, user: d.user });
+      else setErr(d.error === "bad_code" ? t.authResetBadCode : d.error === "weak_password" ? t.authErrWeak : d.error === "too_many" ? t.authErrMany : t.authErrServer);
+    } catch {
+      setErr(t.authErrServer);
+    }
+    setBusy(false);
+  };
+  if (mode === "forgot" || mode === "reset") {
+    const btn = { width: "100%", background: COLORS.gold, color: "#fff", border: "none", borderRadius: 14, padding: "14px 16px", fontFamily: "var(--f-display)", fontWeight: 800, fontSize: 15, cursor: "pointer", opacity: busy ? 0.6 : 1 };
+    return (
+      <div data-auth-reset={mode} style={{ display: "flex", flexDirection: "column", height: "100%", padding: "0 24px 32px", justifyContent: "center" }}>
+        <h2 style={{ fontFamily: "var(--f-display)", fontSize: 24, fontWeight: 800, color: COLORS.text, margin: "0 0 8px" }}>{mode === "forgot" ? t.authForgot : t.authResetTitle}</h2>
+        <p style={{ fontFamily: "var(--f-text)", fontSize: 13.5, color: COLORS.dim, margin: "0 0 18px", lineHeight: 1.5 }}>{mode === "forgot" ? t.authForgotSub : t.authResetSub.replace("{e}", email.trim())}</p>
+        {mode === "forgot" ? (
+          <input data-auth-reset-email type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder={t.authEmail} style={input} />
+        ) : (
+          <>
+            <input data-auth-reset-code type="text" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))} placeholder={t.authResetCode} style={{ ...input, letterSpacing: 6, textAlign: "center", fontWeight: 700 }} />
+            <input data-auth-reset-pw type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder={t.authResetNewPw} style={input} />
+          </>
+        )}
+        {err && <div style={{ fontFamily: "var(--f-text)", fontSize: 12.5, color: COLORS.coral, margin: "0 0 10px" }}>{err}</div>}
+        <button data-auth-reset-go disabled={busy} onClick={mode === "forgot" ? sendCode : doReset} style={btn}>
+          {busy ? t.authBusy : mode === "forgot" ? t.authForgotSend : t.authResetGo}
+        </button>
+        {mode === "reset" && (
+          <div onClick={sendCode} style={{ fontFamily: "var(--f-text)", fontSize: 12.5, color: COLORS.gold, textAlign: "center", marginTop: 14, cursor: "pointer" }}>{t.authResetAgain}</div>
+        )}
+        <div onClick={() => { setMode("login"); setErr(null); }} style={{ fontFamily: "var(--f-text)", fontSize: 12.5, color: COLORS.dim, textAlign: "center", marginTop: 18, cursor: "pointer" }}>
+          ← {t.authBack}
+        </div>
+      </div>
+    );
+  }
+
   // Welcome: Logo + Slogan, "Konto erstellen" / "Anmelden", prominenter Trial-Hinweis
   if (mode === "welcome") {
     return (
@@ -3831,10 +3905,9 @@ function AuthScreen({ t, compact = false, onDone, onSkip = null }) {
         {mode === "register" ? t.authSwitchToLogin : t.authSwitchToRegister}
       </div>
       {mode === "login" && (
-        // Passwort vergessen: vorerst über den Support (eigene Reset-Mail braucht eine Absender-Domain)
-        <a data-auth-forgot href={"mailto:as@development-info.org?subject=" + encodeURIComponent("ASFIT: " + t.authForgot) + "&body=" + encodeURIComponent((email ? email + "\n\n" : "") + t.authForgotBody)} style={{ display: "block", fontFamily: "var(--f-text)", fontSize: 12.5, color: COLORS.dim, textAlign: "center", marginTop: 12, textDecoration: "underline" }}>
+        <div data-auth-forgot onClick={() => { setMode("forgot"); setErr(null); }} style={{ fontFamily: "var(--f-text)", fontSize: 12.5, color: COLORS.dim, textAlign: "center", marginTop: 12, textDecoration: "underline", cursor: "pointer" }}>
           {t.authForgot}
-        </a>
+        </div>
       )}
       {!compact && (
         <div data-auth-back onClick={() => { setMode("welcome"); setErr(null); }} style={{ fontFamily: "var(--f-text)", fontSize: 12.5, color: COLORS.dim, textAlign: "center", marginTop: 18, cursor: "pointer" }}>

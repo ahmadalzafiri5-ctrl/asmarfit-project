@@ -5,7 +5,8 @@
 import pg from "pg";
 import bcrypt from "bcryptjs";
 import { SignJWT, jwtVerify, createRemoteJWKSet, decodeJwt } from "jose";
-import { notifyAdmin, sendWelcomeEmail } from "./notify.js";
+import { notifyAdmin, sendWelcomeEmail, sendResetCode, resetMailReady } from "./notify.js";
+import crypto from "crypto";
 
 const DATABASE_URL = process.env.DATABASE_URL || "";
 const JWT_SECRET = process.env.AUTH_JWT_SECRET || "";
@@ -40,6 +41,13 @@ export async function initAuthDb() {
   await pool.query("ALTER TABLE users ADD COLUMN IF NOT EXISTS apple_otid TEXT");
   // Geräte, auf denen die Gratis-Testphase schon einmal lief: verhindert, dass man mit einem
   // neuen Konto auf demselben Gerät noch einmal gratis testet (siehe billing.js).
+  // Passwort zurücksetzen: ein Code je E-Mail (nur als Hash), 15 Minuten gültig, höchstens 5 Versuche
+  await pool.query(`CREATE TABLE IF NOT EXISTS password_resets (
+    email TEXT PRIMARY KEY,
+    code_hash TEXT NOT NULL,
+    expires_at TIMESTAMPTZ NOT NULL,
+    tries INTEGER NOT NULL DEFAULT 0
+  )`);
   await pool.query(`CREATE TABLE IF NOT EXISTS trial_devices (
     device_id TEXT PRIMARY KEY,
     user_id INTEGER,
@@ -159,6 +167,57 @@ export function mountAuth(app) {
       res.json({ token: await signToken(u.id), user: publicUser(u) });
     } catch (e) {
       console.error("login:", e.message);
+      res.status(500).json({ error: "server" });
+    }
+  });
+
+  // Passwort vergessen: Code per E-Mail anfordern. Antwortet immer gleich (verrät nicht, ob es das Konto gibt).
+  app.post("/api/auth/forgot", async (req, res) => {
+    try {
+      if (tooMany(req.ip)) return res.status(429).json({ error: "too_many" });
+      if (!resetMailReady()) return res.status(503).json({ error: "mail_unavailable" });
+      const email = normEmail(req.body && req.body.email);
+      if (!validEmail(email)) return res.status(400).json({ error: "bad_email" });
+      const r = await pool.query("SELECT id FROM users WHERE email=$1", [email]);
+      if (r.rows[0]) {
+        const code = String(crypto.randomInt(0, 1000000)).padStart(6, "0");
+        const hash = await bcrypt.hash(code, 10);
+        const exp = new Date(Date.now() + 15 * 60 * 1000);
+        await pool.query(
+          "INSERT INTO password_resets (email, code_hash, expires_at, tries) VALUES ($1,$2,$3,0) ON CONFLICT (email) DO UPDATE SET code_hash=$2, expires_at=$3, tries=0",
+          [email, hash, exp]
+        );
+        await sendResetCode(email, code, req.body && req.body.lang);
+      }
+      res.json({ ok: true });
+    } catch (e) {
+      console.error("forgot:", e.message);
+      res.status(500).json({ error: "server" });
+    }
+  });
+
+  // Code + neues Passwort: setzt das Passwort und meldet direkt an
+  app.post("/api/auth/reset", async (req, res) => {
+    try {
+      if (tooMany(req.ip)) return res.status(429).json({ error: "too_many" });
+      const email = normEmail(req.body && req.body.email);
+      const code = String((req.body && req.body.code) || "").replace(/\D/g, "");
+      const password = String((req.body && req.body.password) || "");
+      if (password.length < 8 || password.length > 200) return res.status(400).json({ error: "weak_password" });
+      const r = await pool.query("SELECT * FROM password_resets WHERE email=$1", [email]);
+      const row = r.rows[0];
+      if (!row || new Date(row.expires_at).getTime() < Date.now() || row.tries >= 5) return res.status(400).json({ error: "bad_code" });
+      if (code.length !== 6 || !(await bcrypt.compare(code, row.code_hash))) {
+        await pool.query("UPDATE password_resets SET tries = tries + 1 WHERE email=$1", [email]);
+        return res.status(400).json({ error: "bad_code" });
+      }
+      const hash = await bcrypt.hash(password, 11);
+      const u = await pool.query("UPDATE users SET pw_hash=$2 WHERE email=$1 RETURNING *", [email, hash]);
+      await pool.query("DELETE FROM password_resets WHERE email=$1", [email]);
+      if (!u.rows[0]) return res.status(400).json({ error: "bad_code" });
+      res.json({ token: await signToken(u.rows[0].id), user: publicUser(u.rows[0]) });
+    } catch (e) {
+      console.error("reset:", e.message);
       res.status(500).json({ error: "server" });
     }
   });

@@ -194,3 +194,26 @@ export async function sendWelcomeEmail(user, lang) {
     return false;
   }
 }
+
+// ---------------------------------------------------------------------------
+// Passwort zurücksetzen: 6-stelliger Code per E-Mail (gleicher Absender wie die Willkommens-Mail).
+export function resetMailReady() {
+  return Boolean(config().resendKey);
+}
+export async function sendResetCode(to, code, lang) {
+  try {
+    const c = config();
+    if (!c.resendKey || !to) return false;
+    const de = String(lang || "").slice(0, 2) === "de";
+    const from = env("MAIL_FROM") || c.from;
+    const subject = de ? "Dein ASFIT-Code: " + code : "Your ASFIT code: " + code;
+    const line1 = de ? "Mit diesem Code setzt du dein ASFIT-Passwort zurück:" : "Use this code to reset your ASFIT password:";
+    const line2 = de ? "Der Code gilt 15 Minuten. Wenn du das nicht warst, ignoriere diese E-Mail einfach." : "The code is valid for 15 minutes. If this wasn't you, just ignore this email.";
+    const html = `<!doctype html><html><body style="margin:0;padding:24px 0;background:#f4f5f7;font-family:Arial,Helvetica,sans-serif;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center"><table role="presentation" width="480" cellpadding="0" cellspacing="0" style="max-width:480px;width:100%;background:#ffffff;border-radius:16px;"><tr><td style="background:#2585FF;padding:24px;border-radius:16px 16px 0 0;" align="center"><div style="color:#ffffff;font-size:20px;font-weight:bold;letter-spacing:2px;">ASFIT</div></td></tr><tr><td style="padding:28px 32px;" align="center"><p style="font-size:15px;color:#1d2126;margin:0 0 18px;">${line1}</p><div style="font-size:34px;font-weight:bold;letter-spacing:8px;color:#1d2126;background:#eef4ff;border-radius:12px;padding:14px 0;">${code}</div><p style="font-size:13px;color:#6b7280;margin:18px 0 0;line-height:1.6;">${line2}</p></td></tr></table></td></tr></table></body></html>`;
+    await postJson(c.resendBase + "/emails", { from, to: [to], subject, html, text: line1 + " " + code + "\n\n" + line2 }, { authorization: "Bearer " + c.resendKey });
+    return true;
+  } catch (e) {
+    console.error("notify: reset", String((e && e.message) || e).slice(0, 200));
+    return false;
+  }
+}
