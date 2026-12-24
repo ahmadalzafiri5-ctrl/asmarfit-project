@@ -392,6 +392,8 @@ const STR = {
     obLegalPre: "By tapping “{b}” you accept the",
     obLegalTerms: "Terms of Use",
     obLegalAnd: "and the",
+    authConsentPre: "By creating an account you confirm that you are at least 16 and accept the",
+    authConsentPost: ".",
     obLegalPrivacy: "Privacy Policy",
     obMedical: "ASFIT is not a substitute for medical advice. Talk to a doctor before starting a training or nutrition program, especially if you have health conditions.",
     obTooYoung: "ASFIT is for people aged 16 and over.",
@@ -1759,6 +1761,8 @@ const STR = {
     obLegalPre: "Mit „{b}“ akzeptierst du die",
     obLegalTerms: "Nutzungsbedingungen",
     obLegalAnd: "und die",
+    authConsentPre: "Mit dem Erstellen des Kontos bestätigst du, dass du mindestens 16 bist, und akzeptierst die",
+    authConsentPost: ".",
     obLegalPrivacy: "Datenschutzerklärung",
     obMedical: "ASFIT ersetzt keine ärztliche Beratung. Sprich vor Beginn eines Trainings- oder Ernährungsprogramms mit einem Arzt, besonders bei gesundheitlichen Einschränkungen.",
     obTooYoung: "ASFIT ist für Personen ab 16 Jahren.",
@@ -3685,6 +3689,7 @@ function AuthScreen({ t, compact = false, onDone, onSkip = null }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [code, setCode] = useState("");
+  const [authLegal, setAuthLegal] = useState(null); // AGB/Datenschutz beim Konto-Erstellen
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState(null);
@@ -3894,6 +3899,26 @@ function AuthScreen({ t, compact = false, onDone, onSkip = null }) {
       >
         {busy ? t.authBusy : mode === "register" ? t.authRegisterBtn : t.authLoginBtn}
       </button>
+      {mode === "register" && (
+        <p data-auth-consent style={{ fontFamily: "var(--f-text)", fontSize: 12, color: COLORS.dim, lineHeight: 1.55, textAlign: "center", margin: "12px 0 0" }}>
+          {t.authConsentPre}{" "}
+          <span data-auth-terms onClick={() => setAuthLegal("terms")} style={{ color: COLORS.gold, fontWeight: 600, cursor: "pointer" }}>{t.obLegalTerms}</span> {t.obLegalAnd}{" "}
+          <span data-auth-privacy onClick={() => setAuthLegal("privacy")} style={{ color: COLORS.gold, fontWeight: 600, cursor: "pointer" }}>{t.obLegalPrivacy}</span>{t.authConsentPost}
+        </p>
+      )}
+      {authLegal && (
+        <div data-auth-legal-view={authLegal} style={{ position: "fixed", inset: 0, zIndex: 1300, background: COLORS.bg, display: "flex", flexDirection: "column" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "14px 16px", borderBottom: "1px solid " + COLORS.border }}>
+            <div data-auth-legal-close onClick={() => setAuthLegal(null)} style={{ cursor: "pointer", display: "flex" }}>
+              <X size={20} color={COLORS.text} />
+            </div>
+            <div style={{ fontFamily: "var(--f-display)", fontSize: 16, fontWeight: 700, color: COLORS.text }}>{authLegal === "terms" ? t.setTermsRow : t.settingsPrivacy}</div>
+          </div>
+          <div style={{ flex: 1, minHeight: 0 }}>
+            <LegalPageScreen src={authLegal === "terms" ? "/terms.html#en" : "/privacypolicy.html#en"} />
+          </div>
+        </div>
+      )}
       <div
         data-auth-switch
         onClick={() => {
