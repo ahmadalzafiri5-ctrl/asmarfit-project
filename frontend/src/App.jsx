@@ -14136,7 +14136,7 @@ function PremiumScreen({ t, lang, premium, onChange, billing = false, authed = f
     );
   }
 
-  const trial = Capacitor.getPlatform() === "ios"; // 3 Tage gratis: nur über Apple eingerichtet (23.12.)
+  const trial = ["ios", "android"].includes(Capacitor.getPlatform()); // 3 Tage gratis bei Apple und Google Play
   const selPrice = "CHF " + PREMIUM_PLANS[sel].chf + " " + (sel === "yearly" ? t.premiumPerYear : t.premiumPerMonth);
   return (
     <div style={{ padding: "0 20px 28px" }}>
