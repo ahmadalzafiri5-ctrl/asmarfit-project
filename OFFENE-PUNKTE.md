@@ -31,7 +31,7 @@
 
 ## Offen – zuerst
 1. ~~1.0.33 einreichen~~ erledigt am 24.12.2026. Jetzt auf Apple warten (1–2 Tage, über Weihnachten länger).
-2. **Kunden-Fotos:** Schriftliche Erlaubnis deines Kunden für das Vorher-Nachher-Bild im App Store einholen, z. B. per Nachricht.
+2. ~~Kunden-Fotos~~ erledigt 25.12.: Erlaubnis des Kunden für das Vorher-Nachher-Bild liegt vor (beim User aufbewahrt).
 3. **Marco (Apple, Fall 103025655984):** Antwort mit der Privera-Rechnung schicken. Ohne sie erscheint die App nicht in den EU-Ländern.
 
 ## Offen – Entscheidung von dir nötig
