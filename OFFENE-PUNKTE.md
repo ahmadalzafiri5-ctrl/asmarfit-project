@@ -1,3 +1,5 @@
+**Stand 25.12.2026:** iOS 1.0.33 live; iOS 1.0.34 (Build 42) eingereicht, wartet auf Apple. Android 1.0.35 (versionCode 1035) bei Google Play eingereicht.
+
 # ASFIT – Offene Punkte (Stand 24.12.2026)
 
 ## Aktueller Stand
@@ -37,8 +39,8 @@
 ## Offen – Entscheidung von dir nötig
 4. ~~„Passwort vergessen“~~ erledigt 24.12.: 6-stelliger Code per E-Mail, neues Passwort, direkt angemeldet (Server live, App ab dem nächsten Update).
 5. ~~3 Tage gratis auf Android~~ erledigt 24.12.: Angebote bei Google Play aktiv; Android 1.0.34 (versionCode 1034) am 24.12. bei Google Play (Production) eingereicht.
-6. **Copyright „© 2026 AS Development“:** beim nächsten iOS-Update eintragen (geht nicht, solange 1.0.33 in der Prüfung ist).
-7. **App-Store-Bilder auf Deutsch:** fertig in Downloads/asfit-shots/store/final-de (Skript make-store-de.mjs). Hochladen mit dem nächsten iOS-Update (Sprache de-DE anlegen).
+6. ~~Copyright~~ erledigt 25.12.: „© 2026 AS Development“ in iOS 1.0.34.
+7. ~~App-Store-Bilder auf Deutsch~~ erledigt 25.12.: Sprache de-DE mit Texten und 7 Bildern in iOS 1.0.34 (App-UI bleibt Englisch, steht in der Beschreibung).
 8. **Firmenname im App Store** („AS Development“ statt deines Namens): Das geht nur mit einer GmbH und einer D-U-N-S-Nummer.
 
 ## Offen – später
