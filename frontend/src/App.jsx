@@ -6,7 +6,7 @@ import { InAppReview } from "@capacitor-community/in-app-review";
 // Apple und Google erlauben nur ihr eigenes Bewertungsfenster (kein eigenes "Gefällt dir die App?"-Vorfenster,
 // keine Belohnung). Das System entscheidet selbst, ob es erscheint (Apple: höchstens 3-mal pro Jahr).
 // Wir fragen deshalb nur in einem guten Moment (nach einem Erfolg), frühestens nach 3 Nutzungstagen,
-// höchstens alle 60 Tage und insgesamt höchstens 4-mal.
+// insgesamt 4-mal pro Nutzer (Abstand: iPhone 122 Tage, Android 60 Tage).
 const APP_STORE_ID = "6837000916";
 const PLAY_ID = "com.asfit.app";
 function reviewState() {
@@ -28,7 +28,10 @@ function maybeAskReview() {
   const st = reviewState();
   const now = Date.now();
   const last = st.asked.length ? st.asked[st.asked.length - 1] : 0;
-  if (st.days.length < 3 || st.asked.length >= 4 || now - last < 60 * 86400000) return;
+  // 4-mal pro Nutzer. iPhone: Apple zeigt höchstens 3-mal in 365 Tagen → Abstand 122 Tage, damit auch die 4. Anfrage erscheint
+  // (Tag 0, 122, 244, 366). Android: Abstand 60 Tage.
+  const gapDays = Capacitor.getPlatform() === "ios" ? 122 : 60;
+  if (st.days.length < 3 || st.asked.length >= 4 || now - last < gapDays * 86400000) return;
   st.asked = [...st.asked, now];
   saveReviewState(st);
   setTimeout(() => { InAppReview.requestReview().catch(() => {}); }, 1500); // kurz warten, bis die Erfolgsanzeige steht
