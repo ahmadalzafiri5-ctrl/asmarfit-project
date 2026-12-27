@@ -15450,9 +15450,19 @@ export default function AsmarFitApp() {
   // Android-App: Premium zählt nur, wenn es vom Server bestätigt wurde (echter Google-Play-Kauf).
   // Das räumt den Gratis-Unlock alter Testversionen weg und verhindert, dass ein manipuliertes
   // Backup Premium einschleust — der Kauf-Knopf erscheint dann wieder.
+  // Überall gilt: Premium zählt nur, wenn der Server es bestätigt hat. Ein von Hand gesetzter Eintrag
+  // (z. B. über die Browser-Konsole) wird beim Start verworfen. "server" ohne Konto ist ebenfalls ungültig,
+  // denn bestätigtes Premium hängt immer an einem Konto; /api/auth/me gleicht es danach noch einmal ab.
+  // Einzige Ausnahme: ein Store-Kauf in der App, der noch auf die Kontoverknüpfung wartet.
   useEffect(() => {
-    if (!IS_NATIVE_APP || Capacitor.getPlatform() !== "android") return;
-    setPremium((p) => (p && p.src !== "server" ? null : p));
+    setPremium((p) => {
+      if (!p) return p;
+      let hasAuth = false;
+      try { const a = JSON.parse(localStorage.getItem("asfit.auth") || "null"); hasAuth = Boolean(a && a.token); } catch { hasAuth = false; }
+      if (p.src === "server") return hasAuth ? p : null;
+      if (p.src === "play-pending" && IS_NATIVE_APP) return p; // im Web gibt es keine Store-Käufe; in der App wird der Kauf nach dem Anmelden verknüpft
+      return null;
+    });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   // Premium aktiv? (lokal gekauft oder vom Server bestätigt, Laufzeit nicht abgelaufen)

@@ -1,3 +1,4 @@
+import crypto from "crypto";
 import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
@@ -29,10 +30,50 @@ const app = express();
 // limits below — a handful of real users could exhaust the shared 429 limit
 // for everyone. Render is exactly one hop away, so trust exactly one proxy.
 app.set("trust proxy", 1);
-app.use(cors());
+app.disable("x-powered-by"); // verrät sonst "Express"
+
+// Sicherheits-Header: die API liefert nur JSON, nichts darf eingebettet oder als Seite ausgeführt werden
+app.use((req, res, next) => {
+  res.setHeader("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("X-Frame-Options", "DENY");
+  res.setHeader("Referrer-Policy", "no-referrer");
+  res.setHeader("Content-Security-Policy", "default-src 'none'; frame-ancestors 'none'");
+  res.setHeader("Cross-Origin-Resource-Policy", "cross-origin");
+  next();
+});
+
+// CORS nur für die eigene Web-App und die iPhone-/Android-App (Capacitor) — fremde Webseiten
+// können die KI-Schnittstellen nicht mehr aus dem Browser ihrer Besucher benutzen.
+// Anfragen ohne Origin (Server-zu-Server, Apple/Google/Stripe-Webhooks) sind davon nicht betroffen.
+const ALLOWED_ORIGINS = new Set(
+  [
+    process.env.FRONTEND_URL || "https://asmarfit-project.onrender.com",
+    "https://asmarfit-project.onrender.com",
+    "capacitor://localhost",
+    "ionic://localhost",
+    "https://localhost",
+    "http://localhost",
+    ...(process.env.EXTRA_CORS_ORIGINS || "").split(",").map((x) => x.trim()).filter(Boolean),
+  ].map((o) => o.replace(/\/$/, ""))
+);
+app.use(
+  cors({
+    origin: (origin, cb) => {
+      if (!origin) return cb(null, true);
+      const o = origin.replace(/\/$/, "");
+      if (ALLOWED_ORIGINS.has(o) || /^http:\/\/localhost:\d+$/.test(o) || /^http:\/\/127\.0\.0\.1:\d+$/.test(o)) return cb(null, true);
+      cb(null, false); // kein CORS-Header → der Browser blockt die fremde Seite
+    },
+  })
+);
 // Stripe-Webhook braucht den rohen Body (Signaturprüfung) — darum VOR express.json()
 app.post("/api/billing/webhook", express.raw({ type: "application/json" }), billingWebhook());
-app.use(express.json({ limit: "16mb" })); // Foto-Scan-Bilder und der Konto-Sync-Datensatz // photo scan sends a downscaled JPEG as base64
+// Grosse Anfragen nur dort, wo sie nötig sind (Fotos, Konto-Sync); überall sonst höchstens 1 MB
+const BIG_BODY_ROUTES = new Set(["/api/sync", "/api/food/photo", "/api/potential"]);
+const jsonBig = express.json({ limit: "16mb" });
+const jsonSmall = express.json({ limit: "1mb" });
+app.use((req, res, next) => (BIG_BODY_ROUTES.has(req.path) ? jsonBig : jsonSmall)(req, res, next));
 
 // Konten (E-Mail/Google/Apple) und Stripe-Abos; ohne DATABASE_URL/Keys bleiben die Routen aus
 mountAuth(app);
@@ -1093,6 +1134,7 @@ app.post("/api/food/photo", aiQuotaGate("photo", () => Boolean(ANTHROPIC_API_KEY
   const b64 = image.slice(sep + 8);
   const m = ["image/jpeg", "image/png", "image/webp"].includes(mediaType) && /^[A-Za-z0-9+/=]+$/.test(b64) ? [null, mediaType, b64] : null;
   if (!m) return res.status(400).json({ error: "Expected a base64 image data URL (jpeg/png/webp)" });
+  if (b64.length > 4_500_000) return res.status(413).json({ error: "too_large" }); // höchstens ca. 3,3 MB Bild
   const lang = req.body?.lang === "en" ? "English" : "German";
 
   try {
@@ -1410,8 +1452,20 @@ app.post("/api/report", (req, res) => {
 app.get("/api/reports", (req, res) => {
   const key = process.env.REPORT_ADMIN_KEY;
   if (!key) return res.status(404).json({ error: "disabled" });
-  if (req.get("x-admin-key") !== key) return res.status(401).json({ error: "unauthorized" });
+  const given = Buffer.from(String(req.get("x-admin-key") || ""));
+  const want = Buffer.from(key);
+  if (given.length !== want.length || !crypto.timingSafeEqual(given, want)) return res.status(401).json({ error: "unauthorized" }); // zeitkonstanter Vergleich
   res.json({ reports });
+});
+
+// Fehler (z. B. kaputtes JSON, zu grosser Body) nie mit Stacktrace oder Serverpfaden beantworten
+// eslint-disable-next-line no-unused-vars
+app.use((err, req, res, next) => {
+  const status = err && (err.status || err.statusCode);
+  if (status === 413) return res.status(413).json({ error: "too_large" });
+  if (status && status >= 400 && status < 500) return res.status(status).json({ error: "bad_request" });
+  console.error("[error]", req.method, req.path, err && err.message);
+  res.status(500).json({ error: "server_error" });
 });
 
 app.listen(PORT, () => {

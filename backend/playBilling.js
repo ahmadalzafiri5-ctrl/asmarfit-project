@@ -60,6 +60,9 @@ async function verifyAndApply(userId, token) {
   const cancelled = Boolean(sub.canceledStateContext) || item.autoRenewingPlan?.autoRenewEnabled === false;
 
   if (active && until > Date.now()) {
+    // Ein Google-Play-Abo gehört genau einem ASFIT-Konto (kein Weitergeben des Kauf-Tokens an andere Konten)
+    const owner = await pool.query("SELECT id FROM users WHERE play_token=$1 AND id<>$2 AND premium_until > now() LIMIT 1", [token, userId]);
+    if (owner.rows[0]) return { error: "used_by_other_account" };
     // Vorher-Stand: nur ein NEUES Abo wird dem Betreiber gemeldet (der Refresh beim App-Start läuft sonst bei jedem Start)
     const before = await pool.query("SELECT id, email, premium_plan, premium_until FROM users WHERE id=$1", [userId]);
     await pool.query("UPDATE users SET premium_plan=$1, premium_until=to_timestamp($2/1000.0), premium_cancelled=$3, play_token=$4 WHERE id=$5", [plan, until, cancelled, token, userId]);
@@ -103,7 +106,7 @@ export function mountPlayBilling(app) {
   // verbraucht melden, damit dasselbe Produkt erneut gekauft werden kann.
   app.post("/api/billing/play/verify-pack", requireAuth, async (req, res) => {
     const token = String((req.body && req.body.token) || "").replace(/[^\w.-]/g, "").slice(0, 300);
-    const productId = String((req.body && req.body.productId) || AI_PACK.id).replace(/[^\w.]/g, "").slice(0, 80);
+    const productId = AI_PACK.id; // fest: nur das KI-Paket wird hier gutgeschrieben, nie ein anderes Produkt aus der Anfrage
     if (token.length < 20) return res.status(400).json({ error: "bad_token" });
     try {
       const at = await googleToken();

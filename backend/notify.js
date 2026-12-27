@@ -68,6 +68,9 @@ export function buildMessage(kind, fields = {}) {
   if (kind === "openai_up") {
     return { subject: "ASFIT: OpenAI wieder bereit — Live-Coach aktiv", text: "✅ OpenAI funktioniert wieder. Das Sprach-Onboarding nutzt wieder den Live-Coach." };
   }
+  if (kind === "security") {
+    return { subject: "ASFIT: Auffällige Anmeldeversuche", text: "🚨 Sicherheitsalarm: " + (f.info || "viele fehlgeschlagene Anmeldungen") + ". Prüfe die Server-Logs (Stichwort [security])." };
+  }
   return { subject: "ASFIT: " + kind, text: "ℹ️ " + kind + (Object.keys(f).length ? " " + JSON.stringify(f) : "") };
 }
 
@@ -122,9 +125,14 @@ const PLAY_URL = "https://play.google.com/store/apps/details?id=com.asfit.app";
 
 import { welcomeLang } from "./welcomeTexts.js";
 
+// Nutzereingaben (Name) nie roh ins HTML: sonst könnte jemand Links/HTML in eine echte ASFIT-Mail schmuggeln
+const escHtml = (v) => String(v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
+// Für Betreff und Text: nur Buchstaben, Ziffern, Leerzeichen und wenige Satzzeichen, keine Zeilenumbrüche/Links
+const safeName = (v) => String(v || "").replace(/[\r\n<>\/\\:@]/g, " ").replace(/\s+/g, " ").trim().slice(0, 40);
+
 export function welcomeHtml(name, lang) {
   const T = welcomeLang(lang);
-  const n = name ? String(name).slice(0, 60) : "";
+  const n = name ? escHtml(safeName(name)) : "";
   const gold = "#D4AF37", bg = "#0B0B0A", text = "#1d2126", dim = "#6b7280";
   const mail = env("ADMIN_EMAIL") || "as@development-info.org";
   return `<!doctype html><html lang="${String(lang || "de").slice(0, 2)}"><body style="margin:0;padding:0;background:#f4f4f5;font-family:Arial,Helvetica,sans-serif;">
@@ -184,7 +192,7 @@ export async function sendWelcomeEmail(user, lang) {
       from,
       to: [to],
       reply_to: env("ADMIN_EMAIL") || undefined,
-      subject: T.subject(user.name ? String(user.name).slice(0, 60) : ""),
+      subject: T.subject(safeName(user.name)),
       html: welcomeHtml(user.name, lang),
       text: T.plain + " App: " + PLAY_URL + " — Web: " + APP_URL(),
     }, { authorization: "Bearer " + c.resendKey });

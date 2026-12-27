@@ -14,17 +14,39 @@ const MAX_BYTES = 1_500_000;
 // liefern einem normalen Chrome aber dieselbe öffentliche Seite.
 const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
 
+// IPv6-Adresse in 8 Zahlen-Gruppen auflösen (auch mit "::" und eingebetteter IPv4-Schreibweise)
+function expandV6(ip) {
+  let x = String(ip).toLowerCase().split("%")[0];
+  const dotted = x.match(/(\d+\.\d+\.\d+\.\d+)$/);
+  if (dotted) {
+    const p = dotted[1].split(".").map(Number);
+    x = x.slice(0, -dotted[1].length) + ((p[0] << 8) | p[1]).toString(16) + ":" + ((p[2] << 8) | p[3]).toString(16);
+  }
+  const [head, tail] = x.split("::");
+  const a = head ? head.split(":") : [];
+  const b = tail !== undefined ? (tail ? tail.split(":") : []) : null;
+  const parts = b === null ? a : [...a, ...Array(8 - a.length - b.length).fill("0"), ...b];
+  if (parts.length !== 8) return null;
+  const nums = parts.map((h) => parseInt(h || "0", 16));
+  return nums.some((v) => !Number.isFinite(v) || v < 0 || v > 0xffff) ? null : nums;
+}
+
 export function isPrivateIp(ip) {
   if (net.isIPv4(ip)) {
     const [a, b] = ip.split(".").map(Number);
     return a === 0 || a === 10 || a === 127 || (a === 169 && b === 254) || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168) || (a === 100 && b >= 64 && b <= 127) || a >= 224;
   }
   if (net.isIPv6(ip)) {
-    const x = ip.toLowerCase();
-    if (x === "::1" || x === "::") return true;
-    if (/^f[cd]/.test(x) || /^fe[89ab]/.test(x)) return true;
-    const mapped = x.match(/^::ffff:(\d+\.\d+\.\d+\.\d+)$/);
-    if (mapped) return isPrivateIp(mapped[1]);
+    const g = expandV6(ip);
+    if (!g) return true;
+    if (g.every((x) => x === 0)) return true; // ::
+    if (g.slice(0, 7).every((x) => x === 0) && g[7] === 1) return true; // ::1
+    if ((g[0] & 0xfe00) === 0xfc00 || (g[0] & 0xffc0) === 0xfe80 || (g[0] & 0xff00) === 0xff00) return true; // ULA, link-local, multicast
+    const v4 = (hi, lo) => [hi >> 8, hi & 255, lo >> 8, lo & 255].join(".");
+    // IPv4 eingebettet in IPv6 (::ffff:a.b.c.d, ::a.b.c.d, 64:ff9b::/96 NAT64, 2002::/16 6to4) → als IPv4 prüfen
+    if (g.slice(0, 5).every((x) => x === 0) && (g[5] === 0xffff || g[5] === 0)) return isPrivateIp(v4(g[6], g[7]));
+    if (g[0] === 0x64 && g[1] === 0xff9b) return isPrivateIp(v4(g[6], g[7]));
+    if (g[0] === 0x2002) return isPrivateIp(v4(g[1], g[2]));
     return false;
   }
   return true; // not an IP address at all
@@ -40,7 +62,8 @@ function guardedLookup(hostname, options, cb) {
 }
 
 function badHost(host) {
-  return !host || host === "localhost" || host.endsWith(".local") || host.endsWith(".internal") || (net.isIP(host) && isPrivateIp(host));
+  const h = String(host || "").toLowerCase().replace(/^\[|\]$/g, "").replace(/\.$/, "");
+  return !h || h === "localhost" || h.endsWith(".localhost") || h.endsWith(".local") || h.endsWith(".internal") || net.isIP(h) !== 0 || /^[\d.]+$/.test(h) || /^0x/i.test(h);
 }
 
 /** GET with redirects followed by hand (each hop re-checked). Resolves { url, type, body }. */

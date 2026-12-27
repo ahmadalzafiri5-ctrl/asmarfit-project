@@ -86,6 +86,9 @@ async function verifyAndApply(userId, transactionId) {
   const otid = String(tx.originalTransactionId || transactionId).slice(0, 100);
   const active = !tx.revocationDate && until > Date.now();
   if (active) {
+    // Ein Apple-Abo gehört genau einem ASFIT-Konto: wer dieselbe Transaktion für ein zweites Konto einreicht, wird abgewiesen
+    const owner = await pool.query("SELECT id FROM users WHERE apple_otid=$1 AND id<>$2 AND premium_until > now() LIMIT 1", [otid, userId]);
+    if (owner.rows[0]) return { error: "used_by_other_account" };
     const before = await pool.query("SELECT id, email, premium_plan FROM users WHERE id=$1", [userId]);
     await pool.query("UPDATE users SET premium_plan=$1, premium_until=to_timestamp($2/1000.0), premium_cancelled=FALSE, apple_otid=$3 WHERE id=$4", [plan, until, otid, userId]);
     const b = before.rows[0];

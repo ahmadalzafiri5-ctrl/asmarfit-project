@@ -39,6 +39,8 @@ export async function initAuthDb() {
   await pool.query("ALTER TABLE users ADD COLUMN IF NOT EXISTS play_token TEXT");
   // Apple-Original-Transaktions-ID (für die erneute Abo-Prüfung beim App-Start, siehe appleBilling.js)
   await pool.query("ALTER TABLE users ADD COLUMN IF NOT EXISTS apple_otid TEXT");
+  // Token-Version: wird beim Passwort-Reset erhöht → alle alten Anmeldungen (auch gestohlene Tokens) werden ungültig
+  await pool.query("ALTER TABLE users ADD COLUMN IF NOT EXISTS token_version INTEGER NOT NULL DEFAULT 0");
   // Geräte, auf denen die Gratis-Testphase schon einmal lief: verhindert, dass man mit einem
   // neuen Konto auf demselben Gerät noch einmal gratis testet (siehe billing.js).
   // Passwort zurücksetzen: ein Code je E-Mail (nur als Hash), 15 Minuten gültig, höchstens 5 Versuche
@@ -59,8 +61,15 @@ const secretKey = () => new TextEncoder().encode(JWT_SECRET);
 const normEmail = (e) => String(e || "").trim().toLowerCase();
 const validEmail = (e) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e) && e.length <= 160;
 
-async function signToken(userId) {
-  return new SignJWT({ uid: userId }).setProtectedHeader({ alg: "HS256" }).setIssuedAt().setExpirationTime("180d").sign(secretKey());
+async function signToken(userId, tv = 0) {
+  return new SignJWT({ uid: userId, tv: Number(tv) || 0 }).setProtectedHeader({ alg: "HS256" }).setIssuedAt().setExpirationTime("180d").sign(secretKey());
+}
+const tokenFor = (row) => signToken(row.id, row.token_version);
+
+// Token nur gültig, wenn das Konto noch existiert und die Token-Version stimmt (alte Tokens ohne "tv" = Version 0)
+async function tokenStillValid(payload) {
+  const r = await pool.query("SELECT token_version FROM users WHERE id=$1", [Number(payload.uid)]);
+  return Boolean(r.rows[0]) && Number(r.rows[0].token_version || 0) === Number(payload.tv || 0);
 }
 
 // Der Teil des Nutzers, den die App sehen darf (nie der Passwort-Hash)
@@ -90,6 +99,7 @@ export async function requireAuth(req, res, next) {
     const { payload } = await jwtVerify(m[1], secretKey(), { algorithms: ["HS256"] });
     req.userId = Number(payload.uid);
     if (!req.userId) return res.status(401).json({ error: "bad_token" });
+    if (!(await tokenStillValid(payload))) return res.status(401).json({ error: "bad_token" });
     next();
   } catch {
     res.status(401).json({ error: "bad_token" });
@@ -103,7 +113,8 @@ export async function optionalUserId(req) {
     const m = /^Bearer (.+)$/.exec(req.headers.authorization || "");
     if (!m) return null;
     const { payload } = await jwtVerify(m[1], secretKey(), { algorithms: ["HS256"] });
-    return Number(payload.uid) || null;
+    if (!Number(payload.uid) || !(await tokenStillValid(payload))) return null;
+    return Number(payload.uid);
   } catch {
     return null;
   }
@@ -117,8 +128,40 @@ function tooMany(ip) {
   const fresh = a.filter((t) => now - t < 10 * 60 * 1000);
   fresh.push(now);
   attempts.set(ip, fresh);
-  if (attempts.size > 5000) attempts.clear(); // Speicher-Schutz
+  if (attempts.size > 5000) {
+    // Speicher-Schutz: nur die ältesten Einträge entfernen (nicht alle — sonst liesse sich die Sperre mit vielen IPs zurücksetzen)
+    let i = 0;
+    for (const k of attempts.keys()) { if (i++ >= 1000) break; attempts.delete(k); }
+  }
   return fresh.length > 20;
+}
+
+// Sperre pro Konto: nach 10 falschen Passwörtern in 15 Minuten ist die E-Mail 15 Minuten gesperrt (egal von welcher IP)
+const failsByEmail = new Map();
+const codesSent = new Map(); // E-Mail → Zeitpunkte der verschickten Reset-Codes
+function emailLocked(email) {
+  const now = Date.now();
+  const a = (failsByEmail.get(email) || []).filter((t) => now - t < 15 * 60 * 1000);
+  failsByEmail.set(email, a);
+  return a.length >= 10;
+}
+// Fehlversuch merken, protokollieren und bei auffällig vielen Fehlschlägen den Betreiber alarmieren
+const recentFails = [];
+let lastAlarm = 0;
+function noteFailure(kind, email, ip) {
+  const now = Date.now();
+  if (email) {
+    failsByEmail.set(email, [...(failsByEmail.get(email) || []), now].slice(-20));
+    if (failsByEmail.size > 20000) { let i = 0; for (const k of failsByEmail.keys()) { if (i++ >= 4000) break; failsByEmail.delete(k); } }
+  }
+  const masked = email ? email.replace(/^(.{2}).*(@.*)$/, "$1***$2") : "-";
+  console.warn("[security]", kind, "fehlgeschlagen", masked, "ip", ip);
+  recentFails.push(now);
+  while (recentFails.length && now - recentFails[0] > 10 * 60 * 1000) recentFails.shift();
+  if (recentFails.length >= 50 && now - lastAlarm > 60 * 60 * 1000) {
+    lastAlarm = now;
+    notifyAdmin("security", { info: recentFails.length + " fehlgeschlagene Anmelde-/Reset-Versuche in 10 Minuten (zuletzt: " + kind + ", IP " + ip + ")" });
+  }
 }
 
 const GOOGLE_JWKS = createRemoteJWKSet(new URL("https://www.googleapis.com/oauth2/v3/certs"));
@@ -149,7 +192,7 @@ export function mountAuth(app) {
       // Betreiber sofort informieren (ohne zu warten; Fehler stören die Antwort nicht)
       notifyAdmin("user_new", { id: r.rows[0].id, email: r.rows[0].email, name: r.rows[0].name, provider: "email" });
       sendWelcomeEmail(r.rows[0], req.body && req.body.lang); // Willkommens-Mail in der App-Sprache (wartet nicht, wirft nie)
-      res.json({ token: await signToken(r.rows[0].id), user: publicUser(r.rows[0]) });
+      res.json({ token: await tokenFor(r.rows[0]), user: publicUser(r.rows[0]) });
     } catch (e) {
       console.error("register:", e.message);
       res.status(500).json({ error: "server" });
@@ -161,10 +204,14 @@ export function mountAuth(app) {
       if (tooMany(req.ip)) return res.status(429).json({ error: "too_many" });
       const email = normEmail(req.body && req.body.email);
       const password = String((req.body && req.body.password) || "");
+      if (emailLocked(email)) return res.status(429).json({ error: "too_many" });
       const r = await pool.query("SELECT * FROM users WHERE email=$1", [email]);
       const u = r.rows[0];
-      if (!u || !u.pw_hash || !(await bcrypt.compare(password, u.pw_hash))) return res.status(401).json({ error: "wrong_login" });
-      res.json({ token: await signToken(u.id), user: publicUser(u) });
+      if (!u || !u.pw_hash || !(await bcrypt.compare(password, u.pw_hash))) {
+        noteFailure("login", email, req.ip);
+        return res.status(401).json({ error: "wrong_login" });
+      }
+      res.json({ token: await tokenFor(u), user: publicUser(u) });
     } catch (e) {
       console.error("login:", e.message);
       res.status(500).json({ error: "server" });
@@ -178,6 +225,11 @@ export function mountAuth(app) {
       if (!resetMailReady()) return res.status(503).json({ error: "mail_unavailable" });
       const email = normEmail(req.body && req.body.email);
       if (!validEmail(email)) return res.status(400).json({ error: "bad_email" });
+      const now = Date.now();
+      const sent = (codesSent.get(email) || []).filter((t) => now - t < 60 * 60 * 1000);
+      if (sent.length >= 3) return res.json({ ok: true }); // gleiche Antwort, aber kein neuer Code
+      codesSent.set(email, [...sent, now]);
+      if (codesSent.size > 20000) { let i = 0; for (const k of codesSent.keys()) { if (i++ >= 4000) break; codesSent.delete(k); } }
       const r = await pool.query("SELECT id FROM users WHERE email=$1", [email]);
       if (r.rows[0]) {
         const code = String(crypto.randomInt(0, 1000000)).padStart(6, "0");
@@ -187,7 +239,7 @@ export function mountAuth(app) {
           "INSERT INTO password_resets (email, code_hash, expires_at, tries) VALUES ($1,$2,$3,0) ON CONFLICT (email) DO UPDATE SET code_hash=$2, expires_at=$3, tries=0",
           [email, hash, exp]
         );
-        await sendResetCode(email, code, req.body && req.body.lang);
+        sendResetCode(email, code, req.body && req.body.lang).catch(() => {}); // nicht warten: Antwortzeit verrät nicht, ob es das Konto gibt
       }
       res.json({ ok: true });
     } catch (e) {
@@ -209,13 +261,16 @@ export function mountAuth(app) {
       if (!row || new Date(row.expires_at).getTime() < Date.now() || row.tries >= 5) return res.status(400).json({ error: "bad_code" });
       if (code.length !== 6 || !(await bcrypt.compare(code, row.code_hash))) {
         await pool.query("UPDATE password_resets SET tries = tries + 1 WHERE email=$1", [email]);
+        noteFailure("reset", email, req.ip);
         return res.status(400).json({ error: "bad_code" });
       }
       const hash = await bcrypt.hash(password, 11);
-      const u = await pool.query("UPDATE users SET pw_hash=$2 WHERE email=$1 RETURNING *", [email, hash]);
+      // Neues Passwort + Token-Version erhöhen: alle anderen Geräte/Tokens werden abgemeldet
+      const u = await pool.query("UPDATE users SET pw_hash=$2, token_version = token_version + 1 WHERE email=$1 RETURNING *", [email, hash]);
       await pool.query("DELETE FROM password_resets WHERE email=$1", [email]);
       if (!u.rows[0]) return res.status(400).json({ error: "bad_code" });
-      res.json({ token: await signToken(u.rows[0].id), user: publicUser(u.rows[0]) });
+      failsByEmail.delete(email);
+      res.json({ token: await tokenFor(u.rows[0]), user: publicUser(u.rows[0]) });
     } catch (e) {
       console.error("reset:", e.message);
       res.status(500).json({ error: "server" });
@@ -234,13 +289,21 @@ export function mountAuth(app) {
       if (!validEmail(email) || payload.email_verified === false) return res.status(401).json({ error: "bad_google" });
       const r = await pool.query(
         `INSERT INTO users (email, name, provider, google_sub) VALUES ($1,$2,'google',$3)
-         ON CONFLICT (email) DO UPDATE SET google_sub=COALESCE(users.google_sub, EXCLUDED.google_sub), name=CASE WHEN users.name='' THEN EXCLUDED.name ELSE users.name END
+         ON CONFLICT (email) DO UPDATE SET
+           google_sub=COALESCE(users.google_sub, EXCLUDED.google_sub),
+           name=CASE WHEN users.name='' THEN EXCLUDED.name ELSE users.name END,
+           -- Erstes Verknüpfen mit Google: Google hat die E-Mail bestätigt, ein vorher gesetztes Passwort nicht.
+           -- Das Passwort wird darum ungültig und alte Anmeldungen enden — ein Angreifer, der die Adresse
+           -- vorab registriert hat, verliert so den Zugang. Der echte Inhaber kann jederzeit ein neues Passwort setzen.
+           pw_hash=CASE WHEN users.google_sub IS NULL THEN NULL ELSE users.pw_hash END,
+           token_version=CASE WHEN users.google_sub IS NULL AND users.pw_hash IS NOT NULL THEN users.token_version + 1 ELSE users.token_version END
          RETURNING *, (xmax = 0) AS inserted`,
         [email, String(payload.name || "").slice(0, 60), String(payload.sub)]
       );
+      if (r.rows[0] && r.rows[0].google_sub !== String(payload.sub)) return res.status(409).json({ error: "other_google" }); // E-Mail gehört schon zu einem anderen Google-Konto
       // xmax = 0 heisst: die Zeile wurde gerade neu angelegt (kein vorhandenes Konto) → Betreiber informieren
       if (r.rows[0] && r.rows[0].inserted) { notifyAdmin("user_new", { id: r.rows[0].id, email: r.rows[0].email, name: r.rows[0].name, provider: "google" }); sendWelcomeEmail(r.rows[0], req.body && req.body.lang); }
-      res.json({ token: await signToken(r.rows[0].id), user: publicUser(r.rows[0]) });
+      res.json({ token: await tokenFor(r.rows[0]), user: publicUser(r.rows[0]) });
     } catch (e) {
       console.error("google:", e.message);
       res.status(401).json({ error: "bad_google" });
@@ -256,22 +319,27 @@ export function mountAuth(app) {
       const { payload } = await jwtVerify(idToken, APPLE_JWKS, { issuer: "https://appleid.apple.com", audience: APPLE_CLIENT_IDS });
       // Apple liefert die E-Mail nur beim allerersten Login mit; danach identifiziert "sub"
       const sub = String(payload.sub);
-      const email = normEmail(payload.email || (req.body && req.body.email) || "");
+      const email = normEmail(payload.email || ""); // nur die von Apple signierte Adresse, nie eine aus der Anfrage
+      const appleVerified = payload.email_verified === true || payload.email_verified === "true";
       const bySub = await pool.query("SELECT * FROM users WHERE apple_sub=$1", [sub]);
       let u = bySub.rows[0];
       if (!u) {
-        if (!validEmail(email)) return res.status(401).json({ error: "bad_apple" });
+        if (!validEmail(email) || !appleVerified) return res.status(401).json({ error: "bad_apple" });
         const name = String((req.body && req.body.name) || "").slice(0, 60);
         const r = await pool.query(
           `INSERT INTO users (email, name, provider, apple_sub) VALUES ($1,$2,'apple',$3)
-           ON CONFLICT (email) DO UPDATE SET apple_sub=COALESCE(users.apple_sub, EXCLUDED.apple_sub)
+           ON CONFLICT (email) DO UPDATE SET
+             apple_sub=COALESCE(users.apple_sub, EXCLUDED.apple_sub),
+             pw_hash=CASE WHEN users.apple_sub IS NULL THEN NULL ELSE users.pw_hash END,
+             token_version=CASE WHEN users.apple_sub IS NULL AND users.pw_hash IS NOT NULL THEN users.token_version + 1 ELSE users.token_version END
            RETURNING *, (xmax = 0) AS inserted`,
           [email, name, sub]
         );
         u = r.rows[0];
         if (u && u.inserted) { notifyAdmin("user_new", { id: u.id, email: u.email, name: u.name, provider: "apple" }); sendWelcomeEmail(u, req.body && req.body.lang); }
       }
-      res.json({ token: await signToken(u.id), user: publicUser(u) });
+      if (u.apple_sub !== sub) return res.status(409).json({ error: "other_apple" });
+      res.json({ token: await tokenFor(u), user: publicUser(u) });
     } catch (e) {
       console.error("apple:", e.message);
       res.status(401).json({ error: "bad_apple" });
