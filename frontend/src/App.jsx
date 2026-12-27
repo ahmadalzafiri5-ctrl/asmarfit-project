@@ -1,5 +1,46 @@
 import { useState, useEffect, useMemo, useRef, Children, cloneElement, createContext, useContext, memo } from "react";
 import { Capacitor } from "@capacitor/core";
+import { InAppReview } from "@capacitor-community/in-app-review";
+
+// ── Bewertung im App Store / Google Play ─────────────────────────────────────
+// Apple und Google erlauben nur ihr eigenes Bewertungsfenster (kein eigenes "Gefällt dir die App?"-Vorfenster,
+// keine Belohnung). Das System entscheidet selbst, ob es erscheint (Apple: höchstens 3-mal pro Jahr).
+// Wir fragen deshalb nur in einem guten Moment (nach einem Erfolg), frühestens nach 3 Nutzungstagen,
+// höchstens alle 60 Tage und insgesamt höchstens 4-mal.
+const APP_STORE_ID = "6837000916";
+const PLAY_ID = "com.asfit.app";
+function reviewState() {
+  try { return JSON.parse(localStorage.getItem("asfit.review") || "null") || { days: [], asked: [] }; } catch { return { days: [], asked: [] }; }
+}
+function saveReviewState(st) {
+  try { localStorage.setItem("asfit.review", JSON.stringify(st)); } catch { /* voll */ }
+}
+// Einmal pro App-Start: heutigen Tag als Nutzungstag merken
+function noteReviewDay() {
+  const st = reviewState();
+  const d = new Date().toISOString().slice(0, 10);
+  if (!st.days.includes(d)) st.days = [...st.days, d].slice(-30);
+  saveReviewState(st);
+}
+// Nach einem schönen Moment aufrufen (Training beendet, neuer Rekord, Tagesziel erreicht)
+function maybeAskReview() {
+  if (!Capacitor.isNativePlatform()) return;
+  const st = reviewState();
+  const now = Date.now();
+  const last = st.asked.length ? st.asked[st.asked.length - 1] : 0;
+  if (st.days.length < 3 || st.asked.length >= 4 || now - last < 60 * 86400000) return;
+  st.asked = [...st.asked, now];
+  saveReviewState(st);
+  setTimeout(() => { InAppReview.requestReview().catch(() => {}); }, 1500); // kurz warten, bis die Erfolgsanzeige steht
+}
+// "ASFIT bewerten" in den Einstellungen: öffnet direkt die Bewertungsseite im Store
+function openStoreReview() {
+  const p = Capacitor.getPlatform();
+  const url = p === "ios" ? "https://apps.apple.com/app/id" + APP_STORE_ID + "?action=write-review"
+    : p === "android" ? "https://play.google.com/store/apps/details?id=" + PLAY_ID + "&showAllReviews=true"
+    : "https://apps.apple.com/app/id" + APP_STORE_ID;
+  window.open(url, Capacitor.isNativePlatform() ? "_system" : "_blank", "noopener");
+}
 import { searchBasics } from "./basics.js";
 import { CHAINS, CAT_KEYS, itemsOf, suggest, sumLines, smallestMeal, customItem, checkCatalog, catalogCounts } from "./fastfood.js";
 import { gifFor } from "./gifList.js";
@@ -1573,6 +1614,8 @@ const STR = {
     setAboutDisclaimer: "Please note",
     setAboutDisclaimerText: "ASFIT does not give medical advice. Calorie and nutrient values are estimates. Talk to a doctor before big changes to your diet or training.",
     setShareText: "I track my training and nutrition with ASFIT:",
+    setRateRow: "Rate ASFIT",
+    setRateSub: "Enjoying ASFIT? A rating helps us a lot",
     setShareCopied: "Link copied",
     setDataIntro: "Your data lives on this device. Save a backup regularly.",
     recipesTitle: "Recipes",
@@ -2947,6 +2990,8 @@ const STR = {
     setAboutDisclaimer: "Hinweis",
     setAboutDisclaimerText: "ASFIT gibt keine medizinische Beratung. Kalorien- und Nährwertangaben sind Schätzwerte. Sprich vor größeren Änderungen bei Ernährung oder Training mit einer Ärztin oder einem Arzt.",
     setShareText: "Ich tracke mein Training und meine Ernährung mit ASFIT:",
+    setRateRow: "ASFIT bewerten",
+    setRateSub: "Gefällt dir ASFIT? Eine Bewertung hilft uns sehr",
     setShareCopied: "Link kopiert",
     setDataIntro: "Deine Daten liegen auf diesem Gerät. Sichere sie regelmäßig.",
     recipesTitle: "Rezepte",
@@ -14428,6 +14473,7 @@ function SettingsScreen({ t, profile, reminders, onNav, onShare, shareMsg, lang 
       rows: [
         { icon: MessageCircle, label: t.settingsSupport, key: "assistant" },
         { icon: HelpCircle, label: t.setHelpRow, key: "settingsHelp" },
+        { icon: Star, label: t.setRateRow, sub: t.setRateSub, onClick: openStoreReview },
         { icon: Share2, label: t.setShareRow, sub: shareMsg, onClick: onShare },
         { icon: Info, label: t.setAboutRow, sub: versionLabel, key: "settingsAbout" },
       ],
@@ -15447,6 +15493,7 @@ export default function AsmarFitApp() {
   const [duelNeedsReply, setDuelNeedsReply] = usePersisted("duelNeedsReply", false);
   // ASFIT Premium (6.90/Mt. oder 49.90/Jahr): Status lokal; Abbuchung spaeter via Store-Billing
   const [premium, setPremium] = usePersisted("premium", null);
+  useEffect(() => { noteReviewDay(); }, []); // Nutzungstage zählen (für den Bewertungs-Zeitpunkt)
   // Android-App: Premium zählt nur, wenn es vom Server bestätigt wurde (echter Google-Play-Kauf).
   // Das räumt den Gratis-Unlock alter Testversionen weg und verhindert, dass ein manipuliertes
   // Backup Premium einschleust — der Kauf-Knopf erscheint dann wieder.
@@ -16059,6 +16106,7 @@ export default function AsmarFitApp() {
   const reviewDone = () => setReviewState({ lastISO: todayStamp() });
 
   const finishWorkout = (summary, showSummary = true) => {
+    if (showSummary) maybeAskReview(); // schöner Moment: Training geschafft
     const newBests = [];
     const updatedBests = { ...personalBests };
     for (const s of summary.setLog) {
@@ -16191,6 +16239,8 @@ export default function AsmarFitApp() {
 
   const addFoodTo = (key, food) => {
     setMeals((m) => ({ ...m, [key]: [...m[key], food] }));
+    // Schöner Moment: der dritte Eintrag des Tages (der Tag ist gut getrackt) → evtl. um eine Bewertung bitten
+    try { if (Object.values(meals || {}).reduce((n, arr) => n + (Array.isArray(arr) ? arr.length : 0), 0) + 1 === 3) maybeAskReview(); } catch { /* egal */ }
     // remember the exact portion for one-tap re-logging ("recently used")
     // "Häufig gegessen": zusätzlich zur Aktualität zählt ein uses-Zähler je Lebensmittel
     setRecentFoods((l) => {
