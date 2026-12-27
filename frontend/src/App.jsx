@@ -91,6 +91,7 @@ import { ACCENTS, applyAccentOverride, saveAccent, savedAccent, AccentPicker, Av
 import { OnboardModePick, AiOnboarding, prewarmRealtime } from "./aiOnboard.jsx";
 import { Health } from "@capgo/capacitor-health";
 import { BarcodeScanner, BarcodeFormat } from "@capacitor-mlkit/barcode-scanning";
+import { Camera as NativeCamera } from "@capacitor/camera";
 // @zxing/* (the browser barcode fallback) is loaded lazily inside scanWeb()
 // below — it's only needed on the barcode screen, and pulling it into the
 // main bundle would add ~450kB gzip to every single page load.
@@ -1622,6 +1623,7 @@ const STR = {
     setAboutDisclaimerText: "ASFIT does not give medical advice. Calorie and nutrient values are estimates. Talk to a doctor before big changes to your diet or training.",
     setShareText: "I track my training and nutrition with ASFIT:",
     setRateRow: "Rate ASFIT",
+    photoCamDenied: "ASFIT has no camera access. Turn it on in Settings → ASFIT → Camera.",
     setRateSub: "Enjoying ASFIT? A rating helps us a lot",
     setShareCopied: "Link copied",
     setDataIntro: "Your data lives on this device. Save a backup regularly.",
@@ -2998,6 +3000,7 @@ const STR = {
     setAboutDisclaimerText: "ASFIT gibt keine medizinische Beratung. Kalorien- und Nährwertangaben sind Schätzwerte. Sprich vor größeren Änderungen bei Ernährung oder Training mit einer Ärztin oder einem Arzt.",
     setShareText: "Ich tracke mein Training und meine Ernährung mit ASFIT:",
     setRateRow: "ASFIT bewerten",
+    photoCamDenied: "ASFIT hat keinen Zugriff auf die Kamera. Schalte ihn ein unter Einstellungen → ASFIT → Kamera.",
     setRateSub: "Gefällt dir ASFIT? Eine Bewertung hilft uns sehr",
     setShareCopied: "Link kopiert",
     setDataIntro: "Deine Daten liegen auf diesem Gerät. Sichere sie regelmäßig.",
@@ -9005,7 +9008,15 @@ function BarcodeScanScreen({ t, lang, onAdd, onDone, pantry = [], onPantrySave }
         setStatus("unsupported");
         return;
       }
-      const { available } = await BarcodeScanner.isGoogleBarcodeScannerModuleAvailable();
+      if (Capacitor.getPlatform() === "ios") {
+        // iPhone: Kamera-Erlaubnis holen, dann öffnet sich der native Vollbild-Scanner (kein Google-Modul nötig)
+        const perm = await BarcodeScanner.requestPermissions();
+        if (perm.camera !== "granted" && perm.camera !== "limited") {
+          setStatus("webPermissionDenied");
+          return;
+        }
+      }
+      const { available } = Capacitor.getPlatform() === "android" ? await BarcodeScanner.isGoogleBarcodeScannerModuleAvailable() : { available: true };
       if (!available) {
         // Kicks off a background download of the on-device scanner model;
         // finishes async, so just ask the user to try again shortly.
@@ -9024,6 +9035,8 @@ function BarcodeScanScreen({ t, lang, onAdd, onDone, pantry = [], onPantrySave }
       }
       lookupBarcode(code);
     } catch (err) {
+      // Scanner mit "Abbrechen" geschlossen → kein Fehler anzeigen
+      if (/cancel/i.test(String((err && err.message) || err))) { setStatus("idle"); return; }
       setStatus("error");
     }
   };
@@ -9093,9 +9106,10 @@ function BarcodeScanScreen({ t, lang, onAdd, onDone, pantry = [], onPantrySave }
     }
   };
 
-  // ML Kit (scanReal) gibt es nur auf Android — auf dem iPhone scheiterte der Aufruf sofort
-  // ("Server"-Fehler statt Kamera). iOS nutzt deshalb den Kamera-Scanner im Web-Modus.
-  const useMlKit = IS_NATIVE_APP && Capacitor.getPlatform() === "android";
+  // In der App (iPhone und Android) der native Scanner: Kamera sofort im Vollbild, schnell und zuverlässig.
+  // Früher wurde auf dem iPhone die Android-Abfrage des Google-Moduls aufgerufen — die schlug fehl, darum
+  // lief das iPhone auf die langsame Browser-Kamera aus. Im Browser bleibt der Web-Scanner.
+  const useMlKit = IS_NATIVE_APP && ["android", "ios"].includes(Capacitor.getPlatform());
 
   // The camera opens as soon as the screen does — no extra tap.
   useEffect(() => {
@@ -9114,7 +9128,7 @@ function BarcodeScanScreen({ t, lang, onAdd, onDone, pantry = [], onPantrySave }
     notFound: t.barcodeNotFound,
     unsupported: t.barcodeUnsupported,
     moduleInstalling: t.barcodeModuleInstalling,
-    webPermissionDenied: t.barcodeWebPermissionDenied,
+    webPermissionDenied: IS_NATIVE_APP ? t.photoCamDenied : t.barcodeWebPermissionDenied,
     webUnsupported: t.barcodeWebUnsupported,
   }[status];
 
@@ -9825,6 +9839,31 @@ function PhotoScanScreen({ t, lang, onAdd, onDone }) {
     const file = e.target.files && e.target.files[0];
     e.target.value = "";
     if (!file) return;
+    analyzeFile(file);
+  };
+
+  // In der App: die echte Handy-Kamera direkt öffnen (kein Zwischenschritt, kein Datei-Dialog)
+  const nativeCam = IS_NATIVE_APP && ["android", "ios"].includes(Capacitor.getPlatform());
+  const openCamera = async () => {
+    if (!nativeCam) { if (fileRef.current) fileRef.current.click(); return; }
+    try {
+      const shot = await NativeCamera.takePhoto({ quality: 80, targetWidth: 1600, targetHeight: 1600, correctOrientation: true, saveToGallery: false });
+      if (!shot || !shot.webPath) return;
+      const blob = await (await fetch(shot.webPath)).blob();
+      analyzeFile(blob);
+    } catch (err) {
+      if (/cancel/i.test(String((err && err.message) || err))) return; // Kamera geschlossen
+      if (/denied|permission/i.test(String((err && err.message) || err))) { setStatus("camDenied"); return; }
+      if (fileRef.current) fileRef.current.click(); // Rückfall: Kamera über den Datei-Dialog
+    }
+  };
+  // Kamera öffnet sich sofort, sobald der Bildschirm aufgeht
+  useEffect(() => {
+    if (nativeCam) openCamera();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const analyzeFile = async (file) => {
     setStatus("analyzing");
     setSlow(false);
     const slowTimer = setTimeout(() => setSlow(true), 7000);
@@ -9881,7 +9920,7 @@ function PhotoScanScreen({ t, lang, onAdd, onDone }) {
       {status === "idle" && (
         <>
           <p style={{ ...msg, marginTop: 0, marginBottom: 20 }}>{t.photoHint}</p>
-          <button onClick={() => fileRef.current && fileRef.current.click()} style={btn}>
+          <button onClick={openCamera} style={btn}>
             {t.photoTake}
           </button>
           <div onClick={() => galleryRef.current && galleryRef.current.click()} style={{ textAlign: "center", marginTop: 14, fontFamily: "var(--f-display)", fontSize: 13.5, fontWeight: 600, color: COLORS.gold, cursor: "pointer" }}>{t.photoGallery}</div>
@@ -9895,10 +9934,10 @@ function PhotoScanScreen({ t, lang, onAdd, onDone }) {
         </div>
       )}
 
-      {(status === "noFood" || status === "notConfigured" || status === "error") && (
+      {(status === "noFood" || status === "notConfigured" || status === "error" || status === "camDenied") && (
         <>
-          <div style={msg}>{status === "noFood" ? t.photoNoFood : status === "notConfigured" ? t.photoNotConfigured : t.serverError}</div>
-          <button onClick={() => fileRef.current && fileRef.current.click()} style={btn}>
+          <div style={msg}>{status === "noFood" ? t.photoNoFood : status === "notConfigured" ? t.photoNotConfigured : status === "camDenied" ? t.photoCamDenied : t.serverError}</div>
+          <button onClick={openCamera} style={btn}>
             {t.photoAgain}
           </button>
           <div onClick={() => galleryRef.current && galleryRef.current.click()} style={{ textAlign: "center", marginTop: 14, fontFamily: "var(--f-display)", fontSize: 13.5, fontWeight: 600, color: COLORS.gold, cursor: "pointer" }}>{t.photoGallery}</div>
