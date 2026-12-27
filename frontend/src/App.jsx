@@ -5,7 +5,7 @@ import { InAppReview } from "@capacitor-community/in-app-review";
 // ── Bewertung im App Store / Google Play ─────────────────────────────────────
 // Apple und Google erlauben nur ihr eigenes Bewertungsfenster (kein eigenes "Gefällt dir die App?"-Vorfenster,
 // keine Belohnung). Das System entscheidet selbst, ob es erscheint (Apple: höchstens 3-mal pro Jahr).
-// Wir fragen deshalb nur in einem guten Moment (nach einem Erfolg), frühestens nach 3 Nutzungstagen,
+// Wir fragen deshalb nur in einem guten Moment (nach einem Erfolg), frühestens 30 Tage nach dem ersten Start und nach 10 Nutzungstagen,
 // insgesamt 4-mal pro Nutzer (Abstand: iPhone 122 Tage, Android 60 Tage).
 const APP_STORE_ID = "6837000916";
 const PLAY_ID = "com.asfit.app";
@@ -19,7 +19,8 @@ function saveReviewState(st) {
 function noteReviewDay() {
   const st = reviewState();
   const d = new Date().toISOString().slice(0, 10);
-  if (!st.days.includes(d)) st.days = [...st.days, d].slice(-30);
+  if (!st.firstSeen) st.firstSeen = Date.now(); // erster Start (für "nicht in den ersten Wochen fragen")
+  if (!st.days.includes(d)) st.days = [...st.days, d].slice(-60);
   saveReviewState(st);
 }
 // Nach einem schönen Moment aufrufen (Training beendet, neuer Rekord, Tagesziel erreicht)
@@ -31,7 +32,10 @@ function maybeAskReview() {
   // 4-mal pro Nutzer. iPhone: Apple zeigt höchstens 3-mal in 365 Tagen → Abstand 122 Tage, damit auch die 4. Anfrage erscheint
   // (Tag 0, 122, 244, 366). Android: Abstand 60 Tage.
   const gapDays = Capacitor.getPlatform() === "ios" ? 122 : 60;
-  if (st.days.length < 3 || st.asked.length >= 4 || now - last < gapDays * 86400000) return;
+  // Erste Anfrage frühestens 30 Tage nach dem ersten Start und erst nach 10 Nutzungstagen —
+  // also nie in den ersten Tagen und Wochen, sondern erst, wenn jemand ASFIT wirklich regelmässig nutzt.
+  if (!st.firstSeen || now - st.firstSeen < 30 * 86400000 || st.days.length < 10) return;
+  if (st.asked.length >= 4 || now - last < gapDays * 86400000) return;
   st.asked = [...st.asked, now];
   saveReviewState(st);
   setTimeout(() => { InAppReview.requestReview().catch(() => {}); }, 1500); // kurz warten, bis die Erfolgsanzeige steht
