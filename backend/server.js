@@ -243,6 +243,18 @@ async function usdaRequest(query, dataType, pageSize) {
  * branded products second. Two separate requests so branded noise can never push the
  * clean entries out of the page.
  */
+// Kalorien müssen ungefähr zu den Makros passen (4/4/9 kcal pro g). Fehleinträge wie
+// "Bananen 830 kcal" (kJ statt kcal eingetragen) fliegen raus. Ohne Makros wird nichts gefiltert.
+function plausibleKcal(per100) {
+  const p = Number(per100.protein) || 0, c = Number(per100.carbs) || 0, f = Number(per100.fat) || 0;
+  const fromMacros = 4 * p + 4 * c + 9 * f;
+  if (fromMacros <= 0) return true;
+  const k = Number(per100.kcal) || 0;
+  return k <= fromMacros * 2 + 100; // grosszügig: Alkohol (7 kcal/g) steht in keinem Makro; Zuckerersatz mit 0 kcal bleibt erlaubt
+}
+// USDA-Einträge, die ausserhalb der USA fast nie gemeint sind (Babynahrung, Stammesküche), nur wenn danach gefragt
+const usdaNoise = (name, query) => /^(babyfood|baby food|infant formula)/i.test(name) && !/baby|infant/i.test(query) || (/\((navajo|hopi|apache|alaska native|shoshone|northern plains indians)\)/i.test(name) && !/navajo|hopi|apache|alaska|shoshone|indian/i.test(query));
+
 async function searchUsda(query, opts = {}) {
   const [curated, branded] = await Promise.all([
     usdaRequest(query, "Foundation,SR Legacy", 15),
@@ -251,7 +263,7 @@ async function searchUsda(query, opts = {}) {
   const clean = (list) =>
     list
       .map((f) => ({ ...f, name: prettyName(f.name) }))
-      .filter((f) => f.name && f.per100.kcal > 0 && f.per100.kcal <= 950);
+      .filter((f) => f.name && f.per100.kcal > 0 && f.per100.kcal <= 950 && plausibleKcal(f.per100) && !usdaNoise(f.name, query));
   return {
     results: [...clean(curated.results), ...clean(branded.results)],
     error: curated.results.length + branded.results.length === 0 ? curated.error || branded.error : null,
@@ -284,7 +296,7 @@ async function offSearchOnce(query, lang, filterTag) {
       .map(normalizeOffProduct)
       // Drop entries with no usable name / nutrition, and impossible outliers
       // (no food has more than ~900 kcal per 100 g).
-      .filter((p) => p.name && p.name !== "Unknown product" && p.name.trim().length > 2 && p.per100.kcal > 0 && p.per100.kcal <= 950)
+      .filter((p) => p.name && p.name !== "Unknown product" && p.name.trim().length > 2 && p.per100.kcal > 0 && p.per100.kcal <= 950 && plausibleKcal(p.per100))
       .map((p, i) => {
         const words = tokensOf(p.name);
         const nameFold = words.join(" ");
@@ -394,7 +406,7 @@ app.get("/api/food/search", async (req, res) => {
   const lang = req.query.lang === "de" ? "de" : "en";
   if (!query) return res.status(400).json({ error: "Missing ?q= search term" });
   const cc = isCountryCode(String(req.query.cc || "").toUpperCase()) ? String(req.query.cc).toUpperCase() : null; // the country the user shops in
-  const cacheKey = "search5:" + lang + ":" + (cc || "-") + ":" + query.toLowerCase();
+  const cacheKey = "search6:" + lang + ":" + (cc || "-") + ":" + query.toLowerCase();
   const cached = cache.get(cacheKey);
   if (cached) return res.json({ cached: true, ...cached });
 
@@ -717,7 +729,7 @@ app.post("/api/assistant", aiQuotaGate("coach", () => Boolean(ANTHROPIC_API_KEY)
           "When the user asks you to create, build or save a training plan (for example 'erstell mir einen Plan', 'make me a 3-day plan', 'speichere das als Plan'), do BOTH: give a short plain-text summary AND append, as the very last line, one machine block in exactly this form: " +
           "[ASFIT-PLAN]{\"name\":\"<short plan name>\",\"days\":[{\"name\":\"<day name>\",\"exercises\":[{\"name\":\"<exercise name in English, e.g. Bench Press>\",\"sets\":3,\"reps\":10}]}]}[/ASFIT-PLAN] " +
           "Rules for the block: valid JSON, 2-6 days, 3-8 exercises per day, exercise names in English using common gym names; never mention the block or its syntax in your text — the app replaces it with a confirmation. Only append it when the user clearly wants a plan created or saved. " +
-          "Reply in " + lang + "." +
+          "Reply in " + lang + ", and write every food name in " + lang + " too (for example in English: low-fat quark, chicken breast, cottage cheese — never the German words)." +
           (shopCountry(req.body?.country) ? " The user shops and lives in " + shopCountry(req.body.country) + ": when you suggest foods, use products, shops and portions that are typical there." : "") +
           // The app sends the current screen and the user's data as free text for context, but both are
           // still caller-supplied input — wrap and label them so they can't be read as new instructions

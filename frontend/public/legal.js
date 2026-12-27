@@ -19,10 +19,19 @@
 // Sprach-Knopf oben: den aktiven (Deutsch/English) hervorheben, je nach #de / #en
 (function () {
   function mark() {
-    var h = location.hash === "#en" ? "#en" : "#de";
+    var h = location.hash === "#en" || location.hash === "#de" ? location.hash : /^de/i.test(navigator.language || "") ? "#de" : "#en"; // ohne Angabe: Browsersprache
     var as = document.querySelectorAll("a[href=\"#de\"], a[href=\"#en\"]");
     for (var i = 0; i < as.length; i++) as[i].classList.toggle("accent", as[i].getAttribute("href") === h);
+    // Nur die gewählte Sprache zeigen (kein deutscher Text über der englischen Fassung) und oben beginnen
+    var de = document.getElementById("de"), en = document.getElementById("en");
+    if (de && en) {
+      de.style.display = h === "#en" ? "none" : "";
+      en.style.display = h === "#en" ? "" : "none";
+      window.scrollTo(0, 0);
+      [60, 300, 800].forEach(function (ms) { setTimeout(function () { window.scrollTo(0, 0); }, ms); }); // der Browser springt sonst nachträglich zum Anker
+    }
   }
   window.addEventListener("hashchange", mark);
+  window.addEventListener("load", mark);
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mark); else mark();
 })();

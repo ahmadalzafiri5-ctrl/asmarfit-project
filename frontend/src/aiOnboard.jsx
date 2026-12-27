@@ -46,12 +46,15 @@ const AI = {
     typePh: "… oder hier tippen",
     send: "Senden",
     numErr: "Sag mir bitte eine Zahl. Zum Beispiel „80“.",
+    rangeErr: "Das scheint nicht zu stimmen. Bitte eine Zahl zwischen {a} und {b}.",
+    tooYoung: "ASFIT ist erst ab 16 Jahren. Danke für dein Interesse!",
     previewTitle: "Dein persönlicher Plan ist bereit",
     previewSub: "So könnte dein Körper aussehen. Plan, Tagesziele und Übungs-Demos warten auf dich.",
     lockKcal: "Dein Kalorien-Tagesziel",
     lockPlan: "Dein 12-Wochen-Plan",
     lockDemos: "Deine Übungs-Demos",
-    lockedHint: "Zensiert. Schalte alles mit ASFIT Premium frei",
+    lockedHint: "Gesperrt. Schalte alles mit ASFIT Premium frei",
+    medical: "ASFIT ersetzt keine ärztliche Beratung. Sprich vor einem Trainings- oder Ernährungsprogramm mit einer Ärztin oder einem Arzt, besonders bei gesundheitlichen Beschwerden.",
     cta: "Jetzt freischalten. ASFIT Premium",
     skip: "Lieber manuell ausfüllen",
   },
@@ -76,12 +79,15 @@ const AI = {
     typePh: "… or type here",
     send: "Send",
     numErr: "Please tell me a number. For example “80”.",
+    rangeErr: "That doesn't look right. Please give a number between {a} and {b}.",
+    tooYoung: "ASFIT is only for people aged 16 and over. Thanks for your interest!",
     previewTitle: "Your personal plan is ready",
     previewSub: "This is how your body could look. Plan, daily targets and exercise demos are waiting.",
     lockKcal: "Your daily calorie target",
     lockPlan: "Your 12-week plan",
     lockDemos: "Your exercise demos",
-    lockedHint: "Censored. Unlock everything with ASFIT Premium",
+    lockedHint: "Locked. Unlock everything with ASFIT Premium",
+    medical: "ASFIT is not a substitute for medical advice. Talk to a doctor before starting a training or nutrition program, especially if you have health conditions.",
     cta: "Unlock now. ASFIT Premium",
     skip: "Fill in manually instead",
   },
@@ -565,6 +571,14 @@ export function AsfitOrb({ state = "idle", size = 190, onClick }) {
 
 const SR = () => (typeof window !== "undefined" && (window.SpeechRecognition || window.webkitSpeechRecognition)) || null;
 const srLang = (l) => ({ de: "de-DE", en: "en-GB", fr: "fr-FR", it: "it-IT", es: "es-ES", tr: "tr-TR", pt: "pt-BR", ru: "ru-RU", pl: "pl-PL", nl: "nl-NL", ar: "ar-SA", hi: "hi-IN", id: "id-ID", ja: "ja-JP", ko: "ko-KR", zh: "zh-CN" }[String(l).slice(0, 2)] || "en-GB");
+// Sinnvolle Bereiche für Zahlen-Antworten (gleiche Grenzen wie im manuellen Formular; ASFIT ab 16)
+export const OB_RANGES = { age: [16, 100], weight: [30, 300], height: [100, 250], target: [30, 300] };
+const inRange = (field, n) => { const r = OB_RANGES[field]; return !r || (Number.isFinite(n) && n >= r[0] && n <= r[1]); };
+
+// Auf kleinen iPhones (z. B. SE) kleinerer Orb, damit Frage, Tippfeld und Angaben-Karte nicht überlappen
+const isShort = () => typeof window !== "undefined" && window.innerHeight < 700;
+const orbSize = () => (isShort() ? 120 : 210);
+
 const firstNumber = (s) => {
   const m = String(s).replace(",", ".").match(/\d+(?:\.\d+)?/);
   return m ? Number(m[0]) : null;
@@ -729,6 +743,7 @@ function LiveVoiceOnboarding({ lang, onDone, onManual, onFallback }) {
   const l2 = FIELD_LABELS[s2] ? s2 : "en";
   const FL = FIELD_LABELS[l2];
   const [state, setState] = useState("speak");
+  const [liveCap, setLiveCap] = useState(""); // Untertitel: was die KI gerade sagt
   const [data, setData] = useState({});
   const [step, setStep] = useState("talk"); // talk | preview
   const [needsTap, setNeedsTap] = useState(false);
@@ -764,6 +779,7 @@ function LiveVoiceOnboarding({ lang, onDone, onManual, onFallback }) {
 
   const replyAfterDoneRef = useRef(false);
   const applyField = (field, value) => {
+    let bad = null;
     const d = { ...dataRef.current };
     const v = String(value == null ? "" : value).trim();
     if (field === "goal") {
@@ -776,13 +792,14 @@ function LiveVoiceOnboarding({ lang, onDone, onManual, onFallback }) {
     } else {
       const n = parseFloat(v.replace(",", "."));
       if (Number.isFinite(n)) {
-        if (field === "height") d.height = n < 3 ? Math.round(n * 100) : Math.round(n);
-        else if (field === "weight" || field === "target") d[field] = Math.round(n * 10) / 10;
-        else d[field] = Math.round(n);
-      }
+        const val = field === "height" ? (n < 3 ? Math.round(n * 100) : Math.round(n)) : field === "weight" || field === "target" ? Math.round(n * 10) / 10 : Math.round(n);
+        if (inRange(field, val)) d[field] = val;
+        else bad = { field, value: val, allowed: OB_RANGES[field] };
+      } else bad = { field, value: v, allowed: OB_RANGES[field] || null };
     }
     dataRef.current = d;
     setData(d);
+    return bad;
   };
 
   const previewTimerRef = useRef(null);
@@ -856,6 +873,9 @@ function LiveVoiceOnboarding({ lang, onDone, onManual, onFallback }) {
           return;
         }
         const t = ev.type || "";
+        if (t === "response.created") setLiveCap("");
+        if ((t === "response.output_audio_transcript.delta" || t === "response.audio_transcript.delta") && ev.delta) setLiveCap((c) => (c + ev.delta).slice(-260));
+        if ((t === "response.output_audio_transcript.done" || t === "response.audio_transcript.done") && ev.transcript) setLiveCap(String(ev.transcript).slice(-260));
         if (import.meta.env.DEV) (window.__rtLog = window.__rtLog || []).push(t + (ev.item && ev.item.type === "function_call" && t === "response.output_item.done" ? " " + ev.item.name + " " + ev.item.arguments : "") + (ev.error ? " ERR " + JSON.stringify(ev.error) : "") + (t === "response.done" ? " " + (ev.response && ev.response.status) : "") + (t === "response.output_audio_transcript.done" ? " SAY: " + ev.transcript : ""));
         // OpenAI meldet einen Fehler (z. B. Guthaben leer) oder bricht die Antwort ab: nicht stumm bleiben,
         // sondern sofort auf das Clip-Onboarding wechseln
@@ -884,9 +904,14 @@ function LiveVoiceOnboarding({ lang, onDone, onManual, onFallback }) {
             args = JSON.parse(ev.item.arguments || "{}");
           } catch {}
           if (ev.item.name === "set_field") {
-            applyField(args.field, args.value);
+            const bad = applyField(args.field, args.value);
+            const out = !bad
+              ? { ok: true }
+              : bad.field === "age" && Number(bad.value) > 0 && Number(bad.value) < 16
+              ? { ok: false, error: "too_young", note: "ASFIT is only for people aged 16 and over. Tell the user kindly, and do not continue the setup." }
+              : { ok: false, error: "out_of_range", allowed: bad.allowed, note: "This value is not plausible. Kindly ask the user again for this value." };
             try {
-              dc.send(JSON.stringify({ type: "conversation.item.create", item: { type: "function_call_output", call_id: ev.item.call_id, output: JSON.stringify({ ok: true }) } }));
+              dc.send(JSON.stringify({ type: "conversation.item.create", item: { type: "function_call_output", call_id: ev.item.call_id, output: JSON.stringify(out) } }));
             } catch {}
             // Nennt der Nutzer mehrere Angaben in einem Satz, kommen mehrere Aufrufe in EINER Antwort —
             // weitergesprochen wird erst, wenn diese Antwort fertig ist (sonst lehnt OpenAI ab / Werte gehen verloren)
@@ -962,13 +987,13 @@ function LiveVoiceOnboarding({ lang, onDone, onManual, onFallback }) {
     <div style={{ position: "relative", display: "flex", flexDirection: "column", height: "100%", padding: "0 22px 22px", overflow: "hidden" }}>
       {/* zensierte Angaben im Hintergrund */}
       <div aria-hidden="true" style={{ position: "absolute", left: 22, right: 22, bottom: 20, zIndex: 0 }}>
-        <div style={{ background: C.surface, border: `1px solid ${C.border}`, borderRadius: 18, padding: "14px 16px", opacity: 0.85 }}>
+        <div style={{ background: C.surface, border: `1px solid ${C.border}`, borderRadius: 18, padding: isShort() ? "8px 14px" : "14px 16px", opacity: 0.85 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 6, fontFamily: "var(--f-display)", fontSize: 13, fontWeight: 600, color: C.dim, marginBottom: 8 }}>
             <span>{DATA_TITLE[l2]}</span>
             <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5" /><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" /></svg>
           </div>
           {rows.map((r) => (
-            <div key={r.k} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "5px 0", borderBottom: `1px solid ${C.border}` }}>
+            <div key={r.k} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: isShort() ? "1px 0" : "5px 0", borderBottom: `1px solid ${C.border}` }}>
               <span style={{ fontFamily: "var(--f-text)", fontSize: 12, color: C.dim }}>{r.label}</span>
               <span style={{ fontFamily: "var(--f-display)", fontSize: 12.5, fontWeight: 700, color: r.value ? C.gold : C.dim, filter: r.value ? "blur(5px)" : "none", userSelect: "none" }}>
                 {r.value || "—"}
@@ -991,8 +1016,13 @@ function LiveVoiceOnboarding({ lang, onDone, onManual, onFallback }) {
       </div>
 
       {/* Mitte: nur der Orb — das Gespräch führt die Stimme */}
-      <div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", zIndex: 1, paddingBottom: 150 }}>
-        <AsfitOrb state={state} size={230} onClick={() => needsTap && startByTap()} />
+      <div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", zIndex: 1, paddingBottom: isShort() ? 200 : 250 }}>
+        <AsfitOrb state={state} size={orbSize()} onClick={() => needsTap && startByTap()} />
+        {liveCap && (
+          <div data-ai-caption style={{ marginTop: 18, maxWidth: 320, textAlign: "center", fontFamily: "var(--f-display)", fontSize: 15.5, fontWeight: 600, color: C.text, lineHeight: 1.4 }}>
+            {liveCap}
+          </div>
+        )}
       </div>
     </div>
   );
@@ -1267,10 +1297,10 @@ function AiVoiceOnboarding({ lang, onDone, onManual }) {
     } else {
       const n = firstNumber(text);
       if (n === null) return retry(t.numErr, "ob_numerr");
-      if (s === "age") d.age = n;
-      if (s === "weight") d.weight = n;
-      if (s === "height") d.height = n < 3 ? Math.round(n * 100) : n;
-      if (s === "target") d.target = n;
+      const val = s === "height" ? (n < 3 ? Math.round(n * 100) : Math.round(n)) : s === "age" ? Math.round(n) : Math.round(n * 10) / 10;
+      if (s === "age" && val > 0 && val < 16) return retry(t.tooYoung, "ob_tooyoung");
+      if (!inRange(s, val)) return retry(t.rangeErr.replace("{a}", OB_RANGES[s][0]).replace("{b}", OB_RANGES[s][1]) + " " + qOf(s), "ob_rangeerr");
+      d[s] = val;
     }
     fillExtras(text, d, s);
     dataRef.current = d;
@@ -1322,13 +1352,13 @@ function AiVoiceOnboarding({ lang, onDone, onManual }) {
 
       {/* zensierte Angaben im Hintergrund */}
       <div aria-hidden="true" style={{ position: "absolute", left: 22, right: 22, bottom: 20, zIndex: 0 }}>
-        <div style={{ background: C.surface, border: `1px solid ${C.border}`, borderRadius: 18, padding: "14px 16px", opacity: 0.85 }}>
+        <div style={{ background: C.surface, border: `1px solid ${C.border}`, borderRadius: 18, padding: isShort() ? "8px 14px" : "14px 16px", opacity: 0.85 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 6, fontFamily: "var(--f-display)", fontSize: 13, fontWeight: 600, color: C.dim, marginBottom: 8 }}>
             <span>{DATA_TITLE[l2]}</span>
             <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5" /><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" /></svg>
           </div>
           {rows.map((r) => (
-            <div key={r.k} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "5px 0", borderBottom: `1px solid ${C.border}` }}>
+            <div key={r.k} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: isShort() ? "1px 0" : "5px 0", borderBottom: `1px solid ${C.border}` }}>
               <span style={{ fontFamily: "var(--f-text)", fontSize: 12, color: C.dim }}>{r.label}</span>
               <span style={{ fontFamily: "var(--f-display)", fontSize: 12.5, fontWeight: 700, color: r.value ? C.gold : C.dim, filter: r.value ? "blur(5px)" : "none", userSelect: "none" }}>
                 {r.value || "—"}
@@ -1350,12 +1380,12 @@ function AiVoiceOnboarding({ lang, onDone, onManual }) {
       </div>
 
       {/* Mitte: nur der Orb — die Stimme führt, kein Text */}
-      <div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", zIndex: 1, paddingBottom: 150 }}>
-        <AsfitOrb state={state} size={230} onClick={() => (needsTap ? startByTap() : state !== "speak" && listen())} />
-        {/* Nur wenn der Sprach-Clip nicht abspielbar war: Frage als Text zeigen (nie Roboterstimme) */}
-        {caption && (
+      <div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", zIndex: 1, paddingBottom: isShort() ? 200 : 250 }}>
+        <AsfitOrb state={state} size={orbSize()} onClick={() => (needsTap ? startByTap() : state !== "speak" && listen())} />
+        {/* Frage immer auch als Text — wer den Ton aus hat, weiss trotzdem, was gefragt ist */}
+        {(caption || question) && (
           <div style={{ marginTop: 18, maxWidth: 320, textAlign: "center", fontFamily: "var(--f-display)", fontSize: 15.5, fontWeight: 600, color: C.text, animation: "aiFade .4s ease" }}>
-            {caption}
+            {caption || question}
           </div>
         )}
         {/* Fallback erst, wenn das Mikrofon mehrfach nicht klappt (oder es keins gibt) */}
@@ -1574,7 +1604,7 @@ function CensoredPreview({ lang, data, onUnlock }) {
   const unlockRef = useRef(onUnlock);
   unlockRef.current = onUnlock;
   useEffect(() => {
-    const id = setTimeout(() => unlockRef.current && unlockRef.current(), 3500);
+    const id = setTimeout(() => unlockRef.current && unlockRef.current(), 6000);
     return () => clearTimeout(id);
   }, []);
   const demoKeys = ["pushup", "squat", "plank"].filter((k) => gifFor(k));
@@ -1630,10 +1660,11 @@ function CensoredPreview({ lang, data, onUnlock }) {
         </div>
       </div>
 
-      <div style={{ fontFamily: "var(--f-text)", fontSize: 12, color: C.coral, textAlign: "center", marginBottom: 12 }}>{t.lockedHint}</div>
+      <div style={{ fontFamily: "var(--f-text)", fontSize: 12, color: C.dim, textAlign: "center", marginBottom: 12 }}>{t.lockedHint}</div>
       <button data-ai-unlock onClick={onUnlock} style={{ width: "100%", background: C.gold, color: C.bg, border: "none", borderRadius: 16, padding: "16px", fontFamily: "var(--f-display)", fontWeight: 800, fontSize: 15.5, cursor: "pointer" }}>
         {t.cta}
       </button>
+      <div data-ai-medical style={{ fontFamily: "var(--f-text)", fontSize: 11, color: C.dim, textAlign: "center", lineHeight: 1.5, marginTop: 12 }}>{t.medical}</div>
     </div>
   );
 }
