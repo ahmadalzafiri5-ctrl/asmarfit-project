@@ -208,6 +208,33 @@ function Wheel({ values, value, onChange, unit, testid }) {
   );
 }
 
+// Glänzende 3D-Kugel mit weissem Symbol (Verlauf, Lichtkante, weicher Schatten)
+function GlossSymbol({ sym, c1, c2 }) {
+  const id = "gs" + sym.charCodeAt(0);
+  const path = {
+    "♀": <><circle cx="28" cy="23" r="8.5" /><path d="M28 31.5v12M22.5 38h11" /></>,
+    "♂": <><circle cx="25" cy="31" r="8.5" /><path d="M31 25l8-8M32 17h7v7" /></>,
+    "⚥": <><circle cx="27" cy="27" r="7.5" /><path d="M32.5 21.5l6-6M33.5 15.5h5v5M27 34.5v9M22.5 39.5h9" /></>,
+  }[sym];
+  return (
+    <svg width="56" height="56" viewBox="0 0 56 56" aria-hidden="true" style={{ display: "block", filter: `drop-shadow(0 6px 10px ${c2}55)` }}>
+      <defs>
+        <radialGradient id={id + "b"} cx="35%" cy="28%" r="75%">
+          <stop offset="0%" stopColor={c1} />
+          <stop offset="100%" stopColor={c2} />
+        </radialGradient>
+        <linearGradient id={id + "g"} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#fff" stopOpacity="0.75" />
+          <stop offset="100%" stopColor="#fff" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      <circle cx="28" cy="28" r="26" fill={`url(#${id}b)`} />
+      <ellipse cx="28" cy="16" rx="17" ry="10" fill={`url(#${id}g)`} />
+      <g fill="none" stroke="#fff" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" style={{ filter: "drop-shadow(0 1px 1.5px rgba(0,0,0,0.25))" }}>{path}</g>
+    </svg>
+  );
+}
+
 function ChoiceCard({ active, onClick, icon: Icon, glyph, img, tint, title, sub, testid }) {
   return (
     <div
@@ -435,9 +462,9 @@ export function SimpleOnboarding({ lang, onFinish, onLegal, computeKcalGoal, com
     body = (
       <>
         <Title sub={T.sexSub}>{T.sexTitle}</Title>
-        <ChoiceCard testid="female" active={sex === "female"} onClick={() => pick(setSex, "female")} glyph={<span style={{ fontSize: 34, lineHeight: 1 }}>👩</span>} tint="#FDE7F1" title={T.female} />
-        <ChoiceCard testid="male" active={sex === "male"} onClick={() => pick(setSex, "male")} glyph={<span style={{ fontSize: 34, lineHeight: 1 }}>👨</span>} tint="#E4EEFF" title={T.male} />
-        <ChoiceCard testid="diverse" active={sex === "diverse"} onClick={() => pick(setSex, "diverse")} glyph={<span style={{ fontSize: 34, lineHeight: 1 }}>🧑</span>} tint="#EEF0F3" title={T.diverse} />
+        <ChoiceCard testid="female" active={sex === "female"} onClick={() => pick(setSex, "female")} glyph={<GlossSymbol sym="♀" c1="#F9A8D4" c2="#E11D74" />} tint="transparent" title={T.female} />
+        <ChoiceCard testid="male" active={sex === "male"} onClick={() => pick(setSex, "male")} glyph={<GlossSymbol sym="♂" c1="#7DB8FF" c2="#2563EB" />} tint="transparent" title={T.male} />
+        <ChoiceCard testid="diverse" active={sex === "diverse"} onClick={() => pick(setSex, "diverse")} glyph={<GlossSymbol sym="⚥" c1="#C4CCD8" c2="#64748B" />} tint="transparent" title={T.diverse} />
       </>
     );
   } else if (id === "year") {
