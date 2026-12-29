@@ -722,6 +722,17 @@ export function getDeviceLang() {
 }
 // Ticket schon während des Intros holen, damit die KI ohne Pause zu sprechen beginnt
 let rtPrewarm = null;
+let voiceDiagCount = 0;
+function voiceDiag(msg) {
+  if (voiceDiagCount++ >= 3) return;
+  try {
+    fetch(API_BASE + "/api/client-error", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ where: "voice", msg: String(msg).slice(0, 280), platform: Capacitor.getPlatform(), version: "voice2" }),
+    }).catch(() => {});
+  } catch {}
+}
 // Komplette Verbindung zur KI (Ticket + WebRTC + Datenkanal) schon beim App-Start aufbauen.
 // Das dauert einige Sekunden — so ist sie fertig, wenn der Gesprächs-Bildschirm erscheint, und die KI
 // kann innerhalb von etwa einer Sekunde sprechen. Die Mikrofon-Spur wird später eingesetzt (replaceTrack).
@@ -887,69 +898,98 @@ function LiveVoiceOnboarding({ lang, onDone, onManual, onFallback }) {
       // Ticket längst geholt — die KI spricht direkt danach los.
       // (Echo-Entfernung ist entscheidend: ohne sie hört die KI ihre eigene
       // Stimme aus dem Lautsprecher und fühlt sich ständig unterbrochen.)
-      // SCHNELLSTART: Die Verbindung zur KI steht meist schon (vorab beim App-Start aufgebaut).
-      // Die KI begrüsst sofort, sobald dieser Bildschirm da ist — die Mikrofon-Anfrage läuft parallel,
-      // die Mikrofon-Spur wird nach "Erlauben" ohne neue Verhandlung eingesetzt (replaceTrack).
+      // SCHNELLSTART: Die Verbindung zur KI wird schon beim App-Start vorbereitet. Die Mikrofon-Anfrage
+      // erscheint sofort. Gesprochen und abgespielt wird aber erst NACH "Erlauben": Auf dem iPhone stellt
+      // die Mikrofon-Freigabe die Tonsitzung um — ein vorher gestarteter Ton bleibt sonst stumm.
+      const t0 = Date.now();
+      const diag = { pre: 0, rebuilt: 0 };
       const micP = navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
       micP.catch(() => {});
-      const conn = await takeConn(l2);
-      if (!conn || fellRef.current) {
-        micP.then((m) => m.getTracks().forEach((t) => t.stop())).catch(() => {});
-        if (conn) try { conn.pc.close(); } catch {}
+      const connP = takeConn(l2);
+      let mic;
+      try {
+        mic = await micP;
+      } catch (e) {
+        voiceDiag("mic-denied " + ((e && e.name) || ""));
+        connP.then((c) => c && c.pc.close()).catch(() => {});
         if (!fellRef.current) fallback();
         return;
       }
+      diag.mic = Date.now() - t0;
+      const waitOpen = (c, ms) =>
+        new Promise((res) => {
+          if (!c) return res(false);
+          if (c.open) return res(true);
+          const prev = c.onOpen;
+          const tm = setTimeout(() => res(false), ms);
+          c.onOpen = () => {
+            clearTimeout(tm);
+            if (prev) prev();
+            res(true);
+          };
+        });
+      let conn = await connP;
+      diag.pre = conn && conn.open ? 1 : 0;
+      // Vorbereitete Verbindung nicht bereit (z. B. Netzwechsel)? Dann frisch aufbauen.
+      if (!(await waitOpen(conn, 3000))) {
+        if (conn) try { conn.pc.close(); } catch {}
+        diag.rebuilt = 1;
+        conn = await buildConn(l2, fetchTicket(l2)).catch(() => null);
+        if (!(await waitOpen(conn, 9000))) {
+          voiceDiag("no-connection " + JSON.stringify(diag) + " ice " + (conn ? conn.pc.iceConnectionState : "-"));
+          mic.getTracks().forEach((t) => t.stop());
+          if (conn) try { conn.pc.close(); } catch {}
+          if (!fellRef.current) fallback();
+          return;
+        }
+      }
+      if (fellRef.current) {
+        mic.getTracks().forEach((t) => t.stop());
+        try { conn.pc.close(); } catch {}
+        return;
+      }
+      diag.open = Date.now() - t0;
       const { pc, dc, tr } = conn;
       const { instructionsTemplate } = conn.ticket;
+      connRef.current = { pc, dc, mic, audioEl: null };
+      try {
+        await tr.sender.replaceTrack(mic.getAudioTracks()[0]);
+      } catch (e) {
+        diag.replace = (e && e.name) || "err";
+      }
+      // iPhone: Echo-Unterdrückung und Lautsprecher einschalten, BEVOR der Ton startet
+      if (hasVoiceMode()) {
+        try {
+          await AsfitAudio.startVoiceChat();
+        } catch {}
+      }
       const audioEl = new Audio();
       audioEl.autoplay = true;
-      // iPhone: Lautsprecher sichern — die WebView stellt den Ton beim Start der Wiedergabe sonst teils auf die leise Hörmuschel
+      connRef.current.audioEl = audioEl;
       const loudSpeaker = () => { if (hasVoiceMode()) AsfitAudio.startVoiceChat().catch(() => {}); };
       const playStream = (stream) => {
         audioEl.srcObject = stream;
         audioEl.volume = 1;
         const p = audioEl.play();
-        // Sollte der Browser die Wiedergabe doch sperren, wartet der Orb auf einen Tipp
-        if (p && p.then) p.then(loudSpeaker).catch(() => setNeedsTap(true));
+        // Sollte die Wiedergabe gesperrt sein, wartet der Orb auf einen Tipp
+        if (p && p.catch) p.catch((e) => { diag.play = (e && e.name) || "blocked"; setNeedsTap(true); });
       };
       conn.onTrack = playStream;
       if (conn.stream) playStream(conn.stream);
-      connRef.current = { pc, dc, mic: null, audioEl };
-      let greeted = false;
-      const greet = () => {
-        if (greeted || fellRef.current) return;
-        greeted = true;
-        setState("speak");
-        try {
-          dc.send(JSON.stringify({ type: "response.create" }));
-        } catch {}
+      let heard = false;
+      setTimeout(() => {
+        if (!heard && !fellRef.current && !doneRef.current) voiceDiag("no-audio " + JSON.stringify(diag) + " ice " + pc.iceConnectionState + " paused " + audioEl.paused);
+      }, 10000);
+      const markHeard = () => {
+        if (heard) return;
+        heard = true;
+        diag.audio = Date.now() - t0;
+        voiceDiag("ok " + JSON.stringify(diag));
       };
-      micP
-        .then(async (mic) => {
-          if (fellRef.current || !connRef.current) {
-            mic.getTracks().forEach((t) => t.stop());
-            return;
-          }
-          connRef.current.mic = mic;
-          await tr.sender.replaceTrack(mic.getAudioTracks()[0]);
-          // iPhone: Echo-Unterdrückung und Lautsprecher einschalten (das Mikrofon stellt die Audio-Sitzung um)
-          loudSpeaker();
-        })
-        .catch(() => {
-          if (!fellRef.current) fallback();
-        });
-      // Kommt die Verbindung nicht zustande, übernimmt das Clip-Onboarding
-      const guard = setTimeout(() => {
-        if (!fellRef.current && dc.readyState !== "open") fallback();
-      }, 12000);
-      conn.onOpen = () => {
-        clearTimeout(guard);
-        greet();
-      };
-      if (conn.open) {
-        clearTimeout(guard);
-        greet();
-      }
+      setState("speak");
+      try {
+        dc.send(JSON.stringify({ type: "response.create" }));
+      } catch {}
       conn.onClose = () => {
         if (!doneRef.current) fallback();
       };
@@ -980,7 +1020,7 @@ function LiveVoiceOnboarding({ lang, onDone, onManual, onFallback }) {
             dc.send(JSON.stringify({ type: "response.create" }));
           } catch {}
         }
-        if (t === "output_audio_buffer.started") { setState("speak"); loudSpeaker(); }
+        if (t === "output_audio_buffer.started") { setState("speak"); loudSpeaker(); markHeard(); }
         else if (t === "output_audio_buffer.stopped" || t === "output_audio_buffer.cleared") {
           if (doneRef.current) setTimeout(goPreview, 400);
           else setState("listen");
