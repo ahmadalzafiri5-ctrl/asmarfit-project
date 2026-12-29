@@ -729,7 +729,7 @@ function voiceDiag(msg) {
     fetch(API_BASE + "/api/client-error", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ where: "voice", msg: String(msg).slice(0, 280), platform: Capacitor.getPlatform(), version: "voice2" }),
+      body: JSON.stringify({ where: "voice", msg: String(msg).slice(0, 280), platform: Capacitor.getPlatform(), version: "voice3" }),
     }).catch(() => {});
   } catch {}
 }
@@ -737,7 +737,7 @@ function voiceDiag(msg) {
 // Das dauert einige Sekunden — so ist sie fertig, wenn der Gesprächs-Bildschirm erscheint, und die KI
 // kann innerhalb von etwa einer Sekunde sprechen. Die Mikrofon-Spur wird später eingesetzt (replaceTrack).
 let rtConn = null;
-async function buildConn(l2, ticketP) {
+async function buildConn(l2, ticketP, mic) {
   const ticket = await ticketP;
   if (!ticket || !ticket.client_secret) return null;
   const pc = new RTCPeerConnection();
@@ -746,7 +746,10 @@ async function buildConn(l2, ticketP) {
     conn.stream = e.streams[0];
     if (conn.onTrack) conn.onTrack(e.streams[0]);
   };
-  conn.tr = pc.addTransceiver("audio", { direction: "sendrecv" });
+  if (mic) {
+    mic.getTracks().forEach((t) => pc.addTrack(t, mic));
+    conn.withMic = true;
+  } else conn.tr = pc.addTransceiver("audio", { direction: "sendrecv" });
   const dc = pc.createDataChannel("oai-events");
   conn.dc = dc;
   dc.onopen = () => {
@@ -780,7 +783,7 @@ async function prewarmRealtimeInner() {
   const l2 = rtLang(await getDeviceLang());
   if (rtPrewarm && rtPrewarm.l2 === l2 && Date.now() - rtPrewarm.at < 7 * 60 * 1000) return;
   rtPrewarm = { l2, at: Date.now(), p: fetchTicket(l2) };
-  if (typeof RTCPeerConnection === "undefined") return;
+  if (typeof RTCPeerConnection === "undefined" || isIOSNative()) return;
   // Nicht übernommene Vorab-Verbindungen nach 8 Minuten schliessen (z. B. wenn jemand das Formular wählt)
   const entry = { l2, at: Date.now(), p: buildConn(l2, rtPrewarm.p).catch(() => null) };
   rtConn = entry;
@@ -905,7 +908,8 @@ function LiveVoiceOnboarding({ lang, onDone, onManual, onFallback }) {
       const diag = { pre: 0, rebuilt: 0 };
       const micP = navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
       micP.catch(() => {});
-      const connP = takeConn(l2);
+      const iosPath = isIOSNative();
+      const connP = iosPath ? Promise.resolve(null) : takeConn(l2);
       let mic;
       try {
         mic = await micP;
@@ -928,13 +932,18 @@ function LiveVoiceOnboarding({ lang, onDone, onManual, onFallback }) {
             res(true);
           };
         });
-      let conn = await connP;
+      if (iosPath && hasVoiceMode()) {
+        try {
+          await AsfitAudio.startVoiceChat();
+        } catch {}
+      }
+      let conn = iosPath ? await buildConn(l2, takeTicket(l2), mic).catch(() => null) : await connP;
       diag.pre = conn && conn.open ? 1 : 0;
       // Vorbereitete Verbindung nicht bereit (z. B. Netzwechsel)? Dann frisch aufbauen.
       if (!(await waitOpen(conn, 3000))) {
         if (conn) try { conn.pc.close(); } catch {}
         diag.rebuilt = 1;
-        conn = await buildConn(l2, fetchTicket(l2)).catch(() => null);
+        conn = await buildConn(l2, fetchTicket(l2), iosPath ? mic : undefined).catch(() => null);
         if (!(await waitOpen(conn, 9000))) {
           voiceDiag("no-connection " + JSON.stringify(diag) + " ice " + (conn ? conn.pc.iceConnectionState : "-"));
           mic.getTracks().forEach((t) => t.stop());
@@ -952,13 +961,15 @@ function LiveVoiceOnboarding({ lang, onDone, onManual, onFallback }) {
       const { pc, dc, tr } = conn;
       const { instructionsTemplate } = conn.ticket;
       connRef.current = { pc, dc, mic, audioEl: null };
-      try {
-        await tr.sender.replaceTrack(mic.getAudioTracks()[0]);
-      } catch (e) {
-        diag.replace = (e && e.name) || "err";
+      if (!conn.withMic) {
+        try {
+          await tr.sender.replaceTrack(mic.getAudioTracks()[0]);
+        } catch (e) {
+          diag.replace = (e && e.name) || "err";
+        }
       }
-      // iPhone: Echo-Unterdrückung und Lautsprecher einschalten, BEVOR der Ton startet
-      if (hasVoiceMode()) {
+      // Sprachmodus (iPhone: oben schon vor dem Verbindungsaufbau eingeschaltet)
+      if (hasVoiceMode() && !iosPath) {
         try {
           await AsfitAudio.startVoiceChat();
         } catch {}
@@ -966,7 +977,7 @@ function LiveVoiceOnboarding({ lang, onDone, onManual, onFallback }) {
       const audioEl = new Audio();
       audioEl.autoplay = true;
       connRef.current.audioEl = audioEl;
-      const loudSpeaker = () => { if (hasVoiceMode()) AsfitAudio.startVoiceChat().catch(() => {}); };
+      const loudSpeaker = () => {};
       const playStream = (stream) => {
         audioEl.srcObject = stream;
         audioEl.volume = 1;
