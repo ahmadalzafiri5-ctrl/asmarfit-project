@@ -1428,6 +1428,18 @@ const reportHits = new Map();
 const REPORT_KINDS = new Set(["coach", "recipe", "mealplan", "potential", "other"]);
 const REPORT_REASONS = new Set(["wrong", "harmful", "inappropriate", "other"]);
 const reports = [];
+// Technische Fehler aus der App (Scanner, Kamera, Premium-Abgleich) — nur zur Fehlersuche im Server-Log.
+// Keine persönlichen Daten: nur Ort, Fehlermeldung, Plattform und App-Version, alles gekürzt.
+const clientErrHits = new Map();
+app.post("/api/client-error", (req, res) => {
+  if (isRateLimited(clientErrHits, req.ip, 20)) return res.status(429).json({ error: "rate_limited" });
+  if (clientErrHits.size > 5000) clientErrHits.clear();
+  const b = req.body || {};
+  const clean = (v, n) => String(v == null ? "" : v).replace(/[\r\n\t]+/g, " ").replace(/[^\x20-\x7E\u00C0-\u024F]/g, "").slice(0, n);
+  console.log("[client-error]", clean(b.where, 40), "|", clean(b.msg, 300), "|", clean(b.platform, 12), clean(b.version, 16));
+  res.json({ ok: true });
+});
+
 app.post("/api/report", (req, res) => {
   const now = Date.now();
   for (const [ip, hits] of reportHits) if (!hits.some((ts) => now - ts < 60_000)) reportHits.delete(ip);

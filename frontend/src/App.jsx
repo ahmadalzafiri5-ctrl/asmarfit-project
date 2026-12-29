@@ -1648,6 +1648,8 @@ const STR = {
     serverError: "Can't reach the server. Check your internet connection and try again in a moment.",
     approxLabel: "Note",
     barcodeLoading: "Looking up product …",
+    barcodeTypeCode: "Type the code instead",
+    barcodeCamError: "The camera could not start. Try again or type the code.",
     barcodeNotFound: "No product found for this barcode.",
     barcodeScanning: "Opening camera …",
     barcodeUnsupported: "This device has no camera for scanning.",
@@ -3025,6 +3027,8 @@ const STR = {
     serverError: "Server nicht erreichbar. Prüfe deine Internetverbindung und versuch es gleich nochmal.",
     approxLabel: "Hinweis",
     barcodeLoading: "Produkt wird gesucht …",
+    barcodeTypeCode: "Code stattdessen eingeben",
+    barcodeCamError: "Die Kamera konnte nicht starten. Versuch es nochmal oder gib den Code ein.",
     barcodeNotFound: "Kein Produkt zu diesem Barcode gefunden.",
     barcodeScanning: "Kamera wird geöffnet …",
     barcodeUnsupported: "Dieses Gerät hat keine Kamera zum Scannen.",
@@ -8511,6 +8515,14 @@ function FoodSearchScreen({ t, lang, onAdd, onOpenBarcode, onOpenPhoto, myMeals 
 // PC browser has no access to Google's ML Kit scanner module, so it shows a
 // hint instead of a scan button rather than faking a result.
 const IS_NATIVE_APP = Capacitor.isNativePlatform();
+// Technischen Fehler an den Server melden (nur Ort + Meldung + Plattform; keine persönlichen Daten)
+let clientErrCount = 0;
+function reportClientError(where, msg) {
+  try {
+    if (++clientErrCount > 20) return;
+    fetch(API_BASE + "/api/client-error", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ where, msg: String((msg && msg.message) || msg || ""), platform: Capacitor.getPlatform(), version: typeof __APP_VERSION__ !== "undefined" ? __APP_VERSION__ : "" }) }).catch(() => {});
+  } catch { /* nie stören */ }
+}
 // Die Übungs-Demos (~71 MB WebP) werden NICHT in die App gebündelt: in der nativen App
 // kommen sie vom Server und landen im WebView-Cache; im Web liegen sie wie bisher unter /gifs.
 const GIF_BASE = IS_NATIVE_APP ? "https://asmarfit-project.onrender.com" : "";
@@ -8972,15 +8984,30 @@ function BarcodeScanScreen({ t, lang, onAdd, onDone, pantry = [], onPantrySave }
     setStatus("scanning");
   };
 
+  const [slowLookup, setSlowLookup] = useState(false);
+  const [showManual, setShowManual] = useState(false);
+  const fetchBarcode = async (code) => {
+    let lastErr;
+    for (let attempt = 0; attempt < 4; attempt++) {
+      try {
+        const res = await fetch(`${API_BASE}/api/food/barcode/${code}`);
+        if (res.status === 404) return { notFound: true };
+        if (res.ok) return await res.json();
+        lastErr = new Error("HTTP " + res.status);
+        if (res.status < 500 && res.status !== 429) break;
+      } catch (e) {
+        lastErr = e;
+      }
+      setSlowLookup(true); // Server wird gerade geweckt → Hinweis anzeigen und gleich erneut versuchen
+      await new Promise((r) => setTimeout(r, 6000));
+    }
+    throw lastErr || new Error("failed");
+  };
   const lookupBarcode = (code) => {
     pausedRef.current = true;
     setStatus("loading");
-    fetch(`${API_BASE}/api/food/barcode/${code}`)
-      .then((res) => {
-        if (res.status === 404) return { notFound: true };
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        return res.json();
-      })
+    setSlowLookup(false);
+    fetchBarcode(code)
       .then((data) => {
         if (data.notFound || !data.result) {
           setStatus("notFound");
@@ -8991,10 +9018,12 @@ function BarcodeScanScreen({ t, lang, onAdd, onDone, pantry = [], onPantrySave }
         setGrams(100);
         setStatus("ok");
       })
-      .catch(() => {
+      .catch((e) => {
+        reportClientError("barcode-lookup", e);
         setStatus("error");
         resumeSoon();
-      });
+      })
+      .finally(() => setSlowLookup(false));
   };
 
   // Opens Google ML Kit's ready-made full-screen scanner (no custom camera
@@ -9029,15 +9058,16 @@ function BarcodeScanScreen({ t, lang, onAdd, onDone, pantry = [], onPantrySave }
       });
       const code = barcodes[0]?.rawValue;
       if (!code) {
-        // User backed out of the camera view without scanning anything.
-        setStatus("idle");
+        // Kamera ohne Treffer geschlossen → zurück zur Suche (kein halber Zwischenbildschirm)
+        onDone();
         return;
       }
       lookupBarcode(code);
     } catch (err) {
-      // Scanner mit "Abbrechen" geschlossen → kein Fehler anzeigen
-      if (/cancel/i.test(String((err && err.message) || err))) { setStatus("idle"); return; }
-      setStatus("error");
+      // Scanner mit "Abbrechen" geschlossen → zurück zur Suche
+      if (/cancel/i.test(String((err && err.message) || err))) { onDone(); return; }
+      reportClientError("barcode-scan", err);
+      setStatus("scanError");
     }
   };
 
@@ -9125,6 +9155,7 @@ function BarcodeScanScreen({ t, lang, onAdd, onDone, pantry = [], onPantrySave }
 
   const errorText = {
     error: t.serverError,
+    scanError: t.barcodeCamError,
     notFound: t.barcodeNotFound,
     unsupported: t.barcodeUnsupported,
     moduleInstalling: t.barcodeModuleInstalling,
@@ -9151,7 +9182,7 @@ function BarcodeScanScreen({ t, lang, onAdd, onDone, pantry = [], onPantrySave }
       </div>
 
       {status === "loading" ? (
-        <div style={{ textAlign: "center", color: COLORS.dim, fontFamily: "var(--f-text)", fontSize: 13, marginTop: 8 }}>{t.barcodeLoading}</div>
+        <div style={{ textAlign: "center", color: COLORS.dim, fontFamily: "var(--f-text)", fontSize: 13, marginTop: 8 }}>{slowLookup ? t.searchWaking : t.barcodeLoading}</div>
       ) : found ? (
         <Card>
           <div style={{ fontFamily: "var(--f-text)", fontSize: 12, color: COLORS.dim, marginBottom: 6 }}>{t.foundProduct}</div>
@@ -9208,8 +9239,8 @@ function BarcodeScanScreen({ t, lang, onAdd, onDone, pantry = [], onPantrySave }
               }}
             />
           )}
-          {camOn && (
-            <button onClick={() => { setSavedMsg(null); setPickP(false); resumeScan(); }} style={{ width: "100%", marginTop: 8, background: "transparent", color: COLORS.dim, border: "none", padding: "10px 18px", fontFamily: "var(--f-text)", fontWeight: 600, fontSize: 13.5, cursor: "pointer" }}>
+          {(camOn || useMlKit) && (
+            <button onClick={() => { setSavedMsg(null); setPickP(false); setFound(null); if (useMlKit) scanReal(); else resumeScan(); }} style={{ width: "100%", marginTop: 8, background: "transparent", color: COLORS.dim, border: "none", padding: "10px 18px", fontFamily: "var(--f-text)", fontWeight: 600, fontSize: 13.5, cursor: "pointer" }}>
               {t.scanNext}
             </button>
           )}
@@ -9229,6 +9260,11 @@ function BarcodeScanScreen({ t, lang, onAdd, onDone, pantry = [], onPantrySave }
               {status === "idle" ? t.scanBarcode : t.scanAgain}
             </button>
           )}
+          {useMlKit && !showManual && !["notFound", "error", "scanError", "unsupported", "webPermissionDenied"].includes(status) ? (
+            <div data-barcode-type-code onClick={() => setShowManual(true)} style={{ textAlign: "center", marginTop: 14, fontFamily: "var(--f-display)", fontSize: 13.5, fontWeight: 600, color: COLORS.gold, cursor: "pointer" }}>
+              {t.barcodeTypeCode}
+            </div>
+          ) : (
           <div style={{ display: "flex", gap: 8, marginTop: 14 }}>
             <input
               type="number"
@@ -9247,6 +9283,7 @@ function BarcodeScanScreen({ t, lang, onAdd, onDone, pantry = [], onPantrySave }
               {t.barcodeManualGo}
             </button>
           </div>
+          )}
         </>
       )}
     </div>
@@ -9854,7 +9891,8 @@ function PhotoScanScreen({ t, lang, onAdd, onDone }) {
     } catch (err) {
       if (/cancel/i.test(String((err && err.message) || err))) return; // Kamera geschlossen
       if (/denied|permission/i.test(String((err && err.message) || err))) { setStatus("camDenied"); return; }
-      if (fileRef.current) fileRef.current.click(); // Rückfall: Kamera über den Datei-Dialog
+      reportClientError("photo-camera", err);
+      // Kein stiller Rückfall auf den Datei-Dialog (der öffnet sich ohne Antippen nicht): der Knopf "Foto aufnehmen" bleibt sichtbar
     }
   };
   // Kamera öffnet sich sofort, sobald der Bildschirm aufgeht
@@ -9879,7 +9917,8 @@ function PhotoScanScreen({ t, lang, onAdd, onDone }) {
       setDishName(data.name || data.items[0]?.name || "");
       setItems(data.items.map((it) => ({ name: it.name, unit: it.unit === "ml" ? "ml" : "g", gramsStr: String(it.grams), grams: it.grams, kcal: it.kcal, protein: it.protein, carbs: it.carbs, fat: it.fat, base: { grams: it.grams, kcal: it.kcal, protein: it.protein, carbs: it.carbs, fat: it.fat } })));
       setStatus("result");
-    } catch {
+    } catch (err) {
+      reportClientError("photo-analyze", err);
       setStatus("error");
     } finally {
       clearTimeout(slowTimer);
@@ -15559,7 +15598,8 @@ export default function AsmarFitApp() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   // Premium aktiv? (lokal gekauft oder vom Server bestätigt, Laufzeit nicht abgelaufen)
-  const premiumActive = Boolean(premium && premium.renews > Date.now());
+  const PREMIUM_GRACE = premium && premium.src === "server" && !premium.cancelled ? 3 * 86400000 : 0;
+  const premiumActive = Boolean(premium && premium.renews + PREMIUM_GRACE > Date.now());
   // KI-Funktionen (Foto-Scan, KI-Rezepte, Wochenplan, Coach, Prognose) sind
   // Premium-exklusiv: aiGate() öffnet ohne aktives Abo immer den Upsell-Dialog.
   const AI_LIMITS = {};
@@ -15619,8 +15659,10 @@ export default function AsmarFitApp() {
   const [billingOn, setBillingOn] = useState(false); // Stripe auf dem Server eingerichtet?
   const authHeaders = () => (auth && auth.token ? { Authorization: "Bearer " + auth.token } : {});
   // Beim Start: Konto prüfen und Premium-Status vom Server übernehmen
-  useEffect(() => {
+  const lastAccountSync = useRef(0);
+  const syncAccount = () => {
     if (!auth || !auth.token) return;
+    lastAccountSync.current = Date.now();
     fetch(API_BASE + "/api/auth/me", { headers: authHeaders() })
       .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
       .then((d) => {
@@ -15647,9 +15689,20 @@ export default function AsmarFitApp() {
       })
       .catch((status) => {
         if (status === 401) setAuth(null); // Token abgelaufen/Konto weg
+        else if (status) reportClientError("account-sync", "HTTP " + status);
       });
+  };
+  useEffect(() => {
+    syncAccount();
+    // Zurück in der App (z. B. nach Kamera, Store oder Einstellungen): Abo erneut abgleichen,
+    // damit eine Verlängerung sofort zählt und nie fälschlich die Premium-Seite erscheint.
+    const onVis = () => {
+      if (document.visibilityState === "visible" && Date.now() - lastAccountSync.current > 2 * 60 * 1000) syncAccount();
+    };
+    document.addEventListener("visibilitychange", onVis);
+    return () => document.removeEventListener("visibilitychange", onVis);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [auth && auth.token]);
   useEffect(() => {
     fetch(API_BASE + "/api/billing/config")
       .then((r) => r.json())

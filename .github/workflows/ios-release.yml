@@ -73,7 +73,7 @@ jobs:
         run: |
           NAME="${{ inputs.version_name }}"
           /usr/libexec/PlistBuddy -c "Print" App/Info.plist > /dev/null
-          sed -i '' "s/MARKETING_VERSION = [^;]*;/MARKETING_VERSION = ${NAME:-1.0.35};/g" App.xcodeproj/project.pbxproj
+          sed -i '' "s/MARKETING_VERSION = [^;]*;/MARKETING_VERSION = ${NAME:-1.0.36};/g" App.xcodeproj/project.pbxproj
           sed -i '' "s/CURRENT_PROJECT_VERSION = [^;]*;/CURRENT_PROJECT_VERSION = ${GITHUB_RUN_NUMBER};/g" App.xcodeproj/project.pbxproj
           grep -m2 "MARKETING_VERSION\|CURRENT_PROJECT_VERSION" App.xcodeproj/project.pbxproj
 
@@ -212,3 +212,4 @@ jobs:
 # Build-Trigger: iOS 1.0.34 Passwort-Reset, Zustimmung ab 16 25.12.2026
 # Build-Trigger: 1.0.34 Scanner-Fix, Direkt-Kamera, Bewertung, Sicherheit 27.12.2026
 # Build-Trigger: iOS 1.0.35 27.12.2026
+# Build-Trigger: iOS 1.0.36 Scanner/Kamera/Premium-Abgleich 29.12.2026
