@@ -88,7 +88,8 @@ import { toCsv, foodRows, bodyRows, workoutRows, csvHeader } from "./exportCsv.j
 import { NOTIF_KINDS, normalizeNotif, legacyNotif, planNotifications, dueNow, intakeDueOffsets } from "./notifyPlan.js";
 import { pushSync, pullSync, applySync } from "./sync.js";
 import { ACCENTS, applyAccentOverride, saveAccent, savedAccent, AccentPicker, AvatarPicker, PublicProfileScreen, loadPub, savePub, soc, Avatar } from "./social.jsx";
-import { OnboardModePick, AiOnboarding, prewarmRealtime } from "./aiOnboard.jsx";
+import { OnboardModePick, AiOnboarding } from "./aiOnboard.jsx";
+import { SimpleOnboarding } from "./onboardSimple.jsx";
 import { Health } from "@capgo/capacitor-health";
 import { BarcodeScanner, BarcodeFormat } from "@capacitor-mlkit/barcode-scanning";
 import { Camera as NativeCamera } from "@capacitor/camera";
@@ -4080,7 +4081,7 @@ function Onboarding({ t, lang, setLang, onFinish, country = null, onPickCountry 
   const [stepsGoal, setStepsGoal] = useState(10000);
   // Wunschfarbe + Profil (Nutzername, Profilbild)
   const [accent, setAccent] = useState(savedAccent() || "asfit"); // Standard: ASFIT-Rot (Farbe des App-Icons)
-  const [obMode, setObMode] = useState("ai"); // KI-Gespräch startet direkt; "manuell" bleibt als Link im Gespräch
+  const [obMode, setObMode] = useState("simple"); // KI-Gespräch entfernt (Wunsch 30.12.): einfache Anmeldung wie bei Yazio
   const [pubAvatar, setPubAvatar] = useState(() => loadPub().avatar);
   const [pubUsername, setPubUsername] = useState(() => loadPub().username);
   const toggleMoreGoal = (key) => {
@@ -4210,6 +4211,36 @@ function Onboarding({ t, lang, setLang, onFinish, country = null, onPickCountry 
         }}
       />
       </div>
+    );
+  }
+
+  if (obMode === "simple") {
+    return (
+      <>
+        <SimpleOnboarding
+          lang={lang}
+          onLegal={setLegal}
+          computeKcalGoal={computeKcalGoal}
+          computeMacroTargets={computeMacroTargets}
+          onFinish={(d) => {
+            savePub({ ...loadPub(), username: (d.name || "").toLowerCase(), avatar: pubAvatar });
+            onFinish(d);
+          }}
+        />
+        {legal && (
+          <div data-ob-legal-view={legal} style={{ position: "fixed", inset: 0, zIndex: 1200, background: COLORS.bg, display: "flex", flexDirection: "column" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "14px 16px", borderBottom: "1px solid " + COLORS.border }}>
+              <div data-ob-legal-close onClick={() => setLegal(null)} style={{ cursor: "pointer", display: "flex" }}>
+                <X size={20} color={COLORS.text} />
+              </div>
+              <div style={{ fontFamily: "var(--f-display)", fontSize: 16, fontWeight: 700, color: COLORS.text }}>{legal === "terms" ? t.setTermsRow : t.settingsPrivacy}</div>
+            </div>
+            <div style={{ flex: 1, minHeight: 0 }}>
+              <LegalPageScreen src={legal === "terms" ? "/terms.html#en" : "/privacypolicy.html#en"} />
+            </div>
+          </div>
+        )}
+      </>
     );
   }
 
@@ -15514,7 +15545,6 @@ export default function AsmarFitApp() {
     }
   }, []);
   useEffect(() => {
-    if (!onboarded) prewarmRealtime(); // Ticket für die Sprach-KI sofort beim Start holen (auch ohne Intro), damit sie ohne Wartezeit spricht
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const finishIntro = () => {
     try {
@@ -17457,7 +17487,8 @@ export default function AsmarFitApp() {
           // oder registrieren, erst danach erscheint das Abo. So hängt der Kauf sofort am
           // Konto und gilt auch auf Android und im Web. Wer schon bezahlt und früher
           // „Später“ gewählt hat, wird nicht ausgesperrt.
-          <div style={isPhone ? { flex: 1, minHeight: 0 } : { height: 720 }}>
+          // Hell wie die neue Anmeldung davor, damit der Übergang aus einem Guss wirkt
+          <div data-auth-light style={{ ...(isPhone ? { flex: 1, minHeight: 0 } : { height: 720 }), "--c-bg": "#F5F7FA", "--c-surface": "#FFFFFF", "--c-raised": "#EDF0F4", "--c-border": "#DFE3E9", "--c-text": "#12161C", "--c-dim": "#67707C", "--c-goldSoft": "color-mix(in srgb, var(--c-gold) 13%, #FFFFFF)", colorScheme: "light", background: "radial-gradient(120% 60% at 50% -10%, color-mix(in srgb, var(--c-gold) 13%, #FFFFFF), transparent 60%), #F5F7FA", color: "#12161C" }}>
             <AuthScreen t={t} onDone={applyLogin} />
           </div>
         ) : (
