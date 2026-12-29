@@ -3955,6 +3955,17 @@ function AuthScreen({ t, compact = false, onDone, onSkip = null }) {
         `}</style>
         {/* Fotowand: echte Fitness- und Ernährungsfotos (Unsplash, frei nutzbar), leicht schwebend */}
         <div aria-hidden="true" style={{ position: "relative", flex: "1 1 auto", minHeight: 300 }}>
+          {/* Atmosphäre: weiche Lichtflecken in ASFIT-Blau, ziehen langsam */}
+          <style>{`@keyframes authDrift { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(14px,-18px) scale(1.12); } } @keyframes authHalo { 0%,100% { opacity: 0.55; transform: translate(-50%,-50%) scale(0.92); } 50% { opacity: 0.9; transform: translate(-50%,-50%) scale(1.08); } } @media (prefers-reduced-motion: reduce) { [data-glow] { animation: none !important; } }`}</style>
+          {[
+            { c: "rgba(59,130,246,0.30)", w: 320, l: "-30%", t: "-12%", d: 0 },
+            { c: "rgba(56,189,248,0.24)", w: 280, l: "55%", t: "18%", d: 2 },
+            { c: "rgba(99,102,241,0.16)", w: 300, l: "-10%", t: "62%", d: 4 },
+            { c: "rgba(34,197,94,0.12)", w: 240, l: "62%", t: "70%", d: 6 },
+          ].map((g, i) => (
+            <div key={"g" + i} data-glow aria-hidden="true" style={{ position: "absolute", left: g.l, top: g.t, width: g.w, height: g.w, borderRadius: "50%", background: `radial-gradient(circle, ${g.c} 0%, transparent 70%)`, filter: "blur(8px)", animation: `authDrift 14s ease-in-out ${g.d}s infinite`, pointerEvents: "none" }} />
+          ))}
+          <div data-glow aria-hidden="true" style={{ position: "absolute", left: "50%", top: "48%", width: 260, height: 260, borderRadius: "50%", background: "radial-gradient(circle, rgba(255,255,255,0.95) 0%, rgba(147,197,253,0.35) 45%, transparent 72%)", animation: "authHalo 5s ease-in-out infinite", pointerEvents: "none" }} />
           {[
             { src: "/ob/dumbbells.webp", w: 190, l: "-12%", t: "5%", r: "-12deg", d: 0 },
             { src: "/ob/apple.webp", w: 86, l: "43%", t: "2%", r: "8deg", d: 1.1 },
@@ -3973,7 +3984,7 @@ function AuthScreen({ t, compact = false, onDone, onSkip = null }) {
             />
           ))}
           <div style={{ position: "absolute", left: "50%", top: "48%", transform: "translate(-50%,-50%)" }}>
-            <img src="/icon-192.png" alt="ASFIT" style={{ width: 96, height: 96, borderRadius: 28, display: "block", border: "5px solid #fff", boxShadow: "0 18px 40px rgba(37,99,235,0.35)", animation: "authPop 0.7s cubic-bezier(0.16,1,0.3,1) both" }} />
+            <div role="img" aria-label="ASFIT" style={{ width: 150, height: 150, background: "var(--c-gold)", WebkitMaskImage: "url(/intro-figure.png)", maskImage: "url(/intro-figure.png)", WebkitMaskSize: "contain", maskSize: "contain", WebkitMaskRepeat: "no-repeat", maskRepeat: "no-repeat", WebkitMaskPosition: "center", maskPosition: "center", filter: "drop-shadow(0 10px 18px rgba(37,99,235,0.28))", animation: "authPop 0.7s cubic-bezier(0.16,1,0.3,1) both" }} />
           </div>
         </div>
         <div style={{ padding: "0 24px 32px" }}>

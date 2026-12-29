@@ -378,7 +378,18 @@ export function SimpleOnboarding({ lang, onFinish, onLegal, computeKcalGoal, com
     ];
     body = (
       <div style={{ display: "flex", flexDirection: "column", height: "100%" }}>
-        <div style={{ position: "relative", flex: "1 1 auto", minHeight: 280, margin: "0 -24px", overflow: "hidden" }}>
+        <div style={{ position: "relative", flex: "1 1 auto", minHeight: 280, margin: "0 -24px", overflow: "hidden", WebkitMaskImage: "linear-gradient(to bottom, transparent 0, #000 10%, #000 84%, transparent 100%)", maskImage: "linear-gradient(to bottom, transparent 0, #000 10%, #000 84%, transparent 100%)" }}>
+          {/* Atmosphäre: weiche Lichtflecken in ASFIT-Blau, ziehen langsam */}
+          <style>{`@keyframes obDrift { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(14px,-18px) scale(1.12); } } @keyframes obHalo { 0%,100% { opacity: 0.55; transform: translate(-50%,-50%) scale(0.92); } 50% { opacity: 0.9; transform: translate(-50%,-50%) scale(1.08); } } @media (prefers-reduced-motion: reduce) { [data-glow] { animation: none !important; } }`}</style>
+          {[
+            { c: "rgba(59,130,246,0.30)", w: 320, l: "-30%", t: "-12%", d: 0 },
+            { c: "rgba(56,189,248,0.24)", w: 280, l: "55%", t: "18%", d: 2 },
+            { c: "rgba(99,102,241,0.16)", w: 300, l: "-10%", t: "62%", d: 4 },
+            { c: "rgba(34,197,94,0.12)", w: 240, l: "62%", t: "70%", d: 6 },
+          ].map((g, i) => (
+            <div key={"g" + i} data-glow aria-hidden="true" style={{ position: "absolute", left: g.l, top: g.t, width: g.w, height: g.w, borderRadius: "50%", background: `radial-gradient(circle, ${g.c} 0%, transparent 70%)`, filter: "blur(8px)", animation: `obDrift 14s ease-in-out ${g.d}s infinite`, pointerEvents: "none" }} />
+          ))}
+          <div data-glow aria-hidden="true" style={{ position: "absolute", left: "50%", top: "44%", width: 260, height: 260, borderRadius: "50%", background: "radial-gradient(circle, rgba(255,255,255,0.95) 0%, rgba(147,197,253,0.35) 45%, transparent 72%)", animation: "obHalo 5s ease-in-out infinite", pointerEvents: "none" }} />
           {bowls.map((b, i) => (
             <img
               key={i}
@@ -389,7 +400,7 @@ export function SimpleOnboarding({ lang, onFinish, onLegal, computeKcalGoal, com
             />
           ))}
           <div style={{ position: "absolute", left: "50%", top: "44%", transform: "translate(-50%,-50%)" }}>
-            <img src="/icon-192.png" alt="ASFIT" style={{ width: 96, height: 96, borderRadius: 28, display: "block", boxShadow: "0 18px 40px rgba(37,99,235,0.35)", animation: "obPop 0.7s cubic-bezier(0.16,1,0.3,1) both" }} />
+            <div role="img" aria-label="ASFIT" style={{ width: 150, height: 150, background: "var(--c-gold)", WebkitMaskImage: "url(/intro-figure.png)", maskImage: "url(/intro-figure.png)", WebkitMaskSize: "contain", maskSize: "contain", WebkitMaskRepeat: "no-repeat", maskRepeat: "no-repeat", WebkitMaskPosition: "center", maskPosition: "center", filter: "drop-shadow(0 10px 18px rgba(37,99,235,0.28))", animation: "obPop 0.7s cubic-bezier(0.16,1,0.3,1) both" }} />
           </div>
         </div>
         <div className="ob-in" style={{ padding: "0 4px" }}>
