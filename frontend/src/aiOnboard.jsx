@@ -724,12 +724,12 @@ export function getDeviceLang() {
 let rtPrewarm = null;
 let voiceDiagCount = 0;
 function voiceDiag(msg) {
-  if (voiceDiagCount++ >= 3) return;
+  if (voiceDiagCount++ >= 4) return;
   try {
     fetch(API_BASE + "/api/client-error", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ where: "voice", msg: String(msg).slice(0, 280), platform: Capacitor.getPlatform(), version: "voice3" }),
+      body: JSON.stringify({ where: "voice", msg: String(msg).slice(0, 280), platform: Capacitor.getPlatform(), version: "voice4" }),
     }).catch(() => {});
   } catch {}
 }
@@ -936,6 +936,16 @@ function LiveVoiceOnboarding({ lang, onDone, onManual, onFallback }) {
         try {
           await AsfitAudio.startVoiceChat();
         } catch {}
+        // Die Umstellung kann die laufende Aufnahme stumm schalten: Mikrofon in der fertigen
+        // Tonsitzung neu starten (Freigabe besteht schon, keine zweite Abfrage).
+        try {
+          const mic2 = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+          mic.getTracks().forEach((t) => t.stop());
+          mic = mic2;
+          diag.recap = 1;
+        } catch (e) {
+          diag.recap = (e && e.name) || "err";
+        }
       }
       let conn = iosPath ? await buildConn(l2, takeTicket(l2), mic).catch(() => null) : await connP;
       diag.pre = conn && conn.open ? 1 : 0;
@@ -1001,6 +1011,44 @@ function LiveVoiceOnboarding({ lang, onDone, onManual, onFallback }) {
       try {
         dc.send(JSON.stringify({ type: "response.create" }));
       } catch {}
+      let speechCount = 0;
+      const sender = pc.getSenders().find((x) => x.track && x.track.kind === "audio") || (tr && tr.sender);
+      const recoverMic = async (why) => {
+        if (fellRef.current || doneRef.current || !connRef.current || !sender) return;
+        diag.recover = (diag.recover || 0) + 1;
+        diag.why = why;
+        if (diag.recover > 3) return;
+        try {
+          const m = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+          const old = connRef.current.mic;
+          connRef.current.mic = m;
+          await sender.replaceTrack(m.getAudioTracks()[0]);
+          if (old) old.getTracks().forEach((t) => t.stop());
+          watchTrack(m.getAudioTracks()[0]);
+        } catch (e) {
+          diag.recoverErr = (e && e.name) || "err";
+        }
+      };
+      const watchTrack = (trk) => {
+        if (!trk) return;
+        trk.onmute = () => setTimeout(() => { if (trk.muted && trk.readyState === "live") recoverMic("mute"); }, 700);
+        trk.onended = () => recoverMic("ended");
+        if (trk.muted) setTimeout(() => { if (trk.muted) recoverMic("muted-start"); }, 700);
+      };
+      watchTrack(mic.getAudioTracks()[0]);
+      setTimeout(async () => {
+        if (fellRef.current || doneRef.current || !connRef.current) return;
+        const trk = connRef.current.mic && connRef.current.mic.getAudioTracks()[0];
+        const info = { speech: speechCount, muted: trk ? trk.muted : "-", state: trk ? trk.readyState : "-" };
+        try {
+          const st = await pc.getStats();
+          st.forEach((r) => {
+            if (r.type === "outbound-rtp" && r.kind === "audio") info.sent = r.bytesSent;
+            if (r.type === "media-source" && r.kind === "audio") info.level = Math.round((r.audioLevel || 0) * 1000) / 1000;
+          });
+        } catch {}
+        voiceDiag("mic " + JSON.stringify(info) + " " + JSON.stringify(diag));
+      }, 25000);
       conn.onClose = () => {
         if (!doneRef.current) fallback();
       };
@@ -1036,6 +1084,7 @@ function LiveVoiceOnboarding({ lang, onDone, onManual, onFallback }) {
           if (doneRef.current) setTimeout(goPreview, 400);
           else setState("listen");
         } else if (t === "input_audio_buffer.speech_started") {
+          speechCount++;
           if (!doneRef.current) setState("listen");
         } else if (t === "response.output_item.done" && ev.item && ev.item.type === "function_call") {
           let args = {};
