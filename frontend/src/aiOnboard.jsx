@@ -672,6 +672,7 @@ const API_BASE = import.meta.env.VITE_API_BASE_URL || "http://localhost:3001";
 const AsfitAudio = registerPlugin("AsfitAudio");
 const isIOSNative = () => {
   try {
+    if (import.meta.env.DEV && typeof window !== "undefined" && window.__forceIOSPath) return true; // nur zum Testen im Browser
     return Capacitor.getPlatform() === "ios";
   } catch {
     return false;
@@ -722,6 +723,26 @@ export function getDeviceLang() {
 }
 // Ticket schon während des Intros holen, damit die KI ohne Pause zu sprechen beginnt
 let rtPrewarm = null;
+// Fertige Begrüssung (Ton in der KI-Stimme) — auf dem iPhone sofort nach "Erlauben" abgespielt,
+// während sich die Live-Verbindung im Hintergrund aufbaut.
+let greetP = null;
+let curGreetEl = null;
+function prewarmGreeting(l2) {
+  if (greetP && greetP.l2 === l2) return;
+  const p = fetch(API_BASE + "/api/ai/greeting", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ lang: l2 }) })
+    .then((r) => (r.ok ? r.json() : null))
+    .then((j) => {
+      if (!j || !j.audio || !j.text) return null;
+      const bin = atob(j.audio);
+      const u8 = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+      return { text: String(j.text).slice(0, 300), url: URL.createObjectURL(new Blob([u8], { type: "audio/mpeg" })) };
+    })
+    .catch(() => null);
+  const entry = { l2, p, v: null };
+  greetP = entry;
+  p.then((v) => (entry.v = v));
+}
 let voiceDiagCount = 0;
 function voiceDiag(msg) {
   if (voiceDiagCount++ >= 4) return;
@@ -729,7 +750,7 @@ function voiceDiag(msg) {
     fetch(API_BASE + "/api/client-error", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ where: "voice", msg: String(msg).slice(0, 280), platform: Capacitor.getPlatform(), version: "voice4" }),
+      body: JSON.stringify({ where: "voice", msg: String(msg).slice(0, 280), platform: Capacitor.getPlatform(), version: "voice5" }),
     }).catch(() => {});
   } catch {}
 }
@@ -783,6 +804,7 @@ async function prewarmRealtimeInner() {
   const l2 = rtLang(await getDeviceLang());
   if (rtPrewarm && rtPrewarm.l2 === l2 && Date.now() - rtPrewarm.at < 7 * 60 * 1000) return;
   rtPrewarm = { l2, at: Date.now(), p: fetchTicket(l2) };
+  if (isIOSNative()) prewarmGreeting(l2);
   if (typeof RTCPeerConnection === "undefined" || isIOSNative()) return;
   // Nicht übernommene Vorab-Verbindungen nach 8 Minuten schliessen (z. B. wenn jemand das Formular wählt)
   const entry = { l2, at: Date.now(), p: buildConn(l2, rtPrewarm.p).catch(() => null) };
@@ -831,6 +853,12 @@ function LiveVoiceOnboarding({ lang, onDone, onManual, onFallback }) {
   const fellRef = useRef(false);
 
   const cleanup = () => {
+    if (curGreetEl) {
+      try {
+        curGreetEl.pause();
+      } catch {}
+      curGreetEl = null;
+    }
     const c = connRef.current;
     connRef.current = null;
     if (!c) return;
@@ -947,6 +975,35 @@ function LiveVoiceOnboarding({ lang, onDone, onManual, onFallback }) {
           diag.recap = (e && e.name) || "err";
         }
       }
+      let greetText = null;
+      let greetDone = false;
+      const g = iosPath && greetP && greetP.l2 === l2 ? greetP.v : null;
+      if (g) {
+        greetText = g.text;
+        const el = new Audio(g.url);
+        el.volume = 1;
+        curGreetEl = el;
+        // Während die Begrüssung läuft, sendet das Mikrofon Stille (die KI soll sich nicht selbst hören)
+        mic.getAudioTracks().forEach((t) => (t.enabled = false));
+        const greetEnd = () => {
+          if (greetDone) return;
+          greetDone = true;
+          const m = (connRef.current && connRef.current.mic) || mic;
+          m.getAudioTracks().forEach((t) => (t.enabled = true));
+          if (!fellRef.current && !doneRef.current) setState("listen");
+        };
+        el.onended = greetEnd;
+        el.onerror = greetEnd;
+        setTimeout(greetEnd, 12000);
+        setState("speak");
+        const pp = el.play();
+        if (pp && pp.then)
+          pp.then(() => (diag.clip = Date.now() - t0)).catch((e) => {
+            diag.clipErr = (e && e.name) || "err";
+            greetText = null;
+            greetEnd();
+          });
+      }
       let conn = iosPath ? await buildConn(l2, takeTicket(l2), mic).catch(() => null) : await connP;
       diag.pre = conn && conn.open ? 1 : 0;
       // Vorbereitete Verbindung nicht bereit (z. B. Netzwechsel)? Dann frisch aufbauen.
@@ -1007,10 +1064,17 @@ function LiveVoiceOnboarding({ lang, onDone, onManual, onFallback }) {
         diag.audio = Date.now() - t0;
         voiceDiag("ok " + JSON.stringify(diag));
       };
-      setState("speak");
-      try {
-        dc.send(JSON.stringify({ type: "response.create" }));
-      } catch {}
+      if (greetText) {
+        try {
+          dc.send(JSON.stringify({ type: "conversation.item.create", item: { type: "message", role: "system", content: [{ type: "input_text", text: "You have ALREADY greeted the user and asked your first question, saying exactly: \"" + greetText.replace(/"/g, "'") + "\". Do NOT greet again and do not repeat that question. Wait for the user's answer and continue the conversation from there." }] } }));
+        } catch {}
+        markHeard();
+      } else {
+        setState("speak");
+        try {
+          dc.send(JSON.stringify({ type: "response.create" }));
+        } catch {}
+      }
       let speechCount = 0;
       const sender = pc.getSenders().find((x) => x.track && x.track.kind === "audio") || (tr && tr.sender);
       const recoverMic = async (why) => {
