@@ -222,7 +222,7 @@ function ChoiceCard({ active, onClick, icon: Icon, glyph, img, tint, title, sub,
           <img src={img} alt="" style={{ width: 64, height: 64, objectFit: "contain", filter: "drop-shadow(0 4px 6px rgba(15,23,42,0.22))", transform: active ? "scale(1.12) rotate(-4deg)" : "none", transition: "transform 0.35s cubic-bezier(0.34,1.56,0.64,1)" }} />
         </div>
       ) : (
-      <div style={{ width: 48, height: 48, borderRadius: 16, background: tint, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, color: "#fff", fontSize: 24, fontWeight: 700 }}>
+      <div style={{ width: 56, height: 56, borderRadius: 18, background: tint, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, color: "#fff", fontSize: 24, fontWeight: 700 }}>
         {Icon ? <Icon size={22} color="#fff" strokeWidth={2.4} /> : glyph}
       </div>
       )}
@@ -435,9 +435,9 @@ export function SimpleOnboarding({ lang, onFinish, onLegal, computeKcalGoal, com
     body = (
       <>
         <Title sub={T.sexSub}>{T.sexTitle}</Title>
-        <ChoiceCard testid="female" active={sex === "female"} onClick={() => pick(setSex, "female")} glyph="♀" tint="linear-gradient(135deg,#F472B6,#DB2777)" title={T.female} />
-        <ChoiceCard testid="male" active={sex === "male"} onClick={() => pick(setSex, "male")} glyph="♂" tint="linear-gradient(135deg,#60A5FA,#2563EB)" title={T.male} />
-        <ChoiceCard testid="diverse" active={sex === "diverse"} onClick={() => pick(setSex, "diverse")} glyph="•" tint="linear-gradient(135deg,#A3A3A3,#737373)" title={T.diverse} />
+        <ChoiceCard testid="female" active={sex === "female"} onClick={() => pick(setSex, "female")} glyph={<span style={{ fontSize: 34, lineHeight: 1 }}>👩</span>} tint="#FDE7F1" title={T.female} />
+        <ChoiceCard testid="male" active={sex === "male"} onClick={() => pick(setSex, "male")} glyph={<span style={{ fontSize: 34, lineHeight: 1 }}>👨</span>} tint="#E4EEFF" title={T.male} />
+        <ChoiceCard testid="diverse" active={sex === "diverse"} onClick={() => pick(setSex, "diverse")} glyph={<span style={{ fontSize: 34, lineHeight: 1 }}>🧑</span>} tint="#EEF0F3" title={T.diverse} />
       </>
     );
   } else if (id === "year") {
