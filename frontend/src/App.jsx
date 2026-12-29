@@ -3956,20 +3956,20 @@ function AuthScreen({ t, compact = false, onDone, onSkip = null }) {
         {/* Fotowand: echte Fitness- und Ernährungsfotos (Unsplash, frei nutzbar), leicht schwebend */}
         <div aria-hidden="true" style={{ position: "relative", flex: "1 1 auto", minHeight: 300 }}>
           {[
-            { src: "/ob/dumbbells.webp", w: 210, h: 210, l: "-18%", t: "-4%", d: 0 },
-            { src: "/ob/shake.webp", w: 180, h: 240, l: "62%", t: "-6%", d: 0.5 },
-            { src: "/ob/fruit.webp", w: 170, h: 170, l: "30%", t: "-12%", d: 1.1 },
-            { src: "/ob/kettlebell.webp", w: 170, h: 226, l: "-20%", t: "40%", d: 0.8 },
-            { src: "/ob/barbell.webp", w: 210, h: 210, l: "64%", t: "36%", d: 0.3 },
-            { src: "/ob/berries.webp", w: 210, h: 160, l: "4%", t: "74%", d: 1.4 },
-            { src: "/ob/gymset.webp", w: 180, h: 180, l: "58%", t: "70%", d: 1.7 },
+            { src: "/ob/dumbbells.webp", w: 190, l: "-12%", t: "5%", r: "-12deg", d: 0 },
+            { src: "/ob/apple.webp", w: 86, l: "43%", t: "2%", r: "8deg", d: 1.1 },
+            { src: "/ob/shake.webp", w: 118, l: "73%", t: "-1%", r: "6deg", d: 0.5 },
+            { src: "/ob/kettlebell.webp", w: 122, l: "-7%", t: "37%", r: "-6deg", d: 0.8 },
+            { src: "/ob/barbell.webp", w: 196, l: "63%", t: "40%", r: "14deg", d: 0.3 },
+            { src: "/ob/fruit.webp", w: 150, l: "5%", t: "73%", r: "-8deg", d: 1.4 },
+            { src: "/ob/berries.webp", w: 138, l: "60%", t: "74%", r: "7deg", d: 1.7 },
           ].map((p, i) => (
             <img
               key={i}
               data-auth-tile
               src={p.src}
               alt=""
-              style={{ position: "absolute", left: p.l, top: p.t, width: p.w, height: p.h, objectFit: "cover", "--r": "0deg", WebkitMaskImage: "radial-gradient(closest-side, #000 55%, transparent 100%)", maskImage: "radial-gradient(closest-side, #000 55%, transparent 100%)", animation: `authIn 0.7s cubic-bezier(0.16,1,0.3,1) ${0.06 * i}s both, authFloat 8s ease-in-out ${p.d}s infinite` }}
+              style={{ position: "absolute", left: p.l, top: p.t, width: p.w, height: "auto", "--r": p.r, transform: `rotate(${p.r})`, filter: "drop-shadow(0 16px 20px rgba(15,23,42,0.20))", animation: `authIn 0.7s cubic-bezier(0.16,1,0.3,1) ${0.07 * i}s both, authFloat 7s ease-in-out ${p.d}s infinite` }}
             />
           ))}
           <div style={{ position: "absolute", left: "50%", top: "48%", transform: "translate(-50%,-50%)" }}>
