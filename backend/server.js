@@ -631,6 +631,69 @@ function realtimeInstructions(language, canSwitch = true) {
   );
 }
 
+// Fertige Begrüssung (Text + Ton in der Stimme der Sprach-KI) je Sprache. Die App holt sie während
+// des Intros und spielt sie nach der Mikrofon-Freigabe SOFORT ab, während sich die Live-Verbindung
+// im Hintergrund aufbaut (auf dem iPhone dauert das sonst ~2-3 Sekunden Stille).
+const GREETING_EN = "Hi, welcome to ASFIT! I'm your personal companion. What do you want to achieve with your body?";
+const GREETING_FIXED = { en: GREETING_EN, de: "Hallo, willkommen bei ASFIT! Ich bin dein persönlicher Begleiter. Was möchtest du mit deinem Körper erreichen?" };
+const greetCache = new Map(); // l2 -> Promise<{ text, audio }>
+const greetHits = new Map();
+async function buildGreeting(l2, language) {
+  let text = GREETING_FIXED[l2];
+  if (!text) {
+    const r = await fetch(OPENAI_API_BASE + "/v1/chat/completions", {
+      method: "POST",
+      headers: { authorization: "Bearer " + OPENAI_API_KEY, "content-type": "application/json" },
+      body: JSON.stringify({
+        model: "gpt-4o-mini",
+        temperature: 0.2,
+        messages: [
+          { role: "system", content: "Translate the user's text into " + language + ". Keep it warm, natural and spoken, informal you-form. Keep the brand name ASFIT unchanged. Reply with the translation only." },
+          { role: "user", content: GREETING_EN },
+        ],
+      }),
+    });
+    if (!r.ok) throw new Error("translate " + r.status);
+    const j = await r.json();
+    text = String(j.choices?.[0]?.message?.content || "").trim().replace(/^["'„“]+|["'“”]+$/g, "");
+    if (!text) throw new Error("translate empty");
+  }
+  let audio = null;
+  for (const voice of [REALTIME_VOICE, "ash"]) {
+    const r = await fetch(OPENAI_API_BASE + "/v1/audio/speech", {
+      method: "POST",
+      headers: { authorization: "Bearer " + OPENAI_API_KEY, "content-type": "application/json" },
+      body: JSON.stringify({ model: "gpt-4o-mini-tts", voice, input: text, response_format: "mp3", instructions: "Warm, friendly, upbeat personal fitness coach greeting a new member. Natural, relaxed pace, smile in the voice." }),
+    });
+    if (r.ok) {
+      audio = Buffer.from(await r.arrayBuffer()).toString("base64");
+      break;
+    }
+  }
+  if (!audio) throw new Error("tts failed");
+  return { text, audio };
+}
+app.post("/api/ai/greeting", async (req, res) => {
+  if (!OPENAI_API_KEY || process.env.REALTIME_DISABLED === "1" || openaiHealth.down) return res.status(503).json({ error: "disabled" });
+  if (isRateLimited(greetHits, req.ip, 30)) return res.status(429).json({ error: "rate_limited" });
+  if (greetHits.size > 5000) greetHits.clear();
+  const l2 = String(req.body?.lang || "en").slice(0, 2).toLowerCase();
+  const key = REALTIME_LANGS[l2] ? l2 : "en";
+  const language = REALTIME_LANGS[key] || "English";
+  let p = greetCache.get(key);
+  if (!p) {
+    p = buildGreeting(key, language);
+    greetCache.set(key, p);
+    p.catch(() => greetCache.delete(key));
+  }
+  try {
+    res.json(await p);
+  } catch (e) {
+    console.log("[greeting] Fehler", key, String(e && e.message).slice(0, 120));
+    res.status(502).json({ error: "greeting_failed" });
+  }
+});
+
 app.post("/api/ai/realtime-session", async (req, res) => {
   if (!OPENAI_API_KEY) return res.status(503).json({ error: "not_configured" });
   // Not-Schalter (von Hand oder automatisch, wenn OpenAI kein Guthaben mehr hat): 503 -> die App nimmt das Clip-Onboarding
