@@ -3946,14 +3946,44 @@ function AuthScreen({ t, compact = false, onDone, onSkip = null }) {
   // Welcome: Logo + Slogan, "Konto erstellen" / "Anmelden", prominenter Trial-Hinweis
   if (mode === "welcome") {
     return (
-      <div data-auth-welcome style={{ display: "flex", flexDirection: "column", height: "100%", padding: "0 24px 32px", justifyContent: "center" }}>
-        <div style={{ textAlign: "center", marginBottom: 28 }}>
-          <img src="/icon-192.png" alt="ASFIT" style={{ width: 92, height: 92, borderRadius: 26, display: "block", margin: "0 auto 20px", boxShadow: "0 12px 32px rgba(0,0,0,0.35)" }} />
+      <div data-auth-welcome style={{ position: "relative", display: "flex", flexDirection: "column", height: "100%", overflow: "hidden" }}>
+        <style>{`
+          @keyframes authFloat { 0%,100% { transform: translateY(0) rotate(var(--r)); } 50% { transform: translateY(-9px) rotate(var(--r)); } }
+          @keyframes authIn { from { opacity: 0; transform: translateY(16px) scale(0.96) rotate(var(--r)); } to { opacity: 1; transform: translateY(0) scale(1) rotate(var(--r)); } }
+          @keyframes authPop { 0% { transform: scale(0.7); opacity: 0; } 60% { transform: scale(1.06); opacity: 1; } 100% { transform: scale(1); } }
+          @media (prefers-reduced-motion: reduce) { [data-auth-tile] { animation: none !important; } }
+        `}</style>
+        {/* Fotowand: echte Fitness- und Ernährungsfotos (Unsplash, frei nutzbar), leicht schwebend */}
+        <div aria-hidden="true" style={{ position: "relative", flex: "1 1 auto", minHeight: 300 }}>
+          {[
+            { src: "/ob/dumbbells.webp", w: 210, h: 210, l: "-18%", t: "-4%", d: 0 },
+            { src: "/ob/shake.webp", w: 180, h: 240, l: "62%", t: "-6%", d: 0.5 },
+            { src: "/ob/fruit.webp", w: 170, h: 170, l: "30%", t: "-12%", d: 1.1 },
+            { src: "/ob/kettlebell.webp", w: 170, h: 226, l: "-20%", t: "40%", d: 0.8 },
+            { src: "/ob/barbell.webp", w: 210, h: 210, l: "64%", t: "36%", d: 0.3 },
+            { src: "/ob/berries.webp", w: 210, h: 160, l: "4%", t: "74%", d: 1.4 },
+            { src: "/ob/gymset.webp", w: 180, h: 180, l: "58%", t: "70%", d: 1.7 },
+          ].map((p, i) => (
+            <img
+              key={i}
+              data-auth-tile
+              src={p.src}
+              alt=""
+              style={{ position: "absolute", left: p.l, top: p.t, width: p.w, height: p.h, objectFit: "cover", "--r": "0deg", WebkitMaskImage: "radial-gradient(closest-side, #000 55%, transparent 100%)", maskImage: "radial-gradient(closest-side, #000 55%, transparent 100%)", animation: `authIn 0.7s cubic-bezier(0.16,1,0.3,1) ${0.06 * i}s both, authFloat 8s ease-in-out ${p.d}s infinite` }}
+            />
+          ))}
+          <div style={{ position: "absolute", left: "50%", top: "48%", transform: "translate(-50%,-50%)" }}>
+            <img src="/icon-192.png" alt="ASFIT" style={{ width: 96, height: 96, borderRadius: 28, display: "block", border: "5px solid #fff", boxShadow: "0 18px 40px rgba(37,99,235,0.35)", animation: "authPop 0.7s cubic-bezier(0.16,1,0.3,1) both" }} />
+          </div>
+        </div>
+        <div style={{ padding: "0 24px 32px" }}>
+        <div style={{ textAlign: "center", marginBottom: 22 }}>
           <h1 style={{ fontFamily: "var(--f-display)", fontSize: 30, fontWeight: 800, color: COLORS.text, margin: 0, letterSpacing: 1 }}>ASFIT</h1>
           <p style={{ fontFamily: "var(--f-text)", fontSize: 14, color: COLORS.dim, margin: "10px 0 0", lineHeight: 1.5 }}>{t.authSlogan}</p>
         </div>
         <div data-auth-trial style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 8, background: COLORS.goldSoft, border: "1px solid " + COLORS.gold, borderRadius: 999, padding: "10px 16px", margin: "0 auto 24px", maxWidth: 320 }}>
-          <Star size={14} color={COLORS.gold} />
+          {/* ASFIT-Figur ohne Hintergrund, blau eingefärbt */}
+          <span aria-hidden="true" style={{ width: 28, height: 28, margin: "-6px 0", flexShrink: 0, background: COLORS.gold, filter: "drop-shadow(0 0 0.4px var(--c-gold)) drop-shadow(0 0 0.4px var(--c-gold))", WebkitMaskImage: "url(/intro-figure.png)", maskImage: "url(/intro-figure.png)", WebkitMaskSize: "contain", maskSize: "contain", WebkitMaskRepeat: "no-repeat", maskRepeat: "no-repeat", WebkitMaskPosition: "center", maskPosition: "center" }} />
           <span style={{ fontFamily: "var(--f-display)", fontSize: 13, fontWeight: 700, color: COLORS.gold }}>{t.authTrialBadge}</span>
         </div>
         <button
@@ -3975,6 +4005,7 @@ function AuthScreen({ t, compact = false, onDone, onSkip = null }) {
             {t.authSkip}
           </div>
         )}
+        </div>
       </div>
     );
   }
