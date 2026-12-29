@@ -15514,7 +15514,7 @@ export default function AsmarFitApp() {
     }
   }, []);
   useEffect(() => {
-    if (!onboarded && introOn && !introDone) prewarmRealtime();
+    if (!onboarded) prewarmRealtime(); // Ticket für die Sprach-KI sofort beim Start holen (auch ohne Intro), damit sie ohne Wartezeit spricht
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const finishIntro = () => {
     try {

@@ -42,15 +42,40 @@ public class AsfitAudioPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "stopVoiceChat", returnType: CAPPluginReturnPromise),
     ]
 
-    @objc func startVoiceChat(_ call: CAPPluginCall) {
+    private var routeObserver: NSObjectProtocol?
+    private var voiceActive = false
+
+    // Ton immer über den Lautsprecher (laut), ausser Kopfhörer/Bluetooth sind verbunden
+    private func forceSpeakerIfNeeded() {
         let session = AVAudioSession.sharedInstance()
-        do {
+        let outputs = session.currentRoute.outputs.map { $0.portType }
+        if outputs.contains(.builtInReceiver) || outputs.isEmpty {
+            try? session.overrideOutputAudioPort(.speaker)
+        }
+    }
+
+    private func applyVoiceSession() throws {
+        let session = AVAudioSession.sharedInstance()
+        // Bereits richtig eingestellt (z. B. von der WebView beim Mikrofonstart)? Dann nur den Lautsprecher sichern.
+        if session.category != .playAndRecord || session.mode != .voiceChat || !session.categoryOptions.contains(.defaultToSpeaker) {
             try session.setCategory(.playAndRecord, mode: .voiceChat, options: [.defaultToSpeaker, .allowBluetooth, .allowBluetoothA2DP])
-            try session.setActive(true)
-            // Ohne Kopfhörer: sicher über den Lautsprecher
-            let outputs = session.currentRoute.outputs.map { $0.portType }
-            if outputs.contains(.builtInReceiver) {
-                try session.overrideOutputAudioPort(.speaker)
+        }
+        try session.setActive(true)
+        forceSpeakerIfNeeded()
+    }
+
+    @objc func startVoiceChat(_ call: CAPPluginCall) {
+        voiceActive = true
+        do {
+            try applyVoiceSession()
+            // Die WebView stellt die Audio-Sitzung beim Start von Mikrofon und Wiedergabe teils selbst um
+            // (dann leise über die Hörmuschel). Jede Routenänderung während des Gesprächs wird darum geprüft
+            // und der Ton wieder auf den Lautsprecher gelegt.
+            if routeObserver == nil {
+                routeObserver = NotificationCenter.default.addObserver(forName: AVAudioSession.routeChangeNotification, object: nil, queue: .main) { [weak self] _ in
+                    guard let self = self, self.voiceActive else { return }
+                    self.forceSpeakerIfNeeded()
+                }
             }
             call.resolve(["ok": true])
         } catch {
@@ -59,6 +84,11 @@ public class AsfitAudioPlugin: CAPPlugin, CAPBridgedPlugin {
     }
 
     @objc func stopVoiceChat(_ call: CAPPluginCall) {
+        voiceActive = false
+        if let o = routeObserver {
+            NotificationCenter.default.removeObserver(o)
+            routeObserver = nil
+        }
         let session = AVAudioSession.sharedInstance()
         do {
             try session.overrideOutputAudioPort(.none)

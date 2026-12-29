@@ -722,15 +722,79 @@ export function getDeviceLang() {
 }
 // Ticket schon während des Intros holen, damit die KI ohne Pause zu sprechen beginnt
 let rtPrewarm = null;
-export async function prewarmRealtime() {
-  const l2 = rtLang(await getDeviceLang());
-  if (rtPrewarm && rtPrewarm.l2 === l2 && Date.now() - rtPrewarm.at < 40000) return;
-  rtPrewarm = { l2, at: Date.now(), p: fetchTicket(l2) };
+// Komplette Verbindung zur KI (Ticket + WebRTC + Datenkanal) schon beim App-Start aufbauen.
+// Das dauert einige Sekunden — so ist sie fertig, wenn der Gesprächs-Bildschirm erscheint, und die KI
+// kann innerhalb von etwa einer Sekunde sprechen. Die Mikrofon-Spur wird später eingesetzt (replaceTrack).
+let rtConn = null;
+async function buildConn(l2, ticketP) {
+  const ticket = await ticketP;
+  if (!ticket || !ticket.client_secret) return null;
+  const pc = new RTCPeerConnection();
+  const conn = { pc, ticket, open: false, queue: [], stream: null, onOpen: null, onMessage: null, onTrack: null, onClose: null };
+  pc.ontrack = (e) => {
+    conn.stream = e.streams[0];
+    if (conn.onTrack) conn.onTrack(e.streams[0]);
+  };
+  conn.tr = pc.addTransceiver("audio", { direction: "sendrecv" });
+  const dc = pc.createDataChannel("oai-events");
+  conn.dc = dc;
+  dc.onopen = () => {
+    conn.open = true;
+    if (conn.onOpen) conn.onOpen();
+  };
+  dc.onmessage = (m) => (conn.onMessage ? conn.onMessage(m) : conn.queue.push(m));
+  dc.onclose = () => conn.onClose && conn.onClose();
+  const offer = await pc.createOffer();
+  await pc.setLocalDescription(offer);
+  const aRes = await fetch("https://api.openai.com/v1/realtime/calls?model=" + encodeURIComponent(ticket.model), {
+    method: "POST",
+    headers: { authorization: "Bearer " + ticket.client_secret, "content-type": "application/sdp" },
+    body: offer.sdp,
+  });
+  if (!aRes.ok) {
+    try { pc.close(); } catch {}
+    return null;
+  }
+  await pc.setRemoteDescription({ type: "answer", sdp: await aRes.text() });
+  return conn;
 }
+// Läuft das Vorbereiten noch (Gerätesprache wird gelesen), wartet der Gesprächs-Bildschirm darauf,
+// statt eine zweite Verbindung zu starten.
+let rtPrewarmRun = null;
+export function prewarmRealtime() {
+  rtPrewarmRun = prewarmRealtimeInner().catch(() => {});
+  return rtPrewarmRun;
+}
+async function prewarmRealtimeInner() {
+  const l2 = rtLang(await getDeviceLang());
+  if (rtPrewarm && rtPrewarm.l2 === l2 && Date.now() - rtPrewarm.at < 7 * 60 * 1000) return;
+  rtPrewarm = { l2, at: Date.now(), p: fetchTicket(l2) };
+  if (typeof RTCPeerConnection === "undefined") return;
+  // Nicht übernommene Vorab-Verbindungen nach 8 Minuten schliessen (z. B. wenn jemand das Formular wählt)
+  const entry = { l2, at: Date.now(), p: buildConn(l2, rtPrewarm.p).catch(() => null) };
+  rtConn = entry;
+  setTimeout(() => {
+    if (rtConn === entry) {
+      rtConn = null;
+      entry.p.then((c) => c && c.pc.close()).catch(() => {});
+    }
+  }, 8 * 60 * 1000);
+}
+const takeConn = async (l2) => {
+  if (rtPrewarmRun) await rtPrewarmRun;
+  const w = rtConn;
+  rtConn = null;
+  if (w && w.l2 === l2 && Date.now() - w.at < 8 * 60 * 1000) {
+    rtPrewarm = null; // das Ticket steckt schon in dieser Verbindung
+    return w.p.then((c) => (c && c.pc.connectionState !== "closed" && c.pc.connectionState !== "failed" ? c : buildConn(l2, takeTicket(l2)).catch(() => null)));
+  }
+  if (w) w.p.then((c) => c && c.pc.close()).catch(() => {});
+  return buildConn(l2, takeTicket(l2)).catch(() => null);
+};
 const takeTicket = (l2) => {
   const w = rtPrewarm;
   rtPrewarm = null;
-  if (w && w.l2 === l2 && Date.now() - w.at < 45000) return w.p.then((t) => t || fetchTicket(l2));
+  if (w && w.l2 === l2 && Date.now() - w.at < 8 * 60 * 1000) return w.p.then((t) => t || fetchTicket(l2));
   return fetchTicket(l2);
 };
 
@@ -823,49 +887,73 @@ function LiveVoiceOnboarding({ lang, onDone, onManual, onFallback }) {
       // Ticket längst geholt — die KI spricht direkt danach los.
       // (Echo-Entfernung ist entscheidend: ohne sie hört die KI ihre eigene
       // Stimme aus dem Lautsprecher und fühlt sich ständig unterbrochen.)
-      const [ticket, mic] = await Promise.all([
-        takeTicket(l2),
-        navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }),
-      ]);
-      if (!ticket || fellRef.current) {
-        mic.getTracks().forEach((t) => t.stop());
+      // SCHNELLSTART: Die Verbindung zur KI steht meist schon (vorab beim App-Start aufgebaut).
+      // Die KI begrüsst sofort, sobald dieser Bildschirm da ist — die Mikrofon-Anfrage läuft parallel,
+      // die Mikrofon-Spur wird nach "Erlauben" ohne neue Verhandlung eingesetzt (replaceTrack).
+      const micP = navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+      micP.catch(() => {});
+      const conn = await takeConn(l2);
+      if (!conn || fellRef.current) {
+        micP.then((m) => m.getTracks().forEach((t) => t.stop())).catch(() => {});
+        if (conn) try { conn.pc.close(); } catch {}
         if (!fellRef.current) fallback();
         return;
       }
-      // iPhone: Echo-Unterdrückung und Lautsprecher einschalten, bevor die KI spricht
-      if (hasVoiceMode()) {
-        try {
-          await AsfitAudio.startVoiceChat();
-        } catch {}
-      }
-      const { client_secret, model, instructionsTemplate } = ticket;
-      const pc = new RTCPeerConnection();
+      const { pc, dc, tr } = conn;
+      const { instructionsTemplate } = conn.ticket;
       const audioEl = new Audio();
       audioEl.autoplay = true;
-      pc.ontrack = (e) => {
-        audioEl.srcObject = e.streams[0];
+      // iPhone: Lautsprecher sichern — die WebView stellt den Ton beim Start der Wiedergabe sonst teils auf die leise Hörmuschel
+      const loudSpeaker = () => { if (hasVoiceMode()) AsfitAudio.startVoiceChat().catch(() => {}); };
+      const playStream = (stream) => {
+        audioEl.srcObject = stream;
+        audioEl.volume = 1;
         const p = audioEl.play();
         // Sollte der Browser die Wiedergabe doch sperren, wartet der Orb auf einen Tipp
-        if (p && p.catch) p.catch(() => setNeedsTap(true));
+        if (p && p.then) p.then(loudSpeaker).catch(() => setNeedsTap(true));
       };
-      mic.getTracks().forEach((t) => pc.addTrack(t, mic));
-      const dc = pc.createDataChannel("oai-events");
-      connRef.current = { pc, dc, mic, audioEl };
-      // Kommt die Verbindung nicht zustande, übernimmt das Clip-Onboarding
-      const guard = setTimeout(() => {
-        if (!fellRef.current && dc.readyState !== "open") fallback();
-      }, 12000);
-      dc.onopen = () => {
-        clearTimeout(guard);
+      conn.onTrack = playStream;
+      if (conn.stream) playStream(conn.stream);
+      connRef.current = { pc, dc, mic: null, audioEl };
+      let greeted = false;
+      const greet = () => {
+        if (greeted || fellRef.current) return;
+        greeted = true;
         setState("speak");
         try {
           dc.send(JSON.stringify({ type: "response.create" }));
         } catch {}
       };
-      dc.onclose = () => {
+      micP
+        .then(async (mic) => {
+          if (fellRef.current || !connRef.current) {
+            mic.getTracks().forEach((t) => t.stop());
+            return;
+          }
+          connRef.current.mic = mic;
+          await tr.sender.replaceTrack(mic.getAudioTracks()[0]);
+          // iPhone: Echo-Unterdrückung und Lautsprecher einschalten (das Mikrofon stellt die Audio-Sitzung um)
+          loudSpeaker();
+        })
+        .catch(() => {
+          if (!fellRef.current) fallback();
+        });
+      // Kommt die Verbindung nicht zustande, übernimmt das Clip-Onboarding
+      const guard = setTimeout(() => {
+        if (!fellRef.current && dc.readyState !== "open") fallback();
+      }, 12000);
+      conn.onOpen = () => {
+        clearTimeout(guard);
+        greet();
+      };
+      if (conn.open) {
+        clearTimeout(guard);
+        greet();
+      }
+      conn.onClose = () => {
         if (!doneRef.current) fallback();
       };
-      dc.onmessage = (m) => {
+      conn.onMessage = (m) => {
         let ev;
         try {
           ev = JSON.parse(m.data);
@@ -892,7 +980,7 @@ function LiveVoiceOnboarding({ lang, onDone, onManual, onFallback }) {
             dc.send(JSON.stringify({ type: "response.create" }));
           } catch {}
         }
-        if (t === "output_audio_buffer.started") setState("speak");
+        if (t === "output_audio_buffer.started") { setState("speak"); loudSpeaker(); }
         else if (t === "output_audio_buffer.stopped" || t === "output_audio_buffer.cleared") {
           if (doneRef.current) setTimeout(goPreview, 400);
           else setState("listen");
@@ -932,18 +1020,10 @@ function LiveVoiceOnboarding({ lang, onDone, onManual, onFallback }) {
           }
         }
       };
+      conn.queue.splice(0).forEach((m) => conn.onMessage(m));
       pc.onconnectionstatechange = () => {
         if ((pc.connectionState === "failed" || pc.connectionState === "disconnected") && !doneRef.current) fallback();
       };
-      const offer = await pc.createOffer();
-      await pc.setLocalDescription(offer);
-      const aRes = await fetch("https://api.openai.com/v1/realtime/calls?model=" + encodeURIComponent(model), {
-        method: "POST",
-        headers: { authorization: "Bearer " + client_secret, "content-type": "application/sdp" },
-        body: offer.sdp,
-      });
-      if (!aRes.ok) return fallback();
-      await pc.setRemoteDescription({ type: "answer", sdp: await aRes.text() });
     } catch {
       fallback();
     }
