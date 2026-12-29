@@ -208,7 +208,7 @@ function Wheel({ values, value, onChange, unit, testid }) {
   );
 }
 
-function ChoiceCard({ active, onClick, icon: Icon, glyph, tint, title, sub, testid }) {
+function ChoiceCard({ active, onClick, icon: Icon, glyph, img, tint, title, sub, testid }) {
   return (
     <div
       data-ob-choice={testid}
@@ -216,9 +216,16 @@ function ChoiceCard({ active, onClick, icon: Icon, glyph, tint, title, sub, test
       onClick={onClick}
       style={{ display: "flex", alignItems: "center", gap: 14, padding: "14px 16px", borderRadius: 20, marginBottom: 12, cursor: "pointer", background: active ? "var(--c-goldSoft)" : "var(--c-surface)", border: `2px solid ${active ? "var(--c-gold)" : "transparent"}`, boxShadow: active ? "none" : "0 1px 2px rgba(15,23,42,0.05)" }}
     >
+      {img ? (
+        // Echtes, freigestelltes Foto statt Symbol
+        <div style={{ width: 56, height: 56, borderRadius: 18, background: tint, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, overflow: "visible" }}>
+          <img src={img} alt="" style={{ width: 64, height: 64, objectFit: "contain", filter: "drop-shadow(0 4px 6px rgba(15,23,42,0.22))", transform: active ? "scale(1.12) rotate(-4deg)" : "none", transition: "transform 0.35s cubic-bezier(0.34,1.56,0.64,1)" }} />
+        </div>
+      ) : (
       <div style={{ width: 48, height: 48, borderRadius: 16, background: tint, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, color: "#fff", fontSize: 24, fontWeight: 700 }}>
         {Icon ? <Icon size={22} color="#fff" strokeWidth={2.4} /> : glyph}
       </div>
+      )}
       <div style={{ flex: 1, minWidth: 0 }}>
         <div style={{ fontFamily: "var(--f-display)", fontSize: 16, fontWeight: 700, color: "var(--c-text)" }}>{title}</div>
         {sub && <div style={{ fontFamily: "var(--f-text)", fontSize: 13, color: "var(--c-dim)", marginTop: 2 }}>{sub}</div>}
@@ -418,10 +425,10 @@ export function SimpleOnboarding({ lang, onFinish, onLegal, computeKcalGoal, com
     body = (
       <>
         <Title sub={T.goalSub}>{T.goalTitle}</Title>
-        <ChoiceCard testid="cut" active={goal === "cut"} onClick={() => pick(setGoal, "cut")} icon={TrendingDown} tint="linear-gradient(135deg,#FF8A5B,#F4511E)" title={T.gCut} sub={T.gCutSub} />
-        <ChoiceCard testid="maintain" active={goal === "maintain"} onClick={() => pick(setGoal, "maintain")} icon={Equal} tint="linear-gradient(135deg,#34D399,#059669)" title={T.gMaintain} sub={T.gMaintainSub} />
-        <ChoiceCard testid="gain" active={goal === "gain"} onClick={() => pick(setGoal, "gain")} icon={TrendingUp} tint="linear-gradient(135deg,#FBBF24,#F59E0B)" title={T.gGain} sub={T.gGainSub} />
-        <ChoiceCard testid="bulk" active={goal === "bulk"} onClick={() => pick(setGoal, "bulk")} icon={Dumbbell} tint="linear-gradient(135deg,#60A5FA,#2563EB)" title={T.gBulk} sub={T.gBulkSub} />
+        <ChoiceCard testid="cut" active={goal === "cut"} onClick={() => pick(setGoal, "cut")} img="/ob/apple.webp" tint="#FFEDE6" title={T.gCut} sub={T.gCutSub} />
+        <ChoiceCard testid="maintain" active={goal === "maintain"} onClick={() => pick(setGoal, "maintain")} img="/ob/fruit.webp" tint="#E3F8EF" title={T.gMaintain} sub={T.gMaintainSub} />
+        <ChoiceCard testid="gain" active={goal === "gain"} onClick={() => pick(setGoal, "gain")} img="/ob/chicken.webp" tint="#FFF4D9" title={T.gGain} sub={T.gGainSub} />
+        <ChoiceCard testid="bulk" active={goal === "bulk"} onClick={() => pick(setGoal, "bulk")} img="/ob/dumbbells.webp" tint="#E4EEFF" title={T.gBulk} sub={T.gBulkSub} />
       </>
     );
   } else if (id === "sex") {
