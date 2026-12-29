@@ -128,6 +128,8 @@ const CSS = `
 @keyframes obIn { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
 @keyframes obInBack { from { opacity: 0; transform: translateY(-14px); } to { opacity: 1; transform: none; } }
 @keyframes obFloat { 0%,100% { transform: translateY(0) rotate(var(--r, 0deg)); } 50% { transform: translateY(-10px) rotate(var(--r, 0deg)); } }
+@keyframes obFly { from { opacity: 0; transform: translate(var(--fx, 0px), 40px) scale(0.7) rotate(var(--r, 0deg)); } to { opacity: 1; transform: rotate(var(--r, 0deg)); } }
+@keyframes obSway { 0%,100% { transform: translate(0,0) rotate(var(--r, 0deg)); } 33% { transform: translate(5px,-12px) rotate(calc(var(--r, 0deg) + 4deg)); } 66% { transform: translate(-4px,-5px) rotate(calc(var(--r, 0deg) - 3deg)); } }
 @keyframes obPop { 0% { transform: scale(0.6); opacity: 0; } 60% { transform: scale(1.08); opacity: 1; } 100% { transform: scale(1); } }
 @keyframes obSpin { to { transform: rotate(360deg); } }
 [data-ob2] .ob-in { animation: obIn 0.42s cubic-bezier(0.16, 1, 0.3, 1) both; }
@@ -369,12 +371,15 @@ export function SimpleOnboarding({ lang, onFinish, onLegal, computeKcalGoal, com
 
   let body = null;
   if (id === "welcome") {
+    // Essen und Training gemischt, fliegen von den Seiten herein und schweben dann
     const bowls = [
-      { src: "/ob/poke.webp", s: 150, x: "-14%", y: "2%", r: "-8deg", d: "0s" },
-      { src: "/ob/salmon.webp", s: 128, x: "70%", y: "-2%", r: "10deg", d: "0.8s" },
-      { src: "/ob/smoothie.webp", s: 112, x: "-10%", y: "50%", r: "6deg", d: "1.6s" },
-      { src: "/ob/chicken.webp", s: 132, x: "72%", y: "62%", r: "-6deg", d: "0.4s" },
-      { src: "/ob/tofu.webp", s: 92, x: "30%", y: "76%", r: "12deg", d: "1.2s" },
+      { src: "/ob/poke.webp", s: 140, x: "-12%", y: "0%", r: "-8deg", d: 0, fx: "-120px" },
+      { src: "/ob/dumbbells.webp", s: 150, x: "60%", y: "6%", r: "-14deg", d: 0.12, fx: "120px" },
+      { src: "/ob/apple.webp", s: 70, x: "38%", y: "2%", r: "10deg", d: 0.24, fx: "0px" },
+      { src: "/ob/kettlebell.webp", s: 100, x: "-8%", y: "44%", r: "6deg", d: 0.36, fx: "-120px" },
+      { src: "/ob/salmon.webp", s: 122, x: "72%", y: "40%", r: "10deg", d: 0.48, fx: "120px" },
+      { src: "/ob/shake.webp", s: 86, x: "12%", y: "72%", r: "-6deg", d: 0.6, fx: "-120px" },
+      { src: "/ob/chicken.webp", s: 128, x: "60%", y: "72%", r: "-6deg", d: 0.72, fx: "120px" },
     ];
     body = (
       <div style={{ display: "flex", flexDirection: "column", height: "100%" }}>
@@ -396,7 +401,7 @@ export function SimpleOnboarding({ lang, onFinish, onLegal, computeKcalGoal, com
               src={b.src}
               alt=""
               className="ob-float"
-              style={{ position: "absolute", left: b.x, top: b.y, width: b.s, height: b.s, objectFit: "contain", "--r": b.r, transform: `rotate(${b.r})`, animation: `obFloat 6s ease-in-out ${b.d} infinite`, filter: "drop-shadow(0 14px 22px rgba(15,23,42,0.18))" }}
+              style={{ position: "absolute", left: b.x, top: b.y, width: b.s, height: "auto", "--r": b.r, "--fx": b.fx, transform: `rotate(${b.r})`, animation: `obFly 0.9s cubic-bezier(0.16,1,0.3,1) ${b.d}s both, obSway ${6 + (b.d * 10) % 3}s ease-in-out ${0.9 + b.d}s infinite`, filter: "drop-shadow(0 14px 22px rgba(15,23,42,0.18))" }}
             />
           ))}
           <div style={{ position: "absolute", left: "50%", top: "44%", transform: "translate(-50%,-50%)" }}>
