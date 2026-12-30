@@ -231,6 +231,21 @@ function offKcal(n) {
   if ([p, c, f].every((x) => Number.isFinite(x) && x >= 0) && p + c + f > 0) return Math.round(4 * p + 4 * c + 9 * f);
   return 0;
 }
+// Die Suche von Open Food Facts liefert keine fertige Bildadresse mehr, nur die Bilddaten ("images.selected.front").
+// Daraus wird die Adresse des Vorderseiten-Fotos (200 px) gebaut, wie Open Food Facts sie selbst verwendet.
+function offFrontImage(product) {
+  const code = String(product.code || "").replace(/\D/g, "");
+  const front = product.images && product.images.selected && product.images.selected.front;
+  if (!code || !front) return null;
+  const langs = Object.keys(front);
+  if (!langs.length) return null;
+  const lc = [product.lang, "en", "de", "fr", "it"].find((l) => l && front[l]) || langs[0];
+  const rev = front[lc] && front[lc].rev;
+  if (!rev || !/^[a-z]{2,3}$/.test(lc)) return null;
+  const c = code.length > 8 ? code.padStart(13, "0") : code;
+  const path = c.length > 8 ? c.slice(0, 3) + "/" + c.slice(3, 6) + "/" + c.slice(6, 9) + "/" + c.slice(9) : c;
+  return "https://images.openfoodfacts.org/images/products/" + path + "/front_" + lc + "." + rev + ".200.jpg";
+}
 function normalizeOffProduct(product) {
   const n = product.nutriments || {};
   return {
@@ -239,7 +254,7 @@ function normalizeOffProduct(product) {
     name: decodeEntities(product.product_name || product.generic_name || "Unknown product"),
     // `brands` is a comma string on the barcode API but an array on the search API.
     brand: cleanBrand(product.brands),
-    imageUrl: product.image_front_small_url || product.image_url || null,
+    imageUrl: product.image_front_small_url || product.image_url || offFrontImage(product),
     per100: {
       kcal: offKcal(n),
       protein: Math.round((n["proteins_100g"] ?? 0) * 10) / 10,
@@ -338,7 +353,7 @@ async function offSearchOnce(query, lang, filterTag, rankQuery = query) {
     url.searchParams.set("page_size", "50");
     url.searchParams.set(
       "fields",
-      "code,product_name,generic_name,brands,nutriments,categories_tags,categories,nutrition_grades,image_front_small_url,image_url"
+      "code,product_name,generic_name,brands,nutriments,categories_tags,categories,nutrition_grades,image_front_small_url,image_url,images,lang"
     );
 
     const r = await fetch(url, { headers: { "User-Agent": OFF_USER_AGENT }, signal: AbortSignal.timeout(12_000) });
@@ -480,7 +495,7 @@ app.get("/api/food/search", async (req, res) => {
   const lang = req.query.lang === "de" ? "de" : "en";
   if (!query) return res.status(400).json({ error: "Missing ?q= search term" });
   const cc = isCountryCode(String(req.query.cc || "").toUpperCase()) ? String(req.query.cc).toUpperCase() : null; // the country the user shops in
-  const cacheKey = "search12:" + lang + ":" + (cc || "-") + ":" + query.toLowerCase();
+  const cacheKey = "search13:" + lang + ":" + (cc || "-") + ":" + query.toLowerCase();
   const cached = cache.get(cacheKey);
   if (cached) return res.json({ cached: true, ...cached });
 
