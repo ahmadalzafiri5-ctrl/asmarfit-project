@@ -235,6 +235,18 @@ function GlossSymbol({ sym, c1, c2 }) {
   );
 }
 
+// Gleiche 3D-Kugel wie beim Geschlecht, mit einem Symbol aus der Icon-Bibliothek
+function GlossOrb({ icon: Icon, c1, c2 }) {
+  return (
+    <span aria-hidden="true" style={{ position: "relative", display: "block", width: 56, height: 56, borderRadius: "50%", background: `radial-gradient(circle at 35% 28%, ${c1} 0%, ${c2} 100%)`, boxShadow: `0 6px 12px ${c2}55` }}>
+      <span style={{ position: "absolute", left: 11, top: 6, width: 34, height: 20, borderRadius: "50%", background: "linear-gradient(to bottom, rgba(255,255,255,0.75), rgba(255,255,255,0))" }} />
+      <span style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", filter: "drop-shadow(0 1px 1.5px rgba(0,0,0,0.25))" }}>
+        <Icon size={26} color="#fff" strokeWidth={2.8} />
+      </span>
+    </span>
+  );
+}
+
 function ChoiceCard({ active, onClick, icon: Icon, glyph, img, tint, title, sub, testid }) {
   return (
     <div
@@ -452,10 +464,10 @@ export function SimpleOnboarding({ lang, onFinish, onLegal, computeKcalGoal, com
     body = (
       <>
         <Title sub={T.goalSub}>{T.goalTitle}</Title>
-        <ChoiceCard testid="cut" active={goal === "cut"} onClick={() => pick(setGoal, "cut")} img="/ob/apple.webp" tint="#FFEDE6" title={T.gCut} sub={T.gCutSub} />
-        <ChoiceCard testid="maintain" active={goal === "maintain"} onClick={() => pick(setGoal, "maintain")} img="/ob/fruit.webp" tint="#E3F8EF" title={T.gMaintain} sub={T.gMaintainSub} />
-        <ChoiceCard testid="gain" active={goal === "gain"} onClick={() => pick(setGoal, "gain")} img="/ob/chicken.webp" tint="#FFF4D9" title={T.gGain} sub={T.gGainSub} />
-        <ChoiceCard testid="bulk" active={goal === "bulk"} onClick={() => pick(setGoal, "bulk")} img="/ob/dumbbells.webp" tint="#E4EEFF" title={T.gBulk} sub={T.gBulkSub} />
+        <ChoiceCard testid="cut" active={goal === "cut"} onClick={() => pick(setGoal, "cut")} glyph={<GlossOrb icon={TrendingDown} c1="#FFB088" c2="#F4511E" />} tint="transparent" title={T.gCut} sub={T.gCutSub} />
+        <ChoiceCard testid="maintain" active={goal === "maintain"} onClick={() => pick(setGoal, "maintain")} glyph={<GlossOrb icon={Equal} c1="#6EE7B7" c2="#059669" />} tint="transparent" title={T.gMaintain} sub={T.gMaintainSub} />
+        <ChoiceCard testid="gain" active={goal === "gain"} onClick={() => pick(setGoal, "gain")} glyph={<GlossOrb icon={TrendingUp} c1="#FDE68A" c2="#F59E0B" />} tint="transparent" title={T.gGain} sub={T.gGainSub} />
+        <ChoiceCard testid="bulk" active={goal === "bulk"} onClick={() => pick(setGoal, "bulk")} glyph={<GlossOrb icon={Dumbbell} c1="#7DB8FF" c2="#2563EB" />} tint="transparent" title={T.gBulk} sub={T.gBulkSub} />
       </>
     );
   } else if (id === "sex") {
