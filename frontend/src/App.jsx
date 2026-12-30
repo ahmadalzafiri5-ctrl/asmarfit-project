@@ -8127,27 +8127,30 @@ function CountryScreen({ t, lang, current, detected, onPick }) {
   );
 }
 
-// Bild neben einem Suchtreffer: Produktfoto (Open Food Facts), sonst ein passendes Essens-Emoji
-const FOOD_EMOJI = [
-  [/banan/i, "🍌"], [/apple|apfel/i, "🍎"], [/pear|birne/i, "🍐"], [/orange|mandarin|clementin/i, "🍊"], [/lemon|zitron|lime|limette/i, "🍋"],
-  [/grape|traube/i, "🍇"], [/strawberr|erdbeer/i, "🍓"], [/blueberr|heidelbeer|blaubeer/i, "🫐"], [/cherr|kirsch/i, "🍒"], [/peach|pfirsich|apricot|aprikos/i, "🍑"],
-  [/pineapple|ananas/i, "🍍"], [/mango/i, "🥭"], [/kiwi/i, "🥝"], [/melon/i, "🍉"], [/coconut|kokos/i, "🥥"], [/avocado/i, "🥑"],
-  [/tomat/i, "🍅"], [/potato|kartoffel|fries|pommes/i, "🥔"], [/sweet potato|süsskartoffel|süßkartoffel/i, "🍠"], [/carrot|karotte|rüebli|möhre/i, "🥕"],
-  [/broccoli|brokkoli/i, "🥦"], [/cucumber|gurke/i, "🥒"], [/lettuce|salad|salat|spinach|spinat/i, "🥬"], [/pepper|paprika/i, "🫑"], [/corn|mais/i, "🌽"],
-  [/mushroom|pilz|champignon/i, "🍄"], [/onion|zwiebel/i, "🧅"], [/garlic|knoblauch/i, "🧄"], [/bean|bohne|lentil|linse|chickpea|kichererbs/i, "🫘"],
-  [/egg|\bei\b|eier/i, "🥚"], [/chicken|hähnchen|huhn|poulet|turkey|pute/i, "🍗"], [/beef|rind|steak|pork|schwein|lamb|lamm|meat|fleisch/i, "🥩"],
-  [/bacon|speck/i, "🥓"], [/sausage|wurst|hot dog/i, "🌭"], [/salmon|lachs|tuna|thunfisch|fish|fisch|cod|dorsch/i, "🐟"], [/shrimp|garnel|crevette/i, "🍤"],
-  [/rice|reis/i, "🍚"], [/pasta|spaghetti|nudel|noodle|penne/i, "🍝"], [/bread|brot|toast|baguette|bun|brötchen/i, "🍞"], [/oat|hafer|muesli|müesli|müsli|cereal|granola/i, "🥣"],
-  [/pizza/i, "🍕"], [/burger/i, "🍔"], [/sandwich|wrap/i, "🥪"], [/taco|burrito/i, "🌮"], [/sushi/i, "🍣"], [/soup|suppe/i, "🍲"],
-  [/milk|milch/i, "🥛"], [/yog(h)?urt|joghurt|quark|skyr/i, "🥛"], [/cheese|käse|mozzarella|feta/i, "🧀"], [/butter/i, "🧈"],
-  [/nut|nuss|almond|mandel|peanut|erdnuss|cashew/i, "🥜"], [/chocolate|schokolad|cocoa|kakao/i, "🍫"], [/cookie|keks|biscuit/i, "🍪"], [/cake|kuchen|torte/i, "🍰"],
-  [/ice cream|glace|eis\b/i, "🍨"], [/donut/i, "🍩"], [/honey|honig/i, "🍯"], [/coffee|kaffee|espresso|cappuccino|latte/i, "☕"], [/tea\b|tee\b/i, "🍵"],
-  [/juice|saft|smoothie/i, "🧃"], [/cola|soda|lemonade|limonade|energy/i, "🥤"], [/beer|bier/i, "🍺"], [/wine|wein/i, "🍷"], [/water|wasser/i, "💧"],
-  [/protein|whey|shake/i, "🥤"], [/croissant/i, "🥐"], [/pancake|pfannkuchen|crêpe/i, "🥞"],
+// Bild neben einem Suchtreffer: Produktfoto (Open Food Facts), sonst ein passendes Essensfoto
+// Getränke und Gerichte zuerst, damit "Apple juice" ein Saft-Bild bekommt und kein Apfel-Bild
+const FOOD_IMG = [
+  [/juice|saft|smoothie/i, "juice"], [/cola|soda|lemonade|limonade|energy/i, "soda"], [/beer|bier/i, "beer"], [/wine|wein/i, "wine"], [/coffee|kaffee|espresso|cappuccino|latte/i, "coffee"],
+  [/tea\b|tee\b/i, "tea"], [/water|wasser/i, "water"], [/protein|whey|shake/i, "shake"], [/cake|kuchen|torte/i, "cake"], [/cookie|keks|biscuit/i, "cookie"],
+  [/donut/i, "donut"], [/ice cream|glace|eis\b/i, "icecream"], [/croissant/i, "croissant"], [/pancake|pfannkuchen|crêpe/i, "pancake"], [/pizza/i, "pizza"],
+  [/burger/i, "burger"], [/sandwich|wrap/i, "sandwich"], [/taco|burrito/i, "taco"], [/sushi/i, "sushi"], [/soup|suppe/i, "soup"],
+  [/chocolate|schokolad|cocoa|kakao/i, "chocolate"], [/honey|honig/i, "honey"], [/oat|hafer|muesli|müesli|müsli|cereal|granola/i, "oats"], [/pasta|spaghetti|nudel|noodle|penne/i, "pasta"], [/rice|reis/i, "rice"],
+  [/bread|brot|toast|baguette|bun|brötchen/i, "bread"], [/banan/i, "banana"], [/apple|apfel/i, "apple"], [/pear|birne/i, "pear"], [/orange|mandarin|clementin/i, "orange"],
+  [/lemon|zitron|lime|limette/i, "lemon"], [/grape|traube/i, "grapes"], [/strawberr|erdbeer/i, "strawberry"], [/blueberr|heidelbeer|blaubeer/i, "blueberry"], [/cherr|kirsch/i, "cherry"],
+  [/peach|pfirsich|apricot|aprikos/i, "peach"], [/pineapple|ananas/i, "pineapple"], [/mango/i, "mango"], [/kiwi/i, "kiwi"], [/melon/i, "melon"],
+  [/coconut|kokos/i, "coconut"], [/avocado/i, "avocado"], [/tomat/i, "tomato"], [/potato|kartoffel|fries|pommes/i, "potato"], [/sweet potato|süsskartoffel|süßkartoffel/i, "sweetpotato"],
+  [/carrot|karotte|rüebli|möhre/i, "carrot"], [/broccoli|brokkoli/i, "broccoli"], [/cucumber|gurke/i, "cucumber"], [/lettuce|salad|salat|spinach|spinat/i, "lettuce"], [/pepper|paprika/i, "pepper"],
+  [/corn|mais/i, "corn"], [/mushroom|pilz|champignon/i, "mushroom"], [/onion|zwiebel/i, "onion"], [/garlic|knoblauch/i, "garlic"], [/bean|bohne|lentil|linse|chickpea|kichererbs/i, "beans"],
+  [/egg|\bei\b|eier/i, "egg"], [/chicken|hähnchen|huhn|poulet|turkey|pute/i, "chicken"], [/beef|rind|steak|pork|schwein|lamb|lamm|meat|fleisch/i, "meat"], [/bacon|speck/i, "bacon"], [/sausage|wurst|hot dog/i, "sausage"],
+  [/salmon|lachs|tuna|thunfisch|fish|fisch|cod|dorsch/i, "fish"], [/shrimp|garnel|crevette/i, "shrimp"], [/milk|milch/i, "milk"], [/yog(h)?urt|joghurt|quark|skyr/i, "yogurt"], [/cheese|käse|mozzarella|feta/i, "cheese"],
+  [/butter/i, "butter"], [/nut|nuss|almond|mandel|peanut|erdnuss|cashew/i, "nuts"],
 ];
-function foodEmoji(name = "") {
-  for (const [re, e] of FOOD_EMOJI) if (re.test(name)) return e;
-  return "🍽️";
+// passendes freigestelltes Foto (public/food, Unsplash, frei nutzbar) zum Namen eines Lebensmittels
+function foodImg(name = "") {
+  const yog = /yog(h)?urt|joghurt|quark|skyr/i.test(name);
+  if (yog) return "/food/yogurt.webp";
+  for (const [re, k] of FOOD_IMG) if (re.test(name)) return "/food/" + k + ".webp";
+  return "/food/plate.webp";
 }
 function FoodThumb({ food, size = 42 }) {
   const [broken, setBroken] = useState(false);
@@ -8157,7 +8160,7 @@ function FoodThumb({ food, size = 42 }) {
       {url && !broken ? (
         <img src={url} alt="" loading="lazy" onError={() => setBroken(true)} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
       ) : (
-        <span style={{ fontSize: Math.round(size * 0.58), lineHeight: 1 }}>{foodEmoji(food && food.name)}</span>
+        <img src={foodImg(food && food.name)} alt="" loading="lazy" style={{ width: "86%", height: "86%", objectFit: "contain", filter: "drop-shadow(0 2px 3px rgba(15,23,42,0.18))" }} />
       )}
     </div>
   );
