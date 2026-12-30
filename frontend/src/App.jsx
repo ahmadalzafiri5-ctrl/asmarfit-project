@@ -8130,14 +8130,28 @@ function CountryScreen({ t, lang, current, detected, onPick }) {
 // Bild neben einem Suchtreffer: Produktfoto (Open Food Facts), sonst ein passendes Essensfoto
 // Getränke und Gerichte zuerst, damit "Apple juice" ein Saft-Bild bekommt und kein Apfel-Bild
 const FOOD_IMG = [
+  // Fast-Food-Artikel und weitere Sorten (vor allgemeinen Regeln, damit z.B. "Hot wings" Hähnchen zeigt)
+  [/hot ?dog|coney|pretzel dog|relish dog/i, "hotdog"], [/ice cream|glace|sundae|mcflurry|frosty|soft serve|icedream|ben & jerry|gelato|sorbet/i, "icecream"], [/pesto/i, "sauce"], [/guacamole/i, "guacamole"],
+  [/whopper|big mac|big tasty|big king|\bking\b|stacker|dave.s|double-double|smokeshack|mcrib|mcdouble|mcplant|quarter ?pound|cheeseburger|hamburger|royal|mcchicken|mccrispy|zinger|slider/i, "burger"], [/original recipe|tender|wing|strips|drumstick|fried chicken|chickstar|chick-n|karaage|popcorn chicken|spicy deluxe|twister/i, "friedchicken"],
+  [/\bsub\b|footlong|6"|6-inch|b\.m\.t|italian hero|cold cut|subway|melt\b|french dip|pastrami|blt|b\.l\.t|lobster roll|brisket/i, "sandwich"], [/slice\)|margherita|hawaii|diavola|supreme \(|calzone|cheesy bites/i, "pizza"], [/chalupa|gordita|tostada|meximelt|carnitas|barbacoa|sofritas|crunchwrap/i, "taco"],
+  [/sauce|ketchup|mayo|mustard|senf|remoulade|dressing|aioli|vinegar|essig/i, "sauce"],
+  [/fanta|sprite|pepsi|limonata|pellegrino|iced tea|eistee/i, "soda"], [/ayran|lassi/i, "milk"], [/tiramis|panna cotta|pudding|mousse/i, "pannacotta"], [/baklava|künefe|kunefe|börek|borek|böreği/i, "baklava"], [/churro|cinnamon twist/i, "churros"],
+  [/samosa|pakora/i, "samosa"], [/naan|pita|focaccia|bruschetta|flatbread|fladenbrot/i, "naan"], [/ribs|rippchen/i, "ribs"], [/ribeye|souvlaki|satay|skewer|spiess|spieß/i, "steakplate"], [/grilled vegetables|grillgemüse|gemista|ratatouille/i, "grilledveg"],
+  [/chips \(bag\)|crisps|potato chips/i, "crisps"], [/wedges/i, "fries"], [/coleslaw|super greens|caprese/i, "lettuce"], [/chow mein|chop suey/i, "noodles"], [/palak|paneer|dal tadka|tadka/i, "curry"],
+  [/raita|tzatziki/i, "yogurt"], [/moussaka/i, "lasagna"], [/peking duck|ente\b|duck/i, "chicken"], [/onigiri|california roll|maki/i, "sushi"], [/edamame/i, "beans"],
+  [/fruit cup|fruchtbecher|obstsalat|fruit salad/i, "raspberry"], [/chia pudding/i, "porridge"], [/quinoa|couscous|bulgur/i, "quinoa"], [/tofu|tempeh|seitan/i, "tofu"], [/olive oil|olivenöl|\boil\b|\böl\b|rapsöl/i, "oil"],
+  [/sugar|zucker/i, "sugar"], [/jam\b|konfitüre|marmelade|nutella/i, "jam"], [/gummy|gummibär|fruchtgummi/i, "gummies"], [/flour|mehl|yeast|hefe|baking powder|backpulver|sourdough starter|sauerteig/i, "flour"], [/\bham\b|schinken|prosciutto|salami/i, "ham"],
+  [/cauliflower|blumenkohl/i, "cauliflower"], [/zucchini|courgette/i, "zucchini"], [/dates?\b|datteln/i, "dates"], [/raspberr|himbeer/i, "raspberry"], [/chia|flaxseed|leinsamen|seeds|samen/i, "nuts"],
+  [/oat milk|hafermilch|soy milk|sojamilch|almond milk|mandelmilch|rice milk/i, "milk"], [/peanut butter|erdnussbutter|almond butter/i, "nuts"], [/rice cake|reiswaffel/i, "rice"],
+  [/parmesan|parmigiano|grana|cream cheese|frischkäse/i, "cheese"], [/cream|sahne|rahm/i, "milk"], [/espresso|frappuccino|macchiato/i, "coffee"],
   // Gerichte zuerst (genauer als die Zutat darin)
   [/smoothie ?bowl|acai/i, "smoothiebowl"], [/protein ?bar|riegel|granola bar|müsliriegel/i, "proteinbar"], [/mac(aroni)? ?(and|&|n) ?cheese|älplermagronen/i, "macncheese"], [/fish (and|&|n) chips/i, "fishchips"], [/nugget/i, "nuggets"],
   [/bolognese|spaghetti/i, "bolognese"], [/lasagn/i, "lasagna"], [/risotto/i, "risotto"], [/paella/i, "paella"], [/fried rice|bratreis|nasi goreng/i, "friedrice"],
   [/pad thai/i, "padthai"], [/ramen/i, "ramen"], [/noodle|nudelsuppe|udon|soba|mie/i, "noodles"], [/dumpling|gyoza|dim sum|maultasche|ravioli/i, "dumplings"], [/spring roll|frühlingsroll/i, "springrolls"],
   [/stir[- ]?fr|wok/i, "stirfry"], [/curry|tikka|korma|dal|dhal/i, "curry"], [/chili|chilli/i, "chili"], [/goulash|gulasch|stew|eintopf|ragout/i, "goulash"], [/meatball|fleischbäll|hackbäll|köttbullar|frikadelle/i, "meatballs"],
-  [/schnitzel|cordon bleu|escalope/i, "schnitzel"], [/steak|entrecote|filet mignon/i, "steakplate"], [/kebab|kebap|döner|doner|gyros|shawarma/i, "kebab"], [/falafel/i, "falafel"], [/hummus/i, "hummus"],
+  [/schnitzel|cordon bleu|escalope/i, "schnitzel"], [/steak|entrecote|filet mignon/i, "steakplate"], [/kebab|kebap|döner|doner|gyro|shawarma/i, "kebab"], [/falafel/i, "falafel"], [/hummus/i, "hummus"],
   [/burrito|wrap|quesadilla/i, "wrap"], [/nacho/i, "nachos"], [/poke|buddha bowl|bowl/i, "bowl"], [/caesar/i, "caesar"], [/greek salad|griechischer salat/i, "greeksalad"],
-  [/tuna salad|thunfischsalat/i, "tuna"], [/salmon|lachs/i, "salmonplate"], [/omelet/i, "omelette"], [/scrambled|rührei/i, "scrambled"], [/quiche|tarte salée/i, "quiche"],
+  [/tuna salad|thunfischsalat/i, "tuna"], [/tuna|thunfisch/i, "fish"], [/salmon, raw|lachs, roh|smoked salmon|räucherlachs/i, "fish"], [/salmon|lachs/i, "salmonplate"], [/omelet/i, "omelette"], [/scrambled|rührei/i, "scrambled"], [/quiche|tarte salée/i, "quiche"],
   [/french toast|arme ritter|pain perdu/i, "frenchtoast"], [/waffle|waffel/i, "waffle"], [/fondue/i, "fondue"], [/raclette/i, "cheese"], [/rösti|rosti|hash brown/i, "potato"],
   [/fries|pommes|chips/i, "fries"], [/pie|strudel|wähe/i, "pie"], [/brownie/i, "brownie"], [/muffin|cupcake/i, "muffin"], [/porridge|oatmeal|haferbrei/i, "porridge"],
   [/granola|knuspermüsli|crunchy/i, "granola"],
