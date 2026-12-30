@@ -8193,7 +8193,7 @@ function FoodThumb({ food, size = 42 }) {
 }
 
 function FoodSearchScreen({ t, lang, onAdd, onOpenBarcode, onOpenPhoto, myMeals = [], onOpenMyMeals, recentFoods = [], pantry = [], pantryFolder = null, onPantrySave, onPantryDone, onOpenPantry, onImportLink, onOpenCountry = () => {} }) {
-  const { code: cc, name: ccName } = useCountry();
+  const { code: cc } = useCountry();
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState(null);
   const [pick, setPick] = useState(false); // folder chooser under the amount card
@@ -8282,15 +8282,6 @@ function FoodSearchScreen({ t, lang, onAdd, onOpenBarcode, onOpenPhoto, myMeals 
             <Search size={16} color={COLORS.dim} />
             <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t.searchPlaceholder} style={{ flex: 1, background: "transparent", border: "none", outline: "none", color: COLORS.text, fontFamily: "var(--f-text)", fontSize: 13.5 }} />
           </div>
-          {cc && !pantryFolder && (
-            <div style={{ marginBottom: 12 }}>
-              <span data-country-chip onClick={onOpenCountry} style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "6px 11px", borderRadius: 999, background: COLORS.raised, border: "1px solid " + COLORS.border, cursor: "pointer", fontFamily: "var(--f-text)", fontSize: 12.5, color: COLORS.dim }}>
-                <span style={{ fontSize: 15, lineHeight: 1 }}>{flagOf(cc)}</span>
-                {t.countryDb.replace("{c}", ccName)}
-                <ChevronDown size={13} />
-              </span>
-            </div>
-          )}
 
           {pantryFolder && (
             <div style={{ display: "flex", alignItems: "center", gap: 10, background: COLORS.goldSoft, border: "1px solid " + COLORS.gold, borderRadius: 14, padding: "11px 14px", marginBottom: 12 }}>
