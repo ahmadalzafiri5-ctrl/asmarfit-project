@@ -8130,15 +8130,27 @@ function CountryScreen({ t, lang, current, detected, onPick }) {
 // Bild neben einem Suchtreffer: Produktfoto (Open Food Facts), sonst ein passendes Essensfoto
 // Getränke und Gerichte zuerst, damit "Apple juice" ein Saft-Bild bekommt und kein Apfel-Bild
 const FOOD_IMG = [
+  // Gerichte zuerst (genauer als die Zutat darin)
+  [/smoothie ?bowl|acai/i, "smoothiebowl"], [/protein ?bar|riegel|granola bar|müsliriegel/i, "proteinbar"], [/mac(aroni)? ?(and|&|n) ?cheese|älplermagronen/i, "macncheese"], [/fish (and|&|n) chips/i, "fishchips"], [/nugget/i, "nuggets"],
+  [/bolognese|spaghetti/i, "bolognese"], [/lasagn/i, "lasagna"], [/risotto/i, "risotto"], [/paella/i, "paella"], [/fried rice|bratreis|nasi goreng/i, "friedrice"],
+  [/pad thai/i, "padthai"], [/ramen/i, "ramen"], [/noodle|nudelsuppe|udon|soba|mie/i, "noodles"], [/dumpling|gyoza|dim sum|maultasche|ravioli/i, "dumplings"], [/spring roll|frühlingsroll/i, "springrolls"],
+  [/stir[- ]?fr|wok/i, "stirfry"], [/curry|tikka|korma|dal|dhal/i, "curry"], [/chili|chilli/i, "chili"], [/goulash|gulasch|stew|eintopf|ragout/i, "goulash"], [/meatball|fleischbäll|hackbäll|köttbullar|frikadelle/i, "meatballs"],
+  [/schnitzel|cordon bleu|escalope/i, "schnitzel"], [/steak|entrecote|filet mignon/i, "steakplate"], [/kebab|kebap|döner|doner|gyros|shawarma/i, "kebab"], [/falafel/i, "falafel"], [/hummus/i, "hummus"],
+  [/burrito|wrap|quesadilla/i, "wrap"], [/nacho/i, "nachos"], [/poke|buddha bowl|bowl/i, "bowl"], [/caesar/i, "caesar"], [/greek salad|griechischer salat/i, "greeksalad"],
+  [/tuna salad|thunfischsalat/i, "tuna"], [/salmon|lachs/i, "salmonplate"], [/omelet/i, "omelette"], [/scrambled|rührei/i, "scrambled"], [/quiche|tarte salée/i, "quiche"],
+  [/french toast|arme ritter|pain perdu/i, "frenchtoast"], [/waffle|waffel/i, "waffle"], [/fondue/i, "fondue"], [/raclette/i, "cheese"], [/rösti|rosti|hash brown/i, "potato"],
+  [/fries|pommes|chips/i, "fries"], [/pie|strudel|wähe/i, "pie"], [/brownie/i, "brownie"], [/muffin|cupcake/i, "muffin"], [/porridge|oatmeal|haferbrei/i, "porridge"],
+  [/granola|knuspermüsli|crunchy/i, "granola"],
+  // Getränke, Snacks und Grundzutaten
   [/juice|saft|smoothie/i, "juice"], [/cola|soda|lemonade|limonade|energy/i, "soda"], [/beer|bier/i, "beer"], [/wine|wein/i, "wine"], [/coffee|kaffee|espresso|cappuccino|latte/i, "coffee"],
   [/tea\b|tee\b/i, "tea"], [/water|wasser/i, "water"], [/protein|whey|shake/i, "shake"], [/cake|kuchen|torte/i, "cake"], [/cookie|keks|biscuit/i, "cookie"],
   [/donut/i, "donut"], [/ice cream|glace|eis\b/i, "icecream"], [/croissant/i, "croissant"], [/pancake|pfannkuchen|crêpe/i, "pancake"], [/pizza/i, "pizza"],
-  [/burger/i, "burger"], [/sandwich|wrap/i, "sandwich"], [/taco|burrito/i, "taco"], [/sushi/i, "sushi"], [/soup|suppe/i, "soup"],
-  [/chocolate|schokolad|cocoa|kakao/i, "chocolate"], [/honey|honig/i, "honey"], [/oat|hafer|muesli|müesli|müsli|cereal|granola/i, "oats"], [/pasta|spaghetti|nudel|noodle|penne/i, "pasta"], [/rice|reis/i, "rice"],
+  [/burger/i, "burger"], [/sandwich|panini|toastie/i, "sandwich"], [/taco/i, "taco"], [/sushi/i, "sushi"], [/soup|suppe/i, "soup"],
+  [/chocolate|schokolad|cocoa|kakao/i, "chocolate"], [/honey|honig/i, "honey"], [/oat|hafer|muesli|müesli|müsli|cereal|cornflakes/i, "oats"], [/pasta|spaghetti|nudel|noodle|penne/i, "pasta"], [/rice|reis/i, "rice"],
   [/bread|brot|toast|baguette|bun|brötchen/i, "bread"], [/banan/i, "banana"], [/apple|apfel/i, "apple"], [/pear|birne/i, "pear"], [/orange|mandarin|clementin/i, "orange"],
   [/lemon|zitron|lime|limette/i, "lemon"], [/grape|traube/i, "grapes"], [/strawberr|erdbeer/i, "strawberry"], [/blueberr|heidelbeer|blaubeer/i, "blueberry"], [/cherr|kirsch/i, "cherry"],
   [/peach|pfirsich|apricot|aprikos/i, "peach"], [/pineapple|ananas/i, "pineapple"], [/mango/i, "mango"], [/kiwi/i, "kiwi"], [/melon/i, "melon"],
-  [/coconut|kokos/i, "coconut"], [/avocado/i, "avocado"], [/tomat/i, "tomato"], [/potato|kartoffel|fries|pommes/i, "potato"], [/sweet potato|süsskartoffel|süßkartoffel/i, "sweetpotato"],
+  [/coconut|kokos/i, "coconut"], [/avocado/i, "avocado"], [/tomat/i, "tomato"], [/potato|kartoffel/i, "potato"], [/sweet potato|süsskartoffel|süßkartoffel/i, "sweetpotato"],
   [/carrot|karotte|rüebli|möhre/i, "carrot"], [/broccoli|brokkoli/i, "broccoli"], [/cucumber|gurke/i, "cucumber"], [/lettuce|salad|salat|spinach|spinat/i, "lettuce"], [/pepper|paprika/i, "pepper"],
   [/corn|mais/i, "corn"], [/mushroom|pilz|champignon/i, "mushroom"], [/onion|zwiebel/i, "onion"], [/garlic|knoblauch/i, "garlic"], [/bean|bohne|lentil|linse|chickpea|kichererbs/i, "beans"],
   [/egg|\bei\b|eier/i, "egg"], [/chicken|hähnchen|huhn|poulet|turkey|pute/i, "chicken"], [/beef|rind|steak|pork|schwein|lamb|lamm|meat|fleisch/i, "meat"], [/bacon|speck/i, "bacon"], [/sausage|wurst|hot dog/i, "sausage"],
