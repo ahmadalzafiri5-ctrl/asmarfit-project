@@ -8127,6 +8127,42 @@ function CountryScreen({ t, lang, current, detected, onPick }) {
   );
 }
 
+// Bild neben einem Suchtreffer: Produktfoto (Open Food Facts), sonst ein passendes Essens-Emoji
+const FOOD_EMOJI = [
+  [/banan/i, "🍌"], [/apple|apfel/i, "🍎"], [/pear|birne/i, "🍐"], [/orange|mandarin|clementin/i, "🍊"], [/lemon|zitron|lime|limette/i, "🍋"],
+  [/grape|traube/i, "🍇"], [/strawberr|erdbeer/i, "🍓"], [/blueberr|heidelbeer|blaubeer/i, "🫐"], [/cherr|kirsch/i, "🍒"], [/peach|pfirsich|apricot|aprikos/i, "🍑"],
+  [/pineapple|ananas/i, "🍍"], [/mango/i, "🥭"], [/kiwi/i, "🥝"], [/melon/i, "🍉"], [/coconut|kokos/i, "🥥"], [/avocado/i, "🥑"],
+  [/tomat/i, "🍅"], [/potato|kartoffel|fries|pommes/i, "🥔"], [/sweet potato|süsskartoffel|süßkartoffel/i, "🍠"], [/carrot|karotte|rüebli|möhre/i, "🥕"],
+  [/broccoli|brokkoli/i, "🥦"], [/cucumber|gurke/i, "🥒"], [/lettuce|salad|salat|spinach|spinat/i, "🥬"], [/pepper|paprika/i, "🫑"], [/corn|mais/i, "🌽"],
+  [/mushroom|pilz|champignon/i, "🍄"], [/onion|zwiebel/i, "🧅"], [/garlic|knoblauch/i, "🧄"], [/bean|bohne|lentil|linse|chickpea|kichererbs/i, "🫘"],
+  [/egg|\bei\b|eier/i, "🥚"], [/chicken|hähnchen|huhn|poulet|turkey|pute/i, "🍗"], [/beef|rind|steak|pork|schwein|lamb|lamm|meat|fleisch/i, "🥩"],
+  [/bacon|speck/i, "🥓"], [/sausage|wurst|hot dog/i, "🌭"], [/salmon|lachs|tuna|thunfisch|fish|fisch|cod|dorsch/i, "🐟"], [/shrimp|garnel|crevette/i, "🍤"],
+  [/rice|reis/i, "🍚"], [/pasta|spaghetti|nudel|noodle|penne/i, "🍝"], [/bread|brot|toast|baguette|bun|brötchen/i, "🍞"], [/oat|hafer|muesli|müesli|müsli|cereal|granola/i, "🥣"],
+  [/pizza/i, "🍕"], [/burger/i, "🍔"], [/sandwich|wrap/i, "🥪"], [/taco|burrito/i, "🌮"], [/sushi/i, "🍣"], [/soup|suppe/i, "🍲"],
+  [/milk|milch/i, "🥛"], [/yog(h)?urt|joghurt|quark|skyr/i, "🥛"], [/cheese|käse|mozzarella|feta/i, "🧀"], [/butter/i, "🧈"],
+  [/nut|nuss|almond|mandel|peanut|erdnuss|cashew/i, "🥜"], [/chocolate|schokolad|cocoa|kakao/i, "🍫"], [/cookie|keks|biscuit/i, "🍪"], [/cake|kuchen|torte/i, "🍰"],
+  [/ice cream|glace|eis\b/i, "🍨"], [/donut/i, "🍩"], [/honey|honig/i, "🍯"], [/coffee|kaffee|espresso|cappuccino|latte/i, "☕"], [/tea\b|tee\b/i, "🍵"],
+  [/juice|saft|smoothie/i, "🧃"], [/cola|soda|lemonade|limonade|energy/i, "🥤"], [/beer|bier/i, "🍺"], [/wine|wein/i, "🍷"], [/water|wasser/i, "💧"],
+  [/protein|whey|shake/i, "🥤"], [/croissant/i, "🥐"], [/pancake|pfannkuchen|crêpe/i, "🥞"],
+];
+function foodEmoji(name = "") {
+  for (const [re, e] of FOOD_EMOJI) if (re.test(name)) return e;
+  return "🍽️";
+}
+function FoodThumb({ food, size = 42 }) {
+  const [broken, setBroken] = useState(false);
+  const url = food && (food.imageUrl || food.image);
+  return (
+    <div data-food-thumb aria-hidden="true" style={{ width: size, height: size, borderRadius: 12, background: "#F4F6F9", border: "1px solid #E7EBF0", display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden", flexShrink: 0 }}>
+      {url && !broken ? (
+        <img src={url} alt="" loading="lazy" onError={() => setBroken(true)} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+      ) : (
+        <span style={{ fontSize: Math.round(size * 0.58), lineHeight: 1 }}>{foodEmoji(food && food.name)}</span>
+      )}
+    </div>
+  );
+}
+
 function FoodSearchScreen({ t, lang, onAdd, onOpenBarcode, onOpenPhoto, myMeals = [], onOpenMyMeals, recentFoods = [], pantry = [], pantryFolder = null, onPantrySave, onPantryDone, onOpenPantry, onImportLink, onOpenCountry = () => {} }) {
   const { code: cc, name: ccName } = useCountry();
   const [query, setQuery] = useState("");
@@ -8326,9 +8362,10 @@ function FoodSearchScreen({ t, lang, onAdd, onOpenBarcode, onOpenPhoto, myMeals 
                           setToast(m.name);
                           setTimeout(() => setToast(null), 1400);
                         }}
-                        style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "11px 12px", borderBottom: i < arr.length - 1 ? "1px solid " + COLORS.border : "none", cursor: "pointer" }}
+                        style={{ display: "flex", alignItems: "center", gap: 12, padding: "10px 12px", borderBottom: i < arr.length - 1 ? "1px solid " + COLORS.border : "none", cursor: "pointer" }}
                       >
-                        <div style={{ minWidth: 0 }}>
+                        <FoodThumb food={f} size={38} />
+                        <div style={{ flex: 1, minWidth: 0 }}>
                           <div style={{ fontFamily: "var(--f-text)", fontSize: 14, color: COLORS.text }}>{m.name}</div>
                           <div style={{ fontFamily: "var(--f-text)", fontSize: 11.5, color: COLORS.dim, marginTop: 2 }}>{m.kcal} kcal · P {m.protein} g</div>
                         </div>
@@ -8442,9 +8479,10 @@ function FoodSearchScreen({ t, lang, onAdd, onOpenBarcode, onOpenPhoto, myMeals 
                     setSelected(f);
                     setGrams(100);
                   }}
-                  style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "12px", borderBottom: i < listToShow.length - 1 ? `1px solid ${COLORS.border}` : "none", cursor: "pointer" }}
+                  style={{ display: "flex", alignItems: "center", gap: 12, padding: "10px 12px", borderBottom: i < listToShow.length - 1 ? `1px solid ${COLORS.border}` : "none", cursor: "pointer" }}
                 >
-                  <div>
+                  <FoodThumb food={f} />
+                  <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ fontFamily: "var(--f-text)", fontSize: 14, color: COLORS.text }}><LightDot item={f} />{f.name}</div>
                     <div style={{ fontFamily: "var(--f-text)", fontSize: 11.5, color: COLORS.dim, marginTop: 2 }}>
                       {f.per100.kcal} kcal {f.unit === "ml" ? "/ 100 ml" : t.per100g} · P {f.per100.protein} · C {f.per100.carbs} · F {f.per100.fat}
