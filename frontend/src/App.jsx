@@ -1329,7 +1329,7 @@ const STR = {
     cheatTip2: "About {s} extra steps burn roughly half of it",
     cheatTip3: "Train on your cheat day. The extra carbs fill your muscles' stores",
     cheatNoDay: "Plan a cheat day above to see your balancing plan.",
-    premiumFree: "Tracking, exercises, friends & duel stay free forever.",
+    premiumFree: "Tracking and exercises stay free forever.",
     premiumMonthly: "Monthly",
     premiumYearly: "Yearly",
     premiumPerMonth: "/ month",
@@ -1696,6 +1696,9 @@ const STR = {
     selectDayFirst: "Select a day, then add exercises to it.",
     // Notes
     newNote: "New note",
+    editNote: "Edit note",
+    deleteNote: "Delete note",
+    deleteNoteConfirm: "Delete this note?",
     notePlaceholder: "What happened today?",
     moodLabel: "Energy / mood",
     saveNote: "Save note",
@@ -2708,7 +2711,7 @@ const STR = {
     cheatTip2: "Rund {s} Extra-Schritte verbrennen etwa die Hälfte",
     cheatTip3: "Trainiere am Cheat-Day. Die Extra-Kohlenhydrate füllen deine Speicher",
     cheatNoDay: "Plane oben einen Cheat-Day, um deinen Ausgleichsplan zu sehen.",
-    premiumFree: "Tracking, Übungen, Freunde & Duell bleiben für immer kostenlos.",
+    premiumFree: "Tracking und Übungen bleiben für immer kostenlos.",
     premiumMonthly: "Monatlich",
     premiumYearly: "Jährlich",
     premiumPerMonth: "/ Monat",
@@ -3075,6 +3078,9 @@ const STR = {
     selectDayFirst: "Wähle einen Tag aus und füge ihm dann Übungen hinzu.",
     // Notes
     newNote: "Neue Notiz",
+    editNote: "Notiz bearbeiten",
+    deleteNote: "Notiz löschen",
+    deleteNoteConfirm: "Diese Notiz löschen?",
     notePlaceholder: "Was ist heute passiert?",
     moodLabel: "Energie / Stimmung",
     saveNote: "Notiz speichern",
@@ -5708,9 +5714,14 @@ function NutritionScreen({ t, lang, meals, macroTargets, myMeals, cheats, histor
               <Card style={{ padding: 4 }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "10px 10px 10px 10px", borderBottom: items.length ? `1px solid ${COLORS.border}` : "none" }}>
                   {(() => {
-                    const mi = { breakfast: [Coffee, "#F5A524"], lunch: [Soup, "#22A06B"], dinner: [Salad, "#2585FF"], snacks: [Apple, "#E8463E"] }[m.key] || [Utensils, COLORS.gold];
-                    const Ic = mi[0];
-                    return <div style={{ width: 44, height: 44, borderRadius: "50%", background: `color-mix(in srgb, ${mi[1]} 14%, transparent)`, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}><Ic size={22} color={mi[1]} /></div>;
+                    // echte, freigestellte Essensfotos statt Symbolen (Wunsch 30.12.)
+                    const mi = { breakfast: ["/ob/berries.webp", "#F5A524"], lunch: ["/ob/poke.webp", "#22A06B"], dinner: ["/ob/salmon.webp", "#2585FF"], snacks: ["/ob/apple.webp", "#E8463E"] }[m.key];
+                    if (!mi) return <div style={{ width: 44, height: 44, borderRadius: "50%", background: COLORS.goldSoft, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}><Utensils size={22} color={COLORS.gold} /></div>;
+                    return (
+                      <div data-meal-photo style={{ width: 52, height: 52, borderRadius: "50%", background: `color-mix(in srgb, ${mi[1]} 12%, #fff)`, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+                        <img src={mi[0]} alt="" style={{ width: 50, height: 50, objectFit: "contain", filter: "drop-shadow(0 4px 6px rgba(15,23,42,0.18))" }} />
+                      </div>
+                    );
                   })()}
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ fontFamily: "var(--f-display)", fontSize: 16, fontWeight: 700, color: COLORS.text }}>{m.label}</div>
@@ -6378,9 +6389,9 @@ function TrainingScreen({ t, lang, planName, planDays = [], personalBests, worko
         </div>
         <ChevronLeft size={16} color={COLORS.dim} style={{ transform: "rotate(180deg)", flexShrink: 0 }} />
       </Card></div>
-      <div data-train-tiles style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, marginBottom: 20 }}>
+      {/* Freunde & Duell entfernt (Wunsch 30.12.) */}
+      <div data-train-tiles style={{ display: "grid", gridTemplateColumns: "1fr", gap: 12, marginBottom: 20 }}>
         <TrainTile icon={Trophy} color="#F5A524" label={t.recordsTitle} onClick={onOpenRecords} />
-        <TrainTile icon={Users} color="#8B5CF6" label={t.friendsTitle} onClick={onOpenFriends} />
       </div>
 
       {/* Abgeschlossene Trainings direkt im Training-Tab sichtbar — Wunsch 21.11. */}
@@ -6830,7 +6841,7 @@ function MoodFace({ mood, size = 20 }) {
 // with a broken icon and opening the Notes tab crashed the whole app to a blank screen.
 const NOTE_ICONS = { 1: Dumbbell, 2: UtensilsCrossed, 3: Smile };
 
-function NotesScreen({ t, lang, notes, filter, setFilter, onAddNote }) {
+function NotesScreen({ t, lang, notes, filter, setFilter, onAddNote, onEditNote = () => {} }) {
   const shown = filter === 0 ? notes : notes.filter((e) => e.type === filter);
   const noteDate = (e) => {
     if (!e.dateISO) return e.date;
@@ -6858,7 +6869,7 @@ function NotesScreen({ t, lang, notes, filter, setFilter, onAddNote }) {
         <div style={{ textAlign: "center", color: COLORS.dim, fontFamily: "var(--f-text)", fontSize: 13.5, marginTop: 40 }}>{t.journalEmpty}</div>
       ) : (
         shown.map((e) => (
-          <Card key={e.id} style={{ marginBottom: 12, display: "flex", gap: 12 }}>
+          <Card key={e.id} data-note-card onClick={() => onEditNote(e)} style={{ marginBottom: 12, display: "flex", gap: 12, cursor: "pointer" }}>
             <div style={{ width: 36, height: 36, borderRadius: 11, background: COLORS.raised, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
               {(() => {
                 const Icon = NOTE_ICONS[e.type] || NotebookPen;
@@ -6870,8 +6881,9 @@ function NotesScreen({ t, lang, notes, filter, setFilter, onAddNote }) {
                 <span style={{ fontFamily: "var(--f-display)", fontSize: 12.5, fontWeight: 600, color: COLORS.text }}>{noteDate(e)}</span>
                 <MoodFace mood={e.mood} size={20} />
               </div>
-              <div style={{ fontFamily: "var(--f-text)", fontSize: 13.5, color: COLORS.dim, lineHeight: 1.5 }}>{e.text}</div>
+              <div style={{ fontFamily: "var(--f-text)", fontSize: 13.5, color: COLORS.dim, lineHeight: 1.5, whiteSpace: "pre-wrap" }}>{e.text}</div>
             </div>
+            <Pencil size={15} color={COLORS.dim} style={{ flexShrink: 0, marginTop: 2 }} aria-label={t.editNote} />
           </Card>
         ))
       )}
@@ -6881,10 +6893,10 @@ function NotesScreen({ t, lang, notes, filter, setFilter, onAddNote }) {
 
 /* ---------------- Note composer ---------------- */
 
-function NoteComposer({ t, onSave }) {
-  const [category, setCategory] = useState(null);
-  const [text, setText] = useState("");
-  const [mood, setMood] = useState(3);
+function NoteComposer({ t, onSave, initial = null, onDelete = null }) {
+  const [category, setCategory] = useState(initial ? initial.type : null);
+  const [text, setText] = useState(initial ? initial.text || "" : "");
+  const [mood, setMood] = useState(initial && initial.mood ? initial.mood : 3);
 
   const categories = [
     { type: 1, label: t.filters[1], icon: Dumbbell },
@@ -6941,6 +6953,17 @@ function NoteComposer({ t, onSave }) {
       >
         {t.saveNote}
       </button>
+      {onDelete && (
+        <button
+          data-note-delete
+          onClick={() => {
+            if (window.confirm(t.deleteNoteConfirm)) onDelete();
+          }}
+          style={{ width: "100%", marginTop: 12, background: "transparent", color: COLORS.coral, border: "1.5px solid " + COLORS.border, borderRadius: 14, padding: "13px 18px", fontFamily: "var(--f-display)", fontSize: 14, fontWeight: 700, cursor: "pointer" }}
+        >
+          {t.deleteNote}
+        </button>
+      )}
     </div>
   );
 }
@@ -12001,13 +12024,13 @@ function AnatomyChart({ t, primary = [], secondary = [], heat = null, label = ""
     };
   }, []);
   useEffect(apply, [key, heatKey, picked]);
-  const btn = { background: "#1d2126", color: "#E6EAED", border: "1px solid #2a2f36", borderRadius: 999, padding: "6px 14px", fontFamily: "var(--f-display)", fontSize: 12, fontWeight: 600, cursor: "pointer" };
+  const btn = { background: COLORS.surface, color: COLORS.text, border: "1px solid " + COLORS.border, borderRadius: 999, padding: "6px 14px", fontFamily: "var(--f-display)", fontSize: 12, fontWeight: 600, cursor: "pointer" };
   const name = picked && MUSCLE_NAMES[picked] ? MUSCLE_NAMES[picked][isDE(t) ? "de" : "en"] : null;
   return (
     <div data-anatomy-chart data-anatomy-3d={status} style={{ position: "relative" }}>
-      <div ref={host} role="img" aria-label={label} style={{ width: "100%", height, borderRadius: 12, overflow: "hidden", background: "radial-gradient(ellipse at 50% 40%, #2b2f35, #0b0c0e 75%)" }} />
+      <div ref={host} role="img" aria-label={label} style={{ width: "100%", height, borderRadius: 12, overflow: "hidden", background: "radial-gradient(ellipse at 50% 40%, #FFFFFF, #EAF0F7 78%)" }} />
       {status !== "ready" && (
-        <div style={{ position: "absolute", left: 0, right: 0, top: 0, height, display: "grid", placeItems: "center", padding: 16, textAlign: "center", fontFamily: "var(--f-text)", fontSize: 12.5, color: "#A9B1B7" }}>
+        <div style={{ position: "absolute", left: 0, right: 0, top: 0, height, display: "grid", placeItems: "center", padding: 16, textAlign: "center", fontFamily: "var(--f-text)", fontSize: 12.5, color: COLORS.dim }}>
           {status === "loading" ? t.body3dLoading : t.body3dError}
         </div>
       )}
@@ -12020,7 +12043,7 @@ function AnatomyChart({ t, primary = [], secondary = [], heat = null, label = ""
         <button type="button" data-anatomy-view="front" style={btn} onClick={() => viewer.current && viewer.current.setView(0, 0.08, true)}>{t.libFront}</button>
         <button type="button" data-anatomy-view="back" style={btn} onClick={() => viewer.current && viewer.current.setView(Math.PI, 0.08, true)}>{t.libBack}</button>
       </div>
-      <div style={{ textAlign: "center", fontFamily: "var(--f-text)", fontSize: 11, color: "#7d858d", margin: "6px 0 2px" }}>{t.body3dHint}</div>
+      <div style={{ textAlign: "center", fontFamily: "var(--f-text)", fontSize: 11, color: COLORS.dim, margin: "6px 0 2px" }}>{t.body3dHint}</div>
     </div>
   );
 }
@@ -12070,11 +12093,11 @@ const FILTER_MUSCLES = {
 
 function BodyTile({ label, active, onClick, ids }) {
   return (
-    <div data-body-tile={active ? "on" : "off"} onClick={onClick} style={{ flexShrink: 0, width: 64, padding: "6px 4px 5px", borderRadius: 12, textAlign: "center", cursor: "pointer", background: "#0b0c0e", border: "1.5px solid " + (active ? COLORS.gold : "#262a30") }}>
+    <div data-body-tile={active ? "on" : "off"} onClick={onClick} style={{ flexShrink: 0, width: 64, padding: "6px 4px 5px", borderRadius: 12, textAlign: "center", cursor: "pointer", background: active ? COLORS.goldSoft : COLORS.surface, boxShadow: "0 2px 8px rgba(15,23,42,0.06)", border: "1.5px solid " + (active ? COLORS.gold : "#E3E8EFa30") }}>
       <div style={{ display: "flex", justifyContent: "center" }}>
         <BodyIcon primary={ids} width={22} />
       </div>
-      <div style={{ marginTop: 4, fontFamily: "var(--f-display)", fontSize: 10.5, fontWeight: 600, color: active ? COLORS.gold : "#A9B1B7", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{label}</div>
+      <div style={{ marginTop: 4, fontFamily: "var(--f-display)", fontSize: 10.5, fontWeight: 600, color: active ? COLORS.gold : COLORS.text, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{label}</div>
     </div>
   );
 }
@@ -12097,10 +12120,10 @@ function MuscleRankCard({ t, workoutHistory }) {
     return () => clearTimeout(id);
   }, []);
   const groupLabel = { chest: t.muscleChest, back: t.muscleBack, shoulders: t.muscleShoulders, arms: t.muscleArms, core: t.muscleCore, legs: t.muscleLegs, glutes: t.muscleGlutes };
-  const dim = "#A9B1B7";
+  const dim = COLORS.dim;
   return (
-    <div data-rank-card style={{ background: "#0b0c0e", borderRadius: 18, padding: "14px 14px 6px", marginBottom: 18 }}>
-      <div style={{ fontFamily: "var(--f-display)", fontSize: 15, fontWeight: 700, color: "#F1F4F5" }}>{t.rankTitle}</div>
+    <div data-rank-card style={{ background: COLORS.surface, borderRadius: 18, padding: "14px 14px 6px", marginBottom: 18, boxShadow: "0 4px 16px rgba(15,23,42,0.06)" }}>
+      <div style={{ fontFamily: "var(--f-display)", fontSize: 15, fontWeight: 700, color: COLORS.text }}>{t.rankTitle}</div>
       <div style={{ fontFamily: "var(--f-text)", fontSize: 11.5, lineHeight: 1.4, color: dim, margin: "3px 0 10px" }}>{t.rankSub}</div>
       <AnatomyChart t={t} heat={heat} label={t.rankTitle} />
       <div style={{ height: 8 }} />
@@ -12110,14 +12133,14 @@ function MuscleRankCard({ t, workoutHistory }) {
         const r = tierFor(p);
         const shown = Math.round(p * 2) / 2;
         return (
-          <div key={g.key} data-rank-row={g.key} data-rank-tier={r.tier.key} style={{ padding: "8px 0", borderTop: "1px solid #1d2126" }}>
+          <div key={g.key} data-rank-row={g.key} data-rank-tier={r.tier.key} style={{ padding: "8px 0", borderTop: "1px solid " + COLORS.border }}>
             <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 10 }}>
-              <span style={{ fontFamily: "var(--f-display)", fontSize: 13.5, fontWeight: 600, color: "#F1F4F5" }}>{groupLabel[g.key]}</span>
+              <span style={{ fontFamily: "var(--f-display)", fontSize: 13.5, fontWeight: 600, color: COLORS.text }}>{groupLabel[g.key]}</span>
               <span style={{ fontFamily: "var(--f-display)", fontSize: 13, fontWeight: 600, color: r.tier.color }}>
                 {t["rank_" + r.tier.key]} · {r.next ? shown + "/" + r.next.min : shown}
               </span>
             </div>
-            <div style={{ height: 6, borderRadius: 3, background: "#1d2126", marginTop: 6, overflow: "hidden" }}>
+            <div style={{ height: 6, borderRadius: 3, background: COLORS.raised, marginTop: 6, overflow: "hidden" }}>
               <div data-rank-bar style={{ height: "100%", width: ready ? Math.round(r.frac * 100) + "%" : "0%", background: r.tier.color, borderRadius: 3, transition: "width 900ms cubic-bezier(.2,.7,.2,1)" }} />
             </div>
           </div>
@@ -12132,7 +12155,7 @@ function MuscleRankCard({ t, workoutHistory }) {
 const BodyThumb = memo(function BodyThumb({ ex, small = false }) {
   const m = exerciseMuscles(ex);
   return (
-    <div data-ex-thumb style={{ width: small ? 26 : 34, height: small ? 42 : 54, borderRadius: 8, background: "#0b0c0e", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+    <div data-ex-thumb style={{ width: small ? 26 : 34, height: small ? 42 : 54, borderRadius: 8, background: "linear-gradient(180deg,#FFFFFF,#EEF2F7)", border: "1px solid #E3E8EF", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
       <BodyIcon primary={m.primary} secondary={m.secondary} width={small ? 16 : 20} />
     </div>
   );
@@ -12375,7 +12398,7 @@ function ExerciseLibrary({ t, lang, mode, onAdd, onFinishPicking, personalBests 
               {(mus.primary.length > 0 || mus.secondary.length > 0) && (
                 <Card style={{ marginBottom: 14 }}>
                   <div style={{ fontFamily: "var(--f-display)", fontSize: 14, fontWeight: 600, color: COLORS.text, marginBottom: 8 }}>{t.libTargetMuscles}</div>
-                  <div data-anatomy-panel style={{ background: "#0b0c0e", borderRadius: 16, padding: "12px 10px 8px", marginBottom: 12 }}>
+                  <div data-anatomy-panel style={{ background: "#F4F7FB", borderRadius: 16, padding: "12px 10px 8px", marginBottom: 12 }}>
                     <div style={{ display: "flex", justifyContent: "center", marginBottom: 8 }}>
                       <span data-anatomy-pill style={{ background: COLORS.gold, color: COLORS.bg, borderRadius: 8, padding: "5px 14px", fontFamily: "var(--f-display)", fontSize: 13, fontWeight: 600 }}>
                         {(muscles.find((m) => m.key === selected.muscle) || {}).label}
@@ -14582,7 +14605,6 @@ function SettingsScreen({ t, profile, reminders, onNav, onShare, shareMsg, lang 
       rows: [
         { tint: "teal", icon: Link2, label: t.connSettings, key: "connections" },
         { tint: "teal", icon: Globe, label: t.countryRow, sub: ccSet ? flagOf(ccSet) + " " + ccSetName : t.countryNone2, key: "country" },
-        { tint: "teal", icon: Users, label: t.friendsTitle, sub: friendsCount === 1 ? t.setFriendsOne : friendsCount ? t.setFriendsCount.replace("{n}", friendsCount) : t.setFriendsNone, key: "friends" },
         ...(!HIDE_INTAKE ? [{ tint: "teal", icon: Pill, label: t.intakeTitle, key: "intake" }] : []),
       ],
     },
@@ -16658,7 +16680,16 @@ export default function AsmarFitApp() {
     setPbDays((days) => days.map((d) => (d.id === pbSelectedDay ? { ...d, exercises: [...d.exercises, ex] } : d)));
   };
 
+  const [editingNote, setEditingNote] = useState(null);
   const addNoteEntry = (entry) => {
+    if (editingNote) {
+      // bestehende Notiz bearbeiten: Datum bleibt, Inhalt wird ersetzt
+      const id = editingNote.id;
+      setNotes((n) => n.map((x) => (x.id === id ? { ...x, ...entry, editedISO: new Date().toISOString() } : x)));
+      setEditingNote(null);
+      setOverlay(null);
+      return;
+    }
     // dateISO (not a pre-translated "Today" string) so the label stays right on later days
     // and in either language; "date" is kept for notes saved before this change.
     setNotes((n) => [{ id: Date.now(), date: t.today, dateISO: new Date().toISOString(), ...entry }, ...n]);
@@ -17164,9 +17195,29 @@ export default function AsmarFitApp() {
     topTitle = t.viewLibrary;
     showBack = () => setOverlay(isPicking ? "planBuilder" : null);
   } else if (overlay === "noteComposer") {
-    content = <NoteComposer t={t} onSave={addNoteEntry} />;
-    topTitle = t.newNote;
-    showBack = () => setOverlay(null);
+    content = (
+      <NoteComposer
+        key={editingNote ? editingNote.id : "new"}
+        t={t}
+        initial={editingNote}
+        onSave={addNoteEntry}
+        onDelete={
+          editingNote
+            ? () => {
+                const id = editingNote.id;
+                setNotes((n) => n.filter((x) => x.id !== id));
+                setEditingNote(null);
+                setOverlay(null);
+              }
+            : null
+        }
+      />
+    );
+    topTitle = editingNote ? t.editNote : t.newNote;
+    showBack = () => {
+      setEditingNote(null);
+      setOverlay(null);
+    };
   } else if (overlay === "settings") {
     content = (
       <SettingsScreen
@@ -17440,7 +17491,7 @@ export default function AsmarFitApp() {
           onSavePhase={setPhase}
         />
       ),
-      notes: <NotesScreen t={t} lang={lang} notes={notes} filter={notesFilter} setFilter={setNotesFilter} onAddNote={() => setOverlay("noteComposer")} />,
+      notes: <NotesScreen t={t} lang={lang} notes={notes} filter={notesFilter} setFilter={setNotesFilter} onAddNote={() => { setEditingNote(null); setOverlay("noteComposer"); }} onEditNote={(e) => { setEditingNote(e); setOverlay("noteComposer"); }} />,
     };
     content = screens[tab];
     topTitle = t.tabs[tab];

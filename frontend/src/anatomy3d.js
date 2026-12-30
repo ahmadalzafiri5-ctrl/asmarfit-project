@@ -157,7 +157,7 @@ export function createAnatomy3D(host, geometry, opts = {}) {
   const sh = (() => {
     const c = document.createElement("canvas"); c.width = c.height = 128;
     const g = c.getContext("2d"); const gr = g.createRadialGradient(64, 64, 2, 64, 64, 62);
-    gr.addColorStop(0, "rgba(0,0,0,0.6)"); gr.addColorStop(1, "rgba(0,0,0,0)");
+    gr.addColorStop(0, "rgba(15,23,42,0.28)"); gr.addColorStop(1, "rgba(0,0,0,0)");
     g.fillStyle = gr; g.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c);
   })();
   const shadow = new THREE.Mesh(new THREE.PlaneGeometry(80, 50), new THREE.MeshBasicMaterial({ map: sh, transparent: true, depthWrite: false }));
