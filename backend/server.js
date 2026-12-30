@@ -4,6 +4,7 @@ import cors from "cors";
 import dotenv from "dotenv";
 import NodeCache from "node-cache";
 import { searchBasics, correctQuery, fold, tokensOf, deNameOf } from "./basics.js";
+import { findProteinBrand, isOfBrand } from "./proteinBrands.js";
 import { fetchSourceText } from "./recipeImport.js";
 import { loadCatalog } from "./catalog.js";
 import { isCountryCode, countryNameFor, offCountryTag } from "./countries.js";
@@ -479,9 +480,29 @@ app.get("/api/food/search", async (req, res) => {
   const lang = req.query.lang === "de" ? "de" : "en";
   if (!query) return res.status(400).json({ error: "Missing ?q= search term" });
   const cc = isCountryCode(String(req.query.cc || "").toUpperCase()) ? String(req.query.cc).toUpperCase() : null; // the country the user shops in
-  const cacheKey = "search10:" + lang + ":" + (cc || "-") + ":" + query.toLowerCase();
+  const cacheKey = "search11:" + lang + ":" + (cc || "-") + ":" + query.toLowerCase();
   const cached = cache.get(cacheKey);
   if (cached) return res.json({ cached: true, ...cached });
+
+  // Protein- und Sportmarken (ESN, More Nutrition, Barebells ...): keine Tippfehler-Korrektur, keine Übersetzung,
+  // nur Produkte genau dieser Marke. Gesucht wird mit der ganzen Anfrage UND mit dem Markennamen allein.
+  const pb = findProteinBrand(query);
+  if (pb) {
+    const brandTokens = new Set(tokensOf(pb.alias));
+    const extra = tokensOf(query).filter((t) => !brandTokens.has(t));
+    const [o1, o2, u] = await Promise.all([
+      searchOpenFoodFacts(query, lang, cc),
+      extra.length ? searchOpenFoodFacts('"' + pb.alias + '"', lang, cc) : Promise.resolve({ results: [], error: null }),
+      USDA_API_KEY ? searchUsda(query, { branded: true }) : Promise.resolve({ results: [], error: null }),
+    ]);
+    const all = [...o1.results, ...u.results, ...o2.results].filter((p) => isOfBrand(p, pb));
+    const fits = (p) => extra.every((t) => fold(p.name + " " + (p.brand || "")).includes(t));
+    const results = mergeSearchResults(60, all.filter(fits), all.filter((p) => !fits(p)));
+    const failed = o1.error && u.error;
+    if (!results.length && failed) return res.status(502).json({ error: o1.error || u.error });
+    if (!o1.error && !u.error) cache.set(cacheKey, { results, corrected: null, country: cc });
+    return res.json({ cached: false, results, corrected: null, country: cc });
+  }
 
   // Typos ("bannane") make USDA / Open Food Facts return junk or nothing, so the
   // text we forward upstream is first repaired against our own food vocabulary.
