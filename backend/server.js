@@ -480,7 +480,7 @@ app.get("/api/food/search", async (req, res) => {
   const lang = req.query.lang === "de" ? "de" : "en";
   if (!query) return res.status(400).json({ error: "Missing ?q= search term" });
   const cc = isCountryCode(String(req.query.cc || "").toUpperCase()) ? String(req.query.cc).toUpperCase() : null; // the country the user shops in
-  const cacheKey = "search11:" + lang + ":" + (cc || "-") + ":" + query.toLowerCase();
+  const cacheKey = "search12:" + lang + ":" + (cc || "-") + ":" + query.toLowerCase();
   const cached = cache.get(cacheKey);
   if (cached) return res.json({ cached: true, ...cached });
 
@@ -497,7 +497,9 @@ app.get("/api/food/search", async (req, res) => {
     ]);
     const all = [...o1.results, ...u.results, ...o2.results].filter((p) => isOfBrand(p, pb));
     const fits = (p) => extra.every((t) => fold(p.name + " " + (p.brand || "")).includes(t));
-    const results = mergeSearchResults(60, all.filter(fits), all.filter((p) => !fits(p)));
+    // Produkte, bei denen die Marke im Markenfeld steht, zuerst ("Grenade" = Marke, nicht der franz. Granatapfelsaft)
+    const byBrand = (p) => isOfBrand({ name: "", brand: p.brand }, pb);
+    const results = mergeSearchResults(60, all.filter((p) => fits(p) && byBrand(p)), all.filter(fits), all.filter((p) => !fits(p)));
     const failed = o1.error && u.error;
     if (!results.length && failed) return res.status(502).json({ error: o1.error || u.error });
     if (!o1.error && !u.error) cache.set(cacheKey, { results, corrected: null, country: cc });
