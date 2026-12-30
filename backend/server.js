@@ -329,10 +329,10 @@ async function searchUsda(query, opts = {}) {
  * raw relevance order is noisy for short words. Same { results, error } contract.
  */
 const OFF_SEARCH_BASE = process.env.OFF_SEARCH_BASE || "https://search.openfoodfacts.org"; // only changed in tests
-async function offSearchOnce(query, lang, filterTag) {
+async function offSearchOnce(query, lang, filterTag, rankQuery = query) {
   try {
     const url = new URL(OFF_SEARCH_BASE + "/search");
-    url.searchParams.set("q", filterTag ? query + ' countries:"' + filterTag + '"' : query);
+    url.searchParams.set("q", filterTag ? "(" + query + ') countries:"' + filterTag + '"' : query);
     if (lang === "de") url.searchParams.set("langs", "de");
     url.searchParams.set("page_size", "50");
     url.searchParams.set(
@@ -343,7 +343,7 @@ async function offSearchOnce(query, lang, filterTag) {
     const r = await fetch(url, { headers: { "User-Agent": OFF_USER_AGENT }, signal: AbortSignal.timeout(12_000) });
     if (!r.ok) return { results: [], error: "Open Food Facts returned " + r.status };
     const data = await r.json();
-    const tokens = tokensOf(query);
+    const tokens = tokensOf(rankQuery);
     const scored = (data.hits || [])
       .map(normalizeOffProduct)
       // Drop entries with no usable name / nutrition, and impossible outliers
@@ -375,9 +375,29 @@ async function offSearchOnce(query, lang, filterTag) {
 
 // With a country: products sold there first (Open Food Facts country filter), then the worldwide hits as before.
 // Either part failing keeps the answer out of the cache so the next try can recover.
+// Open Food Facts verknüpft mehrere Wörter mit UND und achtet auf Akzente ("Caffe" findet "Caffè" nicht).
+// Findet die genaue Suche zu wenig, folgt eine ODER-Suche; davon bleiben nur Produkte, deren Name + Marke
+// fast alle Wörter enthalten, sortiert nach Anzahl Treffer.
+async function offSearchSmart(query, lang, filterTag) {
+  const first = await offSearchOnce(query, lang, filterTag);
+  const tokens = tokensOf(query).filter((t) => t.length > 1);
+  if (tokens.length < 2) return first;
+  const hits = (p) => tokens.filter((t) => fold(p.name + " " + (p.brand || "")).includes(t)).length;
+  if (first.results.filter((p) => hits(p) === tokens.length).length >= 5) return first;
+  const wide = await offSearchOnce(tokens.join(" OR "), lang, filterTag, query);
+  const need = Math.max(2, tokens.length - 1);
+  const extra = wide.results
+    .map((p, i) => ({ p, h: hits(p), i }))
+    .filter((x) => x.h >= need)
+    .sort((x, y) => y.h - x.h || x.i - y.i)
+    .map((x) => x.p);
+  const seen = new Set(first.results.map((p) => p.barcode));
+  return { results: [...first.results, ...extra.filter((p) => !seen.has(p.barcode))], error: first.error && wide.error ? first.error : null };
+}
+
 async function searchOpenFoodFacts(query, lang, cc = null) {
-  if (!cc) return offSearchOnce(query, lang, null);
-  const [local, world] = await Promise.all([offSearchOnce(query, lang, offCountryTag(cc)), offSearchOnce(query, lang, null)]);
+  if (!cc) return offSearchSmart(query, lang, null);
+  const [local, world] = await Promise.all([offSearchSmart(query, lang, offCountryTag(cc)), offSearchSmart(query, lang, null)]);
   // Ein ausfallender Landes-Teil darf die Weltsuche nicht verderben (nur Fehler melden, wenn beide scheitern).
   return { results: [...local.results, ...world.results], error: local.error && world.error ? world.error : null };
 }
@@ -459,7 +479,7 @@ app.get("/api/food/search", async (req, res) => {
   const lang = req.query.lang === "de" ? "de" : "en";
   if (!query) return res.status(400).json({ error: "Missing ?q= search term" });
   const cc = isCountryCode(String(req.query.cc || "").toUpperCase()) ? String(req.query.cc).toUpperCase() : null; // the country the user shops in
-  const cacheKey = "search8:" + lang + ":" + (cc || "-") + ":" + query.toLowerCase();
+  const cacheKey = "search9:" + lang + ":" + (cc || "-") + ":" + query.toLowerCase();
   const cached = cache.get(cacheKey);
   if (cached) return res.json({ cached: true, ...cached });
 
@@ -499,7 +519,8 @@ app.get("/api/food/search", async (req, res) => {
     if (real.length) {
       fixed = query;
       preOff = { results: real, error: null };
-      basics = searchBasics(query, lang);
+      // nur Grundnahrungsmittel behalten, die das Wort wirklich enthalten (sonst "Zwiebel" bei "Zweifel")
+      basics = searchBasics(query, lang).filter((b) => qt.every((t) => fold(b.name).includes(t)));
     }
   }
   const corrected = fixed.toLowerCase() !== query.toLowerCase() ? fixed : null;
