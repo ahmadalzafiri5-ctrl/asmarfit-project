@@ -479,7 +479,7 @@ app.get("/api/food/search", async (req, res) => {
   const lang = req.query.lang === "de" ? "de" : "en";
   if (!query) return res.status(400).json({ error: "Missing ?q= search term" });
   const cc = isCountryCode(String(req.query.cc || "").toUpperCase()) ? String(req.query.cc).toUpperCase() : null; // the country the user shops in
-  const cacheKey = "search9:" + lang + ":" + (cc || "-") + ":" + query.toLowerCase();
+  const cacheKey = "search10:" + lang + ":" + (cc || "-") + ":" + query.toLowerCase();
   const cached = cache.get(cacheKey);
   if (cached) return res.json({ cached: true, ...cached });
 
@@ -525,20 +525,20 @@ app.get("/api/food/search", async (req, res) => {
   }
   const corrected = fixed.toLowerCase() !== query.toLowerCase() ? fixed : null;
   if (lang === "en" && USDA_API_KEY) {
-    usda = await searchUsda(fixed, { branded: !cc || cc === "US" });
-    // Deutsch getippt: europäische Produkte mit dem ORIGINALWORT suchen -> deutsche Produktnamen
-    if (foreign) off = await searchOpenFoodFacts(foreign, "de", cc);
-    else if (preOff) off = preOff;
-    else if (usda.results.length < 8 || (cc && cc !== "US")) off = await searchOpenFoodFacts(fixed, lang, cc);
+    // Wie bei Yazio: immer ALLE Quellen weltweit (USDA inkl. Markenprodukte + Open Food Facts), parallel abgefragt.
+    // Das Land des Nutzers sortiert nur lokale Produkte nach vorne, es schliesst nichts aus.
+    [usda, off] = await Promise.all([
+      searchUsda(fixed, { branded: true }),
+      // Deutsch getippt: europäische Produkte mit dem ORIGINALWORT suchen -> deutsche Produktnamen
+      foreign ? searchOpenFoodFacts(foreign, "de", cc) : preOff ? Promise.resolve(preOff) : searchOpenFoodFacts(fixed, lang, cc),
+    ]);
   } else {
     off = preOff || (await searchOpenFoodFacts(fixed, lang, cc));
   }
 
   // Once a curated basic already answers the query cleanly, a long tail of
   // near-identical branded results just buries it — keep the list tighter.
-  const results = foreign
-    ? mergeSearchResults(basics.length > 0 ? 18 : 40, basics, usda.results.slice(0, 6), off.results, usda.results.slice(6))
-    : mergeSearchResults(basics.length > 0 ? 18 : 40, basics, usda.results, off.results);
+  const results = mergeSearchResults(basics.length > 0 ? 40 : 60, basics, usda.results.slice(0, 6), off.results, usda.results.slice(6));
 
   // Only fail (and skip caching) when there's nothing to show AND a source actually
   // errored — never when a source came back genuinely empty.
