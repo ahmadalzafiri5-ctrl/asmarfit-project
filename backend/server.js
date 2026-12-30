@@ -459,7 +459,7 @@ app.get("/api/food/search", async (req, res) => {
   const lang = req.query.lang === "de" ? "de" : "en";
   if (!query) return res.status(400).json({ error: "Missing ?q= search term" });
   const cc = isCountryCode(String(req.query.cc || "").toUpperCase()) ? String(req.query.cc).toUpperCase() : null; // the country the user shops in
-  const cacheKey = "search7:" + lang + ":" + (cc || "-") + ":" + query.toLowerCase();
+  const cacheKey = "search8:" + lang + ":" + (cc || "-") + ":" + query.toLowerCase();
   const cached = cache.get(cacheKey);
   if (cached) return res.json({ cached: true, ...cached });
 
@@ -487,16 +487,30 @@ app.get("/api/food/search", async (req, res) => {
       return de && fold(de) !== fold(b.name) ? { ...b, name: b.name + " (" + de + ")" } : b;
     });
   }
-  const corrected = fixed.toLowerCase() !== query.toLowerCase() ? fixed : null;
   let usda = { results: [], error: null };
   let off = { results: [], error: null };
+  // Markennamen sehen für die Tippfehler-Korrektur oft wie Tippfehler aus ("Zweifel" -> "Zwiebel").
+  // Darum zuerst mit dem Originalwort bei Open Food Facts suchen: gibt es dort echte Treffer, bleibt das Original.
+  let preOff = null;
+  if (!foreign && fixed.toLowerCase() !== query.toLowerCase()) {
+    const orig = await searchOpenFoodFacts(query, lang, cc);
+    const qt = tokensOf(query);
+    const real = orig.results.filter((p) => qt.every((t) => fold(p.name + " " + (p.brand || "")).includes(t)));
+    if (real.length) {
+      fixed = query;
+      preOff = { results: real, error: null };
+      basics = searchBasics(query, lang);
+    }
+  }
+  const corrected = fixed.toLowerCase() !== query.toLowerCase() ? fixed : null;
   if (lang === "en" && USDA_API_KEY) {
     usda = await searchUsda(fixed, { branded: !cc || cc === "US" });
     // Deutsch getippt: europäische Produkte mit dem ORIGINALWORT suchen -> deutsche Produktnamen
     if (foreign) off = await searchOpenFoodFacts(foreign, "de", cc);
+    else if (preOff) off = preOff;
     else if (usda.results.length < 8 || (cc && cc !== "US")) off = await searchOpenFoodFacts(fixed, lang, cc);
   } else {
-    off = await searchOpenFoodFacts(fixed, lang, cc);
+    off = preOff || (await searchOpenFoodFacts(fixed, lang, cc));
   }
 
   // Once a curated basic already answers the query cleanly, a long tail of
