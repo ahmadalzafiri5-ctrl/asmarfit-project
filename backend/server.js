@@ -219,6 +219,17 @@ function cleanBrand(raw) {
   return [...new Set(list)].slice(0, 2).join(", ") || null;
 }
 
+// Kalorien pro 100 g: eingetragener Wert, sonst aus Kilojoule, sonst aus den Makros
+// (viele Open-Food-Facts-Produkte haben nur kJ oder nur Eiweiss/Kohlenhydrate/Fett).
+function offKcal(n) {
+  const k = Number(n["energy-kcal_100g"] ?? n["energy-kcal"]);
+  if (k > 0) return Math.round(k);
+  const kj = Number(n["energy-kj_100g"] ?? n["energy_100g"]);
+  if (kj > 0) return Math.round(kj / 4.184);
+  const p = Number(n["proteins_100g"]), c = Number(n["carbohydrates_100g"]), f = Number(n["fat_100g"]);
+  if ([p, c, f].every((x) => Number.isFinite(x) && x >= 0) && p + c + f > 0) return Math.round(4 * p + 4 * c + 9 * f);
+  return 0;
+}
 function normalizeOffProduct(product) {
   const n = product.nutriments || {};
   return {
@@ -229,7 +240,7 @@ function normalizeOffProduct(product) {
     brand: cleanBrand(product.brands),
     imageUrl: product.image_front_small_url || product.image_url || null,
     per100: {
-      kcal: Math.round(n["energy-kcal_100g"] ?? n["energy-kcal"] ?? 0),
+      kcal: offKcal(n),
       protein: Math.round((n["proteins_100g"] ?? 0) * 10) / 10,
       carbs: Math.round((n["carbohydrates_100g"] ?? 0) * 10) / 10,
       fat: Math.round((n["fat_100g"] ?? 0) * 10) / 10,
@@ -448,7 +459,7 @@ app.get("/api/food/search", async (req, res) => {
   const lang = req.query.lang === "de" ? "de" : "en";
   if (!query) return res.status(400).json({ error: "Missing ?q= search term" });
   const cc = isCountryCode(String(req.query.cc || "").toUpperCase()) ? String(req.query.cc).toUpperCase() : null; // the country the user shops in
-  const cacheKey = "search6:" + lang + ":" + (cc || "-") + ":" + query.toLowerCase();
+  const cacheKey = "search7:" + lang + ":" + (cc || "-") + ":" + query.toLowerCase();
   const cached = cache.get(cacheKey);
   if (cached) return res.json({ cached: true, ...cached });
 
