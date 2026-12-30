@@ -321,7 +321,7 @@ const OFF_SEARCH_BASE = process.env.OFF_SEARCH_BASE || "https://search.openfoodf
 async function offSearchOnce(query, lang, filterTag) {
   try {
     const url = new URL(OFF_SEARCH_BASE + "/search");
-    url.searchParams.set("q", filterTag ? query + ' countries_tags:"' + filterTag + '"' : query);
+    url.searchParams.set("q", filterTag ? query + ' countries:"' + filterTag + '"' : query);
     if (lang === "de") url.searchParams.set("langs", "de");
     url.searchParams.set("page_size", "50");
     url.searchParams.set(
@@ -367,7 +367,8 @@ async function offSearchOnce(query, lang, filterTag) {
 async function searchOpenFoodFacts(query, lang, cc = null) {
   if (!cc) return offSearchOnce(query, lang, null);
   const [local, world] = await Promise.all([offSearchOnce(query, lang, offCountryTag(cc)), offSearchOnce(query, lang, null)]);
-  return { results: [...local.results, ...world.results], error: local.error || world.error || null };
+  // Ein ausfallender Landes-Teil darf die Weltsuche nicht verderben (nur Fehler melden, wenn beide scheitern).
+  return { results: [...local.results, ...world.results], error: local.error && world.error ? world.error : null };
 }
 
 /**
