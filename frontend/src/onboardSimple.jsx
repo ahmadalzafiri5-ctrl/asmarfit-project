@@ -247,6 +247,53 @@ function GlossOrb({ icon: Icon, c1, c2 }) {
   );
 }
 
+// Gemeinsamer Bildbereich für Start- und Konto-Bildschirm: Essen und Training,
+// fliegen herein und schweben, dazu Lichtflecken und das Logo ohne Hintergrund.
+export function WelcomeHero({ bleed = true }) {
+  // Essen und Training gemischt, fliegen von den Seiten herein und schweben dann
+  const bowls = [
+    { src: "/ob/poke.webp", s: 140, x: "-12%", y: "0%", r: "-8deg", d: 0, fx: "-120px" },
+    { src: "/ob/dumbbells.webp", s: 150, x: "60%", y: "6%", r: "-14deg", d: 0.12, fx: "120px" },
+    { src: "/ob/apple.webp", s: 70, x: "38%", y: "2%", r: "10deg", d: 0.24, fx: "0px" },
+    { src: "/ob/kettlebell.webp", s: 100, x: "-8%", y: "44%", r: "6deg", d: 0.36, fx: "-120px" },
+    { src: "/ob/salmon.webp", s: 122, x: "72%", y: "40%", r: "10deg", d: 0.48, fx: "120px" },
+    { src: "/ob/shake.webp", s: 86, x: "12%", y: "72%", r: "-6deg", d: 0.6, fx: "-120px" },
+    { src: "/ob/chicken.webp", s: 128, x: "60%", y: "72%", r: "-6deg", d: 0.72, fx: "120px" },
+  ];
+  return (
+    <>
+      <style>{`@keyframes obFly { from { opacity: 0; transform: translate(var(--fx, 0px), 40px) scale(0.7) rotate(var(--r, 0deg)); } to { opacity: 1; transform: rotate(var(--r, 0deg)); } } @keyframes obSway { 0%,100% { transform: translate(0,0) rotate(var(--r, 0deg)); } 33% { transform: translate(5px,-12px) rotate(calc(var(--r, 0deg) + 4deg)); } 66% { transform: translate(-4px,-5px) rotate(calc(var(--r, 0deg) - 3deg)); } } @keyframes obPop { 0% { transform: scale(0.6); opacity: 0; } 60% { transform: scale(1.08); opacity: 1; } 100% { transform: scale(1); } } @media (prefers-reduced-motion: reduce) { [data-hero] img, [data-hero] [data-glow] { animation: none !important; } }`}</style>
+      <div data-hero style={{ display: "contents" }}>
+        <div style={{ position: "relative", flex: "1 1 auto", minHeight: 280, margin: bleed ? "0 -24px" : 0, overflow: "hidden", WebkitMaskImage: "linear-gradient(to bottom, transparent 0, #000 10%, #000 84%, transparent 100%)", maskImage: "linear-gradient(to bottom, transparent 0, #000 10%, #000 84%, transparent 100%)" }}>
+          {/* Atmosphäre: weiche Lichtflecken in ASFIT-Blau, ziehen langsam */}
+          <style>{`@keyframes obDrift { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(14px,-18px) scale(1.12); } } @keyframes obHalo { 0%,100% { opacity: 0.55; transform: translate(-50%,-50%) scale(0.92); } 50% { opacity: 0.9; transform: translate(-50%,-50%) scale(1.08); } } @media (prefers-reduced-motion: reduce) { [data-glow] { animation: none !important; } }`}</style>
+          {[
+            { c: "rgba(59,130,246,0.30)", w: 320, l: "-30%", t: "-12%", d: 0 },
+            { c: "rgba(56,189,248,0.24)", w: 280, l: "55%", t: "18%", d: 2 },
+            { c: "rgba(99,102,241,0.16)", w: 300, l: "-10%", t: "62%", d: 4 },
+            { c: "rgba(34,197,94,0.12)", w: 240, l: "62%", t: "70%", d: 6 },
+          ].map((g, i) => (
+            <div key={"g" + i} data-glow aria-hidden="true" style={{ position: "absolute", left: g.l, top: g.t, width: g.w, height: g.w, borderRadius: "50%", background: `radial-gradient(circle, ${g.c} 0%, transparent 70%)`, filter: "blur(8px)", animation: `obDrift 14s ease-in-out ${g.d}s infinite`, pointerEvents: "none" }} />
+          ))}
+          <div data-glow aria-hidden="true" style={{ position: "absolute", left: "50%", top: "44%", width: 260, height: 260, borderRadius: "50%", background: "radial-gradient(circle, rgba(255,255,255,0.95) 0%, rgba(147,197,253,0.35) 45%, transparent 72%)", animation: "obHalo 5s ease-in-out infinite", pointerEvents: "none" }} />
+          {bowls.map((b, i) => (
+            <img
+              key={i}
+              src={b.src}
+              alt=""
+              className="ob-float"
+              style={{ position: "absolute", left: b.x, top: b.y, width: b.s, height: "auto", "--r": b.r, "--fx": b.fx, transform: `rotate(${b.r})`, animation: `obFly 0.9s cubic-bezier(0.16,1,0.3,1) ${b.d}s both, obSway ${6 + (b.d * 10) % 3}s ease-in-out ${0.9 + b.d}s infinite`, filter: "drop-shadow(0 14px 22px rgba(15,23,42,0.18))" }}
+            />
+          ))}
+          <div style={{ position: "absolute", left: "50%", top: "44%", transform: "translate(-50%,-50%)" }}>
+            <div role="img" aria-label="ASFIT" style={{ width: 150, height: 150, background: "var(--c-gold)", WebkitMaskImage: "url(/intro-figure.png)", maskImage: "url(/intro-figure.png)", WebkitMaskSize: "contain", maskSize: "contain", WebkitMaskRepeat: "no-repeat", maskRepeat: "no-repeat", WebkitMaskPosition: "center", maskPosition: "center", filter: "drop-shadow(0 10px 18px rgba(37,99,235,0.28))", animation: "obPop 0.7s cubic-bezier(0.16,1,0.3,1) both" }} />
+          </div>
+        </div>
+      </div>
+    </>
+  );
+}
+
 function ChoiceCard({ active, onClick, icon: Icon, glyph, img, tint, title, sub, testid }) {
   return (
     <div
@@ -417,43 +464,9 @@ export function SimpleOnboarding({ lang, onFinish, onLegal, computeKcalGoal, com
 
   let body = null;
   if (id === "welcome") {
-    // Essen und Training gemischt, fliegen von den Seiten herein und schweben dann
-    const bowls = [
-      { src: "/ob/poke.webp", s: 140, x: "-12%", y: "0%", r: "-8deg", d: 0, fx: "-120px" },
-      { src: "/ob/dumbbells.webp", s: 150, x: "60%", y: "6%", r: "-14deg", d: 0.12, fx: "120px" },
-      { src: "/ob/apple.webp", s: 70, x: "38%", y: "2%", r: "10deg", d: 0.24, fx: "0px" },
-      { src: "/ob/kettlebell.webp", s: 100, x: "-8%", y: "44%", r: "6deg", d: 0.36, fx: "-120px" },
-      { src: "/ob/salmon.webp", s: 122, x: "72%", y: "40%", r: "10deg", d: 0.48, fx: "120px" },
-      { src: "/ob/shake.webp", s: 86, x: "12%", y: "72%", r: "-6deg", d: 0.6, fx: "-120px" },
-      { src: "/ob/chicken.webp", s: 128, x: "60%", y: "72%", r: "-6deg", d: 0.72, fx: "120px" },
-    ];
     body = (
       <div style={{ display: "flex", flexDirection: "column", height: "100%" }}>
-        <div style={{ position: "relative", flex: "1 1 auto", minHeight: 280, margin: "0 -24px", overflow: "hidden", WebkitMaskImage: "linear-gradient(to bottom, transparent 0, #000 10%, #000 84%, transparent 100%)", maskImage: "linear-gradient(to bottom, transparent 0, #000 10%, #000 84%, transparent 100%)" }}>
-          {/* Atmosphäre: weiche Lichtflecken in ASFIT-Blau, ziehen langsam */}
-          <style>{`@keyframes obDrift { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(14px,-18px) scale(1.12); } } @keyframes obHalo { 0%,100% { opacity: 0.55; transform: translate(-50%,-50%) scale(0.92); } 50% { opacity: 0.9; transform: translate(-50%,-50%) scale(1.08); } } @media (prefers-reduced-motion: reduce) { [data-glow] { animation: none !important; } }`}</style>
-          {[
-            { c: "rgba(59,130,246,0.30)", w: 320, l: "-30%", t: "-12%", d: 0 },
-            { c: "rgba(56,189,248,0.24)", w: 280, l: "55%", t: "18%", d: 2 },
-            { c: "rgba(99,102,241,0.16)", w: 300, l: "-10%", t: "62%", d: 4 },
-            { c: "rgba(34,197,94,0.12)", w: 240, l: "62%", t: "70%", d: 6 },
-          ].map((g, i) => (
-            <div key={"g" + i} data-glow aria-hidden="true" style={{ position: "absolute", left: g.l, top: g.t, width: g.w, height: g.w, borderRadius: "50%", background: `radial-gradient(circle, ${g.c} 0%, transparent 70%)`, filter: "blur(8px)", animation: `obDrift 14s ease-in-out ${g.d}s infinite`, pointerEvents: "none" }} />
-          ))}
-          <div data-glow aria-hidden="true" style={{ position: "absolute", left: "50%", top: "44%", width: 260, height: 260, borderRadius: "50%", background: "radial-gradient(circle, rgba(255,255,255,0.95) 0%, rgba(147,197,253,0.35) 45%, transparent 72%)", animation: "obHalo 5s ease-in-out infinite", pointerEvents: "none" }} />
-          {bowls.map((b, i) => (
-            <img
-              key={i}
-              src={b.src}
-              alt=""
-              className="ob-float"
-              style={{ position: "absolute", left: b.x, top: b.y, width: b.s, height: "auto", "--r": b.r, "--fx": b.fx, transform: `rotate(${b.r})`, animation: `obFly 0.9s cubic-bezier(0.16,1,0.3,1) ${b.d}s both, obSway ${6 + (b.d * 10) % 3}s ease-in-out ${0.9 + b.d}s infinite`, filter: "drop-shadow(0 14px 22px rgba(15,23,42,0.18))" }}
-            />
-          ))}
-          <div style={{ position: "absolute", left: "50%", top: "44%", transform: "translate(-50%,-50%)" }}>
-            <div role="img" aria-label="ASFIT" style={{ width: 150, height: 150, background: "var(--c-gold)", WebkitMaskImage: "url(/intro-figure.png)", maskImage: "url(/intro-figure.png)", WebkitMaskSize: "contain", maskSize: "contain", WebkitMaskRepeat: "no-repeat", maskRepeat: "no-repeat", WebkitMaskPosition: "center", maskPosition: "center", filter: "drop-shadow(0 10px 18px rgba(37,99,235,0.28))", animation: "obPop 0.7s cubic-bezier(0.16,1,0.3,1) both" }} />
-          </div>
-        </div>
+        <WelcomeHero />
         <div className="ob-in" style={{ padding: "0 4px" }}>
           <h1 style={{ fontFamily: "var(--f-display)", fontSize: 38, lineHeight: 1.05, fontWeight: 800, letterSpacing: "-0.03em", color: "var(--c-text)", margin: 0, whiteSpace: "pre-line" }}>{T.welcomeTitle}</h1>
           <p style={{ fontFamily: "var(--f-text)", fontSize: 16, color: "var(--c-dim)", margin: "12px 0 0", lineHeight: 1.45 }}>{T.welcomeSub}</p>

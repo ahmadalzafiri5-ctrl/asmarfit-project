@@ -89,7 +89,7 @@ import { NOTIF_KINDS, normalizeNotif, legacyNotif, planNotifications, dueNow, in
 import { pushSync, pullSync, applySync } from "./sync.js";
 import { ACCENTS, applyAccentOverride, saveAccent, savedAccent, AccentPicker, AvatarPicker, PublicProfileScreen, loadPub, savePub, soc, Avatar } from "./social.jsx";
 import { OnboardModePick, AiOnboarding } from "./aiOnboard.jsx";
-import { SimpleOnboarding } from "./onboardSimple.jsx";
+import { SimpleOnboarding, WelcomeHero } from "./onboardSimple.jsx";
 import { Health } from "@capgo/capacitor-health";
 import { BarcodeScanner, BarcodeFormat } from "@capacitor-mlkit/barcode-scanning";
 import { Camera as NativeCamera } from "@capacitor/camera";
@@ -3947,52 +3947,13 @@ function AuthScreen({ t, compact = false, onDone, onSkip = null }) {
   if (mode === "welcome") {
     return (
       <div data-auth-welcome style={{ position: "relative", display: "flex", flexDirection: "column", height: "100%", overflow: "hidden" }}>
-        <style>{`
-          @keyframes authFloat { 0%,100% { transform: translateY(0) rotate(var(--r)); } 50% { transform: translateY(-9px) rotate(var(--r)); } }
-          @keyframes authIn { from { opacity: 0; transform: translateY(16px) scale(0.96) rotate(var(--r)); } to { opacity: 1; transform: translateY(0) scale(1) rotate(var(--r)); } }
-          @keyframes authPop { 0% { transform: scale(0.7); opacity: 0; } 60% { transform: scale(1.06); opacity: 1; } 100% { transform: scale(1); } }
-          @media (prefers-reduced-motion: reduce) { [data-auth-tile] { animation: none !important; } }
-        `}</style>
-        {/* Fotowand: echte Fitness- und Ernährungsfotos (Unsplash, frei nutzbar), leicht schwebend */}
-        <div aria-hidden="true" style={{ position: "relative", flex: "1 1 auto", minHeight: 300 }}>
-          {/* Atmosphäre: weiche Lichtflecken in ASFIT-Blau, ziehen langsam */}
-          <style>{`@keyframes authDrift { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(14px,-18px) scale(1.12); } } @keyframes authHalo { 0%,100% { opacity: 0.55; transform: translate(-50%,-50%) scale(0.92); } 50% { opacity: 0.9; transform: translate(-50%,-50%) scale(1.08); } } @media (prefers-reduced-motion: reduce) { [data-glow] { animation: none !important; } }`}</style>
-          {[
-            { c: "rgba(59,130,246,0.30)", w: 320, l: "-30%", t: "-12%", d: 0 },
-            { c: "rgba(56,189,248,0.24)", w: 280, l: "55%", t: "18%", d: 2 },
-            { c: "rgba(99,102,241,0.16)", w: 300, l: "-10%", t: "62%", d: 4 },
-            { c: "rgba(34,197,94,0.12)", w: 240, l: "62%", t: "70%", d: 6 },
-          ].map((g, i) => (
-            <div key={"g" + i} data-glow aria-hidden="true" style={{ position: "absolute", left: g.l, top: g.t, width: g.w, height: g.w, borderRadius: "50%", background: `radial-gradient(circle, ${g.c} 0%, transparent 70%)`, filter: "blur(8px)", animation: `authDrift 14s ease-in-out ${g.d}s infinite`, pointerEvents: "none" }} />
-          ))}
-          <div data-glow aria-hidden="true" style={{ position: "absolute", left: "50%", top: "48%", width: 260, height: 260, borderRadius: "50%", background: "radial-gradient(circle, rgba(255,255,255,0.95) 0%, rgba(147,197,253,0.35) 45%, transparent 72%)", animation: "authHalo 5s ease-in-out infinite", pointerEvents: "none" }} />
-          {[
-            { src: "/ob/dumbbells.webp", w: 190, l: "-12%", t: "5%", r: "-12deg", d: 0 },
-            { src: "/ob/apple.webp", w: 86, l: "43%", t: "2%", r: "8deg", d: 1.1 },
-            { src: "/ob/shake.webp", w: 118, l: "73%", t: "-1%", r: "6deg", d: 0.5 },
-            { src: "/ob/kettlebell.webp", w: 122, l: "-7%", t: "37%", r: "-6deg", d: 0.8 },
-            { src: "/ob/barbell.webp", w: 196, l: "63%", t: "40%", r: "14deg", d: 0.3 },
-            { src: "/ob/fruit.webp", w: 150, l: "5%", t: "73%", r: "-8deg", d: 1.4 },
-            { src: "/ob/berries.webp", w: 138, l: "60%", t: "74%", r: "7deg", d: 1.7 },
-          ].map((p, i) => (
-            <img
-              key={i}
-              data-auth-tile
-              src={p.src}
-              alt=""
-              style={{ position: "absolute", left: p.l, top: p.t, width: p.w, height: "auto", "--r": p.r, transform: `rotate(${p.r})`, filter: "drop-shadow(0 16px 20px rgba(15,23,42,0.20))", animation: `authIn 0.7s cubic-bezier(0.16,1,0.3,1) ${0.07 * i}s both, authFloat 7s ease-in-out ${p.d}s infinite` }}
-            />
-          ))}
-          <div style={{ position: "absolute", left: "50%", top: "48%", transform: "translate(-50%,-50%)" }}>
-            <div role="img" aria-label="ASFIT" style={{ width: 150, height: 150, background: "var(--c-gold)", WebkitMaskImage: "url(/intro-figure.png)", maskImage: "url(/intro-figure.png)", WebkitMaskSize: "contain", maskSize: "contain", WebkitMaskRepeat: "no-repeat", maskRepeat: "no-repeat", WebkitMaskPosition: "center", maskPosition: "center", filter: "drop-shadow(0 10px 18px rgba(37,99,235,0.28))", animation: "authPop 0.7s cubic-bezier(0.16,1,0.3,1) both" }} />
-          </div>
+        <WelcomeHero bleed={false} />
+        <div style={{ padding: "12px 24px 26px" }}>
+        <div style={{ marginBottom: 20, padding: "0 4px" }}>
+          <h1 style={{ fontFamily: "var(--f-display)", fontSize: 38, lineHeight: 1.05, fontWeight: 800, letterSpacing: "-0.03em", color: COLORS.text, margin: 0 }}>ASFIT</h1>
+          <p style={{ fontFamily: "var(--f-text)", fontSize: 16, color: COLORS.dim, margin: "12px 0 0", lineHeight: 1.45 }}>{t.authSlogan}</p>
         </div>
-        <div style={{ padding: "0 24px 32px" }}>
-        <div style={{ textAlign: "center", marginBottom: 22 }}>
-          <h1 style={{ fontFamily: "var(--f-display)", fontSize: 30, fontWeight: 800, color: COLORS.text, margin: 0, letterSpacing: 1 }}>ASFIT</h1>
-          <p style={{ fontFamily: "var(--f-text)", fontSize: 14, color: COLORS.dim, margin: "10px 0 0", lineHeight: 1.5 }}>{t.authSlogan}</p>
-        </div>
-        <div data-auth-trial style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 8, background: COLORS.goldSoft, border: "1px solid " + COLORS.gold, borderRadius: 999, padding: "10px 16px", margin: "0 auto 24px", maxWidth: 320 }}>
+        <div data-auth-trial style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 8, background: COLORS.goldSoft, border: "1px solid " + COLORS.gold, borderRadius: 999, padding: "10px 16px", margin: "0 0 18px" }}>
           {/* ASFIT-Figur ohne Hintergrund, blau eingefärbt */}
           <span aria-hidden="true" style={{ width: 28, height: 28, margin: "-6px 0", flexShrink: 0, background: COLORS.gold, filter: "drop-shadow(0 0 0.4px var(--c-gold)) drop-shadow(0 0 0.4px var(--c-gold))", WebkitMaskImage: "url(/intro-figure.png)", maskImage: "url(/intro-figure.png)", WebkitMaskSize: "contain", maskSize: "contain", WebkitMaskRepeat: "no-repeat", maskRepeat: "no-repeat", WebkitMaskPosition: "center", maskPosition: "center" }} />
           <span style={{ fontFamily: "var(--f-display)", fontSize: 13, fontWeight: 700, color: COLORS.gold }}>{t.authTrialBadge}</span>
@@ -4000,14 +3961,14 @@ function AuthScreen({ t, compact = false, onDone, onSkip = null }) {
         <button
           data-auth-go-register
           onClick={() => setMode("register")}
-          style={{ width: "100%", background: COLORS.gold, color: COLORS.bg, border: "none", borderRadius: 16, padding: "16px", fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 15.5, cursor: "pointer" }}
+          style={{ width: "100%", background: COLORS.gold, color: "#fff", border: "none", borderRadius: 999, padding: "17px 20px", fontFamily: "var(--f-display)", fontWeight: 800, fontSize: 17, cursor: "pointer", boxShadow: "0 10px 24px rgba(37,99,235,0.28)" }}
         >
           {t.authRegister}
         </button>
         <button
           data-auth-go-login
           onClick={() => setMode("login")}
-          style={{ width: "100%", background: "transparent", color: COLORS.text, border: "1.5px solid " + COLORS.border, borderRadius: 16, padding: "15px", fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 15, cursor: "pointer", marginTop: 12 }}
+          style={{ width: "100%", background: "#fff", color: COLORS.text, border: "1.5px solid " + COLORS.border, borderRadius: 999, padding: "16px 20px", fontFamily: "var(--f-display)", fontWeight: 800, fontSize: 16, cursor: "pointer", marginTop: 12 }}
         >
           {t.authTitle}
         </button>
