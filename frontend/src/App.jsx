@@ -8130,6 +8130,26 @@ function CountryScreen({ t, lang, current, detected, onPick }) {
 // Bild neben einem Suchtreffer: Produktfoto (Open Food Facts), sonst ein passendes Essensfoto
 // Getränke und Gerichte zuerst, damit "Apple juice" ein Saft-Bild bekommt und kein Apfel-Bild
 const FOOD_IMG = [
+  // Marken und Schweizer Begriffe zuerst (sonst Teller-Foto). Nur eindeutige Wörter, Gerichte folgen weiter unten.
+  [/protein ?(bar|riegel)|barebells|quest bar|grenade|carb killa|\bone bar|built bar|fitcrunch|rxbar|layenberger|powerbar|\bclif\b|nature valley|farmer riegel|energy ?bar|snack ?bar|müsliriegel|muesli ?bar|granola bar/i, "proteinbar"],
+  [/\bwhey\b|protein ?(powder|pulver|shake|drink|pudding)|designer whey|impact whey|gold standard|iso ?100|casein|collagen|\besn\b|myprotein|optimum nutrition|dymatize|more nutrition|oh yeah|premier protein|yfood|\bhuel\b|gainomax|\bisolate\b|mass gainer|\bbcaa\b|\beaa\b/i, "shake"],
+  [/red bull|monster energy|energy ?drink|\bnocco\b|rivella|coca.?cola|\bcoke\b|pepsi|fanta|sprite|schweppes|ice ?tea|eistee|limonade|lemonade|\bmate\b|\btonic\b|ginger ale|kombucha/i, "soda"],
+  [/oreo|biscuit|keks|guetzli|cracker|digestive|prinzenrolle|leibniz|petit beurre|spitzbuben|mailänderli|brunsli|lebkuchen|biberli/i, "cookie"],
+  [/kinder|bueno|lindt|lindor|truffle|trüffel|praline|toblerone|milka|ragusa|cailler|ferrero|rocher|raffaello|m&m|snickers|twix|\bmars\b|bounty|kitkat|kit kat|ovomaltine|\bovo\b|nutella|kägi/i, "chocolate"],
+  [/pringles|zweifel|lay.?s\b|doritos|tortilla chips|popcorn|salzstangen|bretzel|pretzel|^(?!.*fish).*\bchips?\b/i, "crisps"],
+  [/cervelat|wienerli|bratwurst|salami|landjäger|chorizo|frankfurter|lyoner|fleischkäse/i, "sausage"],
+  [/\bzopf|züpfe|\bbrot\b|vollkornbrot|baguette|brötchen|weggli|bürli|ciabatta|bagel|semmel|laugen/i, "bread"],
+  [/gipfeli|pain au chocolat|brioche|plunder/i, "croissant"],
+  [/skewer|spiess|spieß/i, "steakplate"],
+  [/eggplant|aubergine/i, "grilledveg"],
+  [/sweet ?potato|süsskartoffel|süßkartoffel|patate douce/i, "sweetpotato"],
+  [/œuf|oeuf|\beier\b/i, "egg"],
+  [/bircher|overnight oats|haferbrei|griessbrei|semolina/i, "porridge"],
+  [/älplermagronen|magronen|montagnarde/i, "macncheese"],
+  [/gruy[eè]re|emmentaler|appenzeller|tilsiter|vacherin|sbrinz/i, "cheese"],
+  [/\bglace\b|gelato|magnum|cornetto|sorbet|frozen yog/i, "icecream"],
+  [/kaffee|espresso|cappuccino|nespresso|caff[eè] latte|latte macchiato/i, "coffee"],
+  [/cranberr|preiselbeer|johannisbeer|currant/i, "raspberry"],
   // Fast-Food-Artikel und weitere Sorten (vor allgemeinen Regeln, damit z.B. "Hot wings" Hähnchen zeigt)
   [/hot ?dog|coney|pretzel dog|relish dog/i, "hotdog"], [/ice cream|glace|sundae|mcflurry|frosty|soft serve|icedream|ben & jerry|gelato|sorbet/i, "icecream"], [/pesto/i, "sauce"], [/guacamole/i, "guacamole"],
   [/whopper|big mac|big tasty|big king|\bking\b|stacker|dave.s|double-double|smokeshack|mcrib|mcdouble|mcplant|quarter ?pound|cheeseburger|hamburger|royal|mcchicken|mccrispy|zinger|slider/i, "burger"], [/original recipe|tender|wing|strips|drumstick|fried chicken|chickstar|chick-n|karaage|popcorn chicken|spicy deluxe|twister/i, "friedchicken"],
@@ -8179,14 +8199,16 @@ function foodImg(name = "") {
   return "/food/plate.webp";
 }
 function FoodThumb({ food, size = 42 }) {
-  const [broken, setBroken] = useState(false);
+  // Sofort das passende Kategoriefoto; ein Produktfoto (oft 3-5 s vom Bildserver) blendet darüber ein, sobald es geladen ist.
+  const [state, setState] = useState("loading"); // loading | ok | broken
   const url = food && (food.imageUrl || food.image);
   return (
-    <div data-food-thumb aria-hidden="true" style={{ width: size, height: size, borderRadius: 12, background: "#F4F6F9", border: "1px solid #E7EBF0", display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden", flexShrink: 0 }}>
-      {url && !broken ? (
-        <img src={url} alt="" loading="lazy" onError={() => setBroken(true)} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
-      ) : (
+    <div data-food-thumb aria-hidden="true" style={{ position: "relative", width: size, height: size, borderRadius: 12, background: "#F4F6F9", border: "1px solid #E7EBF0", display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden", flexShrink: 0 }}>
+      {state !== "ok" && (
         <img src={foodImg(food && food.name)} alt="" loading="lazy" style={{ width: "86%", height: "86%", objectFit: "contain", filter: "drop-shadow(0 2px 3px rgba(15,23,42,0.18))" }} />
+      )}
+      {url && state !== "broken" && (
+        <img src={url} alt="" loading="lazy" onLoad={() => setState("ok")} onError={() => setState("broken")} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", background: "#fff", opacity: state === "ok" ? 1 : 0, transition: "opacity 0.25s ease" }} />
       )}
     </div>
   );
