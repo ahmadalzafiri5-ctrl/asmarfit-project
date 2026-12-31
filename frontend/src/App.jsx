@@ -3296,6 +3296,9 @@ EXERCISE_LIBRARY.sort((a, b) => ["chest", "back", "shoulders", "arms", "legs", "
 /* Curated recipes — browsable and loggable as a meal in one tap. Category
    reuses the same keys as the meal sections (breakfast/lunch/dinner/snacks)
    so it shares translations with the rest of the app. */
+// Fotos der Standard-Rezepte (eigene Rezepte mit Foto behalten ihr eigenes Bild)
+const RECIPE_PHOTO = { scrambled_eggs: "scrambled", overnight_oats: "porridge", yogurt_berries: "yogurt", lentil_soup: "soup", tuna_salad: "tuna", protein_shake: "shake", trail_mix: "nuts" };
+const recipePhoto = (r) => r.image || "/food/" + (RECIPE_PHOTO[r.key] || (/chicken.*rice|rice.*chicken/i.test(r.name) ? "bowl" : /salmon/i.test(r.name) ? "salmonplate" : /stir.?fry/i.test(r.name) ? "stirfry" : /pasta/i.test(r.name) ? "pasta" : /cottage/i.test(r.name) ? "yogurt" : null) || foodImg(r.name).replace("/food/", "").replace(".webp", "")) + (r.image ? "" : ".webp");
 const RECIPES = [
   {
     key: "scrambled_eggs",
@@ -8130,6 +8133,18 @@ function CountryScreen({ t, lang, current, detected, onPick }) {
 // Bild neben einem Suchtreffer: Produktfoto (Open Food Facts), sonst ein passendes Essensfoto
 // Getränke und Gerichte zuerst, damit "Apple juice" ein Saft-Bild bekommt und kein Apfel-Bild
 const FOOD_IMG = [
+  // Gerichte, deren Name eine Zutat enthält, zuerst richtig zuordnen
+  [/\((6|12) in\)|footlong|\bsub\b|classic (chicken sandwich|roast beef)|double roast beef|beef .n cheddar|bagel|toastie/i, "sandwich"],
+  [/chocolate (shake|milk)|schoko ?(shake|milch)/i, "shake"], [/lava cake|brownie/i, "brownie"], [/carrot cake|cheesecake/i, "cake"],
+  [/dark chocolate|milk chocolate|white chocolate|chocolate bar|schokolade/i, "chocolate"],
+  [/pancake|pfannkuchen|crêpe|crepe/i, "pancake"], [/waffle fries|waffle-fries/i, "fries"], [/watermelon|wassermelone|melon/i, "melon"],
+  [/pineapple|ananas/i, "pineapple"], [/popcorn chicken/i, "friedchicken"], [/pork tenderloin|schweinefilet/i, "meat"],
+  [/filet-o-fish|fish burger|fischburger|long chicken|crispy chicken$|chicken shack/i, "burger"],
+  [/twister|burrito(?! bowl)|crunchwrap/i, "wrap"], [/burrito bowl|power bowl|gyudon/i, "bowl"], [/crunchy taco/i, "taco"],
+  [/honey walnut shrimp/i, "shrimp"], [/orange chicken|string bean chicken|kung pao|sweet .? sour|broccoli beef|beijing beef|chop suey/i, "stirfry"],
+  [/butter chicken|rogan josh|tikka|korma|vindaloo/i, "curry"], [/biryani/i, "rice"], [/egg bites|protein box/i, "egg"],
+  [/garlic knots|sourdough|sauerteig/i, "bread"], [/avocado toast/i, "avocado"], [/baked potato/i, "potato"], [/pizza salami|salami pizza/i, "pizza"],
+  [/corn ?flakes|cereal/i, "oats"], [/cornstarch|maisstärke/i, "flour"], [/mango sticky rice/i, "mango"],
   // Marken und Schweizer Begriffe zuerst (sonst Teller-Foto). Nur eindeutige Wörter, Gerichte folgen weiter unten.
   [/protein ?(bar|riegel)|barebells|quest bar|grenade|carb killa|\bone bar|built bar|fitcrunch|rxbar|layenberger|powerbar|\bclif\b|nature valley|farmer riegel|energy ?bar|snack ?bar|müsliriegel|muesli ?bar|granola bar/i, "proteinbar"],
   [/\bwhey\b|protein ?(powder|pulver|shake|drink|pudding)|designer whey|impact whey|gold standard|iso ?100|casein|collagen|\besn\b|myprotein|optimum nutrition|dymatize|more nutrition|oh yeah|premier protein|yfood|\bhuel\b|gainomax|\bisolate\b|mass gainer|\bbcaa\b|\beaa\b/i, "shake"],
@@ -8152,10 +8167,10 @@ const FOOD_IMG = [
   [/cranberr|preiselbeer|johannisbeer|currant/i, "raspberry"],
   // Fast-Food-Artikel und weitere Sorten (vor allgemeinen Regeln, damit z.B. "Hot wings" Hähnchen zeigt)
   [/hot ?dog|coney|pretzel dog|relish dog/i, "hotdog"], [/ice cream|glace|sundae|mcflurry|frosty|soft serve|icedream|ben & jerry|gelato|sorbet/i, "icecream"], [/pesto/i, "sauce"], [/guacamole/i, "guacamole"],
-  [/whopper|big mac|big tasty|big king|\bking\b|stacker|dave.s|double-double|smokeshack|mcrib|mcdouble|mcplant|quarter ?pound|cheeseburger|hamburger|royal|mcchicken|mccrispy|zinger|slider/i, "burger"], [/original recipe|tender|wing|strips|drumstick|fried chicken|chickstar|chick-n|karaage|popcorn chicken|spicy deluxe|twister/i, "friedchicken"],
+  [/whopper|big mac|big tasty|big king|\bking\b|stacker|dave.s|double-double|smokeshack|mcrib|mcdouble|mcplant|quarter ?pound|cheeseburger|hamburger|royal|mcchicken|mccrispy|zinger|slider/i, "burger"], [/original recipe|(?<!pork )tender(?!loin)|wing|strips|drumstick|fried chicken|chickstar|chick-n|karaage|popcorn chicken|spicy deluxe|twister/i, "friedchicken"],
   [/\bsub\b|footlong|6"|6-inch|b\.m\.t|italian hero|cold cut|subway|melt\b|french dip|pastrami|blt|b\.l\.t|lobster roll|brisket/i, "sandwich"], [/slice\)|margherita|hawaii|diavola|supreme \(|calzone|cheesy bites/i, "pizza"], [/chalupa|gordita|tostada|meximelt|carnitas|barbacoa|sofritas|crunchwrap/i, "taco"],
-  [/sauce|ketchup|mayo|mustard|senf|remoulade|dressing|aioli|vinegar|essig/i, "sauce"],
-  [/fanta|sprite|pepsi|limonata|pellegrino|iced tea|eistee/i, "soda"], [/ayran|lassi/i, "milk"], [/tiramis|panna cotta|pudding|mousse/i, "pannacotta"], [/baklava|künefe|kunefe|börek|borek|böreği/i, "baklava"], [/churro|cinnamon twist/i, "churros"],
+  [/^(?!.*\b(with|mit|in|and|und)\b).*(sauce|ketchup|mayo|mustard|senf|remoulade|dressing|aioli|vinegar|essig)/i, "sauce"],
+  [/fanta|sprite|pepsi|limonata|pellegrino|iced tea|eistee/i, "soda"], [/ayran|\blassi\b/i, "milk"], [/tiramis|panna cotta|pudding|mousse/i, "pannacotta"], [/baklava|künefe|kunefe|börek|borek|böreği/i, "baklava"], [/churro|cinnamon twist/i, "churros"],
   [/samosa|pakora/i, "samosa"], [/naan|pita|focaccia|bruschetta|flatbread|fladenbrot/i, "naan"], [/ribs|rippchen/i, "ribs"], [/ribeye|souvlaki|satay|skewer|spiess|spieß/i, "steakplate"], [/grilled vegetables|grillgemüse|gemista|ratatouille/i, "grilledveg"],
   [/chips \(bag\)|crisps|potato chips/i, "crisps"], [/wedges/i, "fries"], [/coleslaw|super greens|caprese/i, "lettuce"], [/chow mein|chop suey/i, "noodles"], [/palak|paneer|dal tadka|tadka/i, "curry"],
   [/raita|tzatziki/i, "yogurt"], [/moussaka/i, "lasagna"], [/peking duck|ente\b|duck/i, "chicken"], [/onigiri|california roll|maki/i, "sushi"], [/edamame/i, "beans"],
@@ -8172,22 +8187,22 @@ const FOOD_IMG = [
   [/schnitzel|cordon bleu|escalope/i, "schnitzel"], [/steak|entrecote|filet mignon/i, "steakplate"], [/kebab|kebap|döner|doner|gyro|shawarma/i, "kebab"], [/falafel/i, "falafel"], [/hummus/i, "hummus"],
   [/burrito|wrap|quesadilla/i, "wrap"], [/nacho/i, "nachos"], [/poke|buddha bowl|bowl/i, "bowl"], [/caesar/i, "caesar"], [/greek salad|griechischer salat/i, "greeksalad"],
   [/tuna salad|thunfischsalat/i, "tuna"], [/tuna|thunfisch/i, "fish"], [/salmon, raw|lachs, roh|smoked salmon|räucherlachs/i, "fish"], [/salmon|lachs/i, "salmonplate"], [/omelet/i, "omelette"], [/scrambled|rührei/i, "scrambled"], [/quiche|tarte salée/i, "quiche"],
-  [/french toast|arme ritter|pain perdu/i, "frenchtoast"], [/waffle|waffel/i, "waffle"], [/fondue/i, "fondue"], [/raclette/i, "cheese"], [/rösti|rosti|hash brown/i, "potato"],
+  [/french toast|arme ritter|pain perdu/i, "frenchtoast"], [/waffle(?! fries)|waffel/i, "waffle"], [/fondue/i, "fondue"], [/raclette/i, "cheese"], [/rösti|rosti|hash brown/i, "potato"],
   [/fries|pommes|chips/i, "fries"], [/pie|strudel|wähe/i, "pie"], [/brownie/i, "brownie"], [/muffin|cupcake/i, "muffin"], [/porridge|oatmeal|haferbrei/i, "porridge"],
-  [/granola|knuspermüsli|crunchy/i, "granola"],
+  [/granola|knuspermüsli|crunchy (muesli|müsli|granola|oat)/i, "granola"],
   // Getränke, Snacks und Grundzutaten
-  [/juice|saft|smoothie/i, "juice"], [/cola|soda|lemonade|limonade|energy/i, "soda"], [/beer|bier/i, "beer"], [/wine|wein/i, "wine"], [/coffee|kaffee|espresso|cappuccino|latte/i, "coffee"],
-  [/tea\b|tee\b/i, "tea"], [/water|wasser/i, "water"], [/protein|whey|shake/i, "shake"], [/cake|kuchen|torte/i, "cake"], [/cookie|keks|biscuit/i, "cookie"],
+  [/juice|saft|smoothie/i, "juice"], [/\bcola\b|coca|\bsoda\b|lemonade|limonade|energy drink/i, "soda"], [/beer|bier/i, "beer"], [/wine|wein/i, "wine"], [/coffee|kaffee|espresso|cappuccino|latte/i, "coffee"],
+  [/tea\b|tee\b/i, "tea"], [/\bwater\b(?!melon)|wasser(?!melone)/i, "water"], [/protein|whey|shake/i, "shake"], [/(?<!pan|rice )cake|kuchen|torte/i, "cake"], [/cookie|keks|biscuit/i, "cookie"],
   [/donut/i, "donut"], [/ice cream|glace|eis\b/i, "icecream"], [/croissant/i, "croissant"], [/pancake|pfannkuchen|crêpe/i, "pancake"], [/pizza/i, "pizza"],
   [/burger/i, "burger"], [/sandwich|panini|toastie/i, "sandwich"], [/taco/i, "taco"], [/sushi/i, "sushi"], [/soup|suppe/i, "soup"],
   [/chocolate|schokolad|cocoa|kakao/i, "chocolate"], [/honey|honig/i, "honey"], [/oat|hafer|muesli|müesli|müsli|cereal|cornflakes/i, "oats"], [/pasta|spaghetti|nudel|noodle|penne/i, "pasta"], [/rice|reis/i, "rice"],
-  [/bread|brot|toast|baguette|bun|brötchen/i, "bread"], [/banan/i, "banana"], [/apple|apfel/i, "apple"], [/pear|birne/i, "pear"], [/orange|mandarin|clementin/i, "orange"],
+  [/bread|brot|toast|baguette|bun|brötchen/i, "bread"], [/banan/i, "banana"], [/(?<!pine)apple|apfel/i, "apple"], [/pear|birne/i, "pear"], [/orange|mandarin|clementin/i, "orange"],
   [/lemon|zitron|lime|limette/i, "lemon"], [/grape|traube/i, "grapes"], [/strawberr|erdbeer/i, "strawberry"], [/blueberr|heidelbeer|blaubeer/i, "blueberry"], [/cherr|kirsch/i, "cherry"],
   [/peach|pfirsich|apricot|aprikos/i, "peach"], [/pineapple|ananas/i, "pineapple"], [/mango/i, "mango"], [/kiwi/i, "kiwi"], [/melon/i, "melon"],
   [/coconut|kokos/i, "coconut"], [/avocado/i, "avocado"], [/tomat/i, "tomato"], [/potato|kartoffel/i, "potato"], [/sweet potato|süsskartoffel|süßkartoffel/i, "sweetpotato"],
   [/carrot|karotte|rüebli|möhre/i, "carrot"], [/broccoli|brokkoli/i, "broccoli"], [/cucumber|gurke/i, "cucumber"], [/lettuce|salad|salat|spinach|spinat/i, "lettuce"], [/pepper|paprika/i, "pepper"],
-  [/corn|mais/i, "corn"], [/mushroom|pilz|champignon/i, "mushroom"], [/onion|zwiebel/i, "onion"], [/garlic|knoblauch/i, "garlic"], [/bean|bohne|lentil|linse|chickpea|kichererbs/i, "beans"],
-  [/egg|\bei\b|eier/i, "egg"], [/chicken|hähnchen|huhn|poulet|turkey|pute/i, "chicken"], [/beef|rind|steak|pork|schwein|lamb|lamm|meat|fleisch/i, "meat"], [/bacon|speck/i, "bacon"], [/sausage|wurst|hot dog/i, "sausage"],
+  [/corn(?! ?flakes|starch)|\bmais\b/i, "corn"], [/mushroom|pilz|champignon/i, "mushroom"], [/onion|zwiebel/i, "onion"], [/garlic|knoblauch/i, "garlic"], [/bean|bohne|lentil|linse|chickpea|kichererbs/i, "beans"],
+  [/\beggs?\b|\bei\b|\beier\b/i, "egg"], [/chicken|hähnchen|huhn|poulet|turkey|pute/i, "chicken"], [/beef|rind|steak|pork|schwein|lamb|lamm|meat|fleisch/i, "meat"], [/bacon|speck/i, "bacon"], [/sausage|wurst|hot dog/i, "sausage"],
   [/salmon|lachs|tuna|thunfisch|fish|fisch|cod|dorsch/i, "fish"], [/shrimp|garnel|crevette/i, "shrimp"], [/milk|milch/i, "milk"], [/yog(h)?urt|joghurt|quark|skyr/i, "yogurt"], [/cheese|käse|mozzarella|feta/i, "cheese"],
   [/butter/i, "butter"], [/nut|nuss|almond|mandel|peanut|erdnuss|cashew/i, "nuts"],
 ];
@@ -8197,6 +8212,15 @@ function foodImg(name = "") {
   if (yog) return "/food/yogurt.webp";
   for (const [re, k] of FOOD_IMG) if (re.test(name)) return "/food/" + k + ".webp";
   return "/food/plate.webp";
+}
+// Essens-Emojis (Vorratsordner, Restaurant-Ketten) als echte Fotos der App zeigen; unbekannte Emojis bleiben stehen.
+const EMOJI_PHOTO = { "🥣": "oats", "🍝": "pasta", "🥩": "steakplate", "🥦": "broccoli", "🍎": "apple", "🥛": "milk", "🍫": "chocolate", "🥜": "nuts", "🧀": "cheese", "🍞": "bread", "🥚": "egg", "🧂": "sauce", "🥫": "beans",
+  "🍕": "pizza", "🍔": "burger", "🥙": "kebab", "🍜": "ramen", "🍗": "friedchicken", "🌮": "taco", "🥪": "sandwich", "🥢": "dumplings", "🥡": "friedrice", "🥖": "bread", "🥐": "croissant", "👑": "burger", "🐔": "friedchicken",
+  "🍳": "egg", "🍩": "donut", "🍣": "sushi", "🍟": "fries", "🍛": "curry", "🌯": "wrap", "☕": "coffee", "🥗": "lettuce", "🍦": "icecream", "🍽️": "plate" };
+function EmojiPhoto({ emoji, size = 26 }) {
+  const k = EMOJI_PHOTO[emoji];
+  if (!k) return <span style={{ fontSize: size, lineHeight: 1 }}>{emoji}</span>;
+  return <img src={"/food/" + k + ".webp"} alt="" aria-hidden="true" style={{ width: size * 1.35, height: size * 1.35, objectFit: "contain", filter: "drop-shadow(0 2px 3px rgba(15,23,42,0.18))", flexShrink: 0, verticalAlign: "middle" }} />;
 }
 function FoodThumb({ food, size = 42 }) {
   // Sofort das passende Kategoriefoto; ein Produktfoto (oft 3-5 s vom Bildserver) blendet darüber ein, sobald es geladen ist.
@@ -8307,7 +8331,7 @@ function FoodSearchScreen({ t, lang, onAdd, onOpenBarcode, onOpenPhoto, myMeals 
 
           {pantryFolder && (
             <div style={{ display: "flex", alignItems: "center", gap: 10, background: COLORS.goldSoft, border: "1px solid " + COLORS.gold, borderRadius: 14, padding: "11px 14px", marginBottom: 12 }}>
-              <span style={{ fontSize: 22 }}>{pantryFolder.emoji}</span>
+              <EmojiPhoto emoji={pantryFolder.emoji} size={22} />
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ fontFamily: "var(--f-text)", fontSize: 11.5, color: COLORS.dim }}>{t.pantryPickBanner}</div>
                 <div style={{ fontFamily: "var(--f-display)", fontSize: 14, fontWeight: 700, color: COLORS.text }}>{pantryFolder.name}</div>
@@ -10336,7 +10360,7 @@ function FastFoodMenu({ t, lang, chain, items, onAdd, onDelete, onDeleteChain, o
         <ChevronLeft size={14} /> {t.ffBack}
       </div>
       <div style={{ fontFamily: "var(--f-display)", fontSize: 20, fontWeight: 800, color: COLORS.text }}>{t.ffMenuTitle}</div>
-      <div style={{ ...small, marginBottom: 14 }}>{chain.emoji} {chain.name}</div>
+      <div style={{ ...small, marginBottom: 14, display: "flex", alignItems: "center", gap: 6 }}><EmojiPhoto emoji={chain.emoji} size={14} /> {chain.name}</div>
 
       <Card style={{ marginBottom: 14 }}>
         <div style={{ fontFamily: "var(--f-display)", fontSize: 14, fontWeight: 700, color: COLORS.text, marginBottom: 4 }}>{t.ffWorldSearch}</div>
@@ -10607,7 +10631,7 @@ function FastFoodScreen({ t, lang, data, setData, goalKcal, eatenKcal, eatenProt
           {shown.map((c) => (
             <div key={c.id} data-chain={c.id} onClick={() => pickChain(c)} style={{ position: "relative", borderRadius: 18, padding: "16px 14px 14px", cursor: "pointer", minHeight: 118, background: "linear-gradient(145deg, " + c.color + "38, " + c.color + "10)", border: "1px solid " + c.color + "66", display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
               {last === c.id && <span style={{ position: "absolute", top: 10, right: 10, background: COLORS.text, color: COLORS.bg, borderRadius: 999, padding: "2px 8px", fontFamily: "var(--f-display)", fontSize: 9.5, fontWeight: 700 }}>{t.ffLast}</span>}
-              <span style={{ fontSize: 30 }}>{c.emoji}</span>
+              <EmojiPhoto emoji={c.emoji} size={30} />
               <div>
                 <div style={{ fontFamily: "var(--f-display)", fontSize: 16, fontWeight: 800, color: COLORS.text, lineHeight: 1.15 }}>{c.name}</div>
                 <div style={{ ...small, fontSize: 11.5, marginTop: 3 }}>{c.items.length + ((data.custom || {})[c.id] || []).length} {t.ffItems}{c.generic ? " · " + t.ffGeneric : c.src === "dataset" ? " · " + t.ffSrcShort_dataset : ""}</div>
@@ -10671,7 +10695,7 @@ function FastFoodScreen({ t, lang, data, setData, goalKcal, eatenKcal, eatenProt
         {dots(1)}
         {backLink(t.ffOtherPlace, "chain")}
         <div style={{ fontFamily: "var(--f-display)", fontSize: 22, fontWeight: 800, color: COLORS.text }}>{t.ffHowMuch}</div>
-        <div style={{ ...small, marginBottom: 6 }}>{chain.emoji} {chain.name}</div>
+        <div style={{ ...small, marginBottom: 6, display: "flex", alignItems: "center", gap: 6 }}><EmojiPhoto emoji={chain.emoji} size={14} /> {chain.name}</div>
         {chain.src === "dataset" && <div data-src-note style={{ ...small, fontSize: 11.5, lineHeight: 1.45, marginBottom: 6 }}>{t.ffSrcNote_dataset}</div>}
 
         <div style={{ position: "relative", width: 240, height: 240, margin: "0 auto" }}>
@@ -11030,7 +11054,7 @@ function PantryScreen({ t, lang, pantry, initialSlot, openId, onAddTo, onCreateF
         return (
           <Card key={f.id} style={{ padding: 0, marginBottom: 12, overflow: "hidden" }}>
             <div onClick={() => setOpen(isOpen ? null : f.id)} style={{ display: "flex", alignItems: "center", gap: 12, padding: "14px 16px", cursor: "pointer" }}>
-              <span style={{ fontSize: 26, lineHeight: 1 }}>{f.emoji}</span>
+              <EmojiPhoto emoji={f.emoji} size={26} />
               <div style={{ flex: 1, minWidth: 0 }}>
                 {renaming && renaming.id === f.id ? (
                   <input
@@ -11137,13 +11161,13 @@ function PantryScreen({ t, lang, pantry, initialSlot, openId, onAddTo, onCreateF
         {suggestions.length > 0 && (
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 12 }}>
             {suggestions.map((s) => (
-              <Chip key={s} label={pantryEmojiFor(s) + " " + s} onClick={() => create(s)} />
+              <Chip key={s} label={<span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}><EmojiPhoto emoji={pantryEmojiFor(s)} size={14} />{s}</span>} onClick={() => create(s)} />
             ))}
           </div>
         )}
         <div style={{ display: "flex", gap: 6, overflowX: "auto", marginBottom: 10 }}>
           {PANTRY_EMOJIS.map((e) => (
-            <div key={e} onClick={() => setEmoji(emoji === e ? null : e)} style={{ width: 36, height: 36, borderRadius: 10, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 19, cursor: "pointer", flexShrink: 0, background: (emoji || pantryEmojiFor(name)) === e ? COLORS.goldSoft : COLORS.raised, border: "1px solid " + ((emoji || pantryEmojiFor(name)) === e ? COLORS.gold : COLORS.border) }}>{e}</div>
+            <div key={e} onClick={() => setEmoji(emoji === e ? null : e)} style={{ width: 36, height: 36, borderRadius: 10, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 19, cursor: "pointer", flexShrink: 0, background: (emoji || pantryEmojiFor(name)) === e ? COLORS.goldSoft : COLORS.raised, border: "1px solid " + ((emoji || pantryEmojiFor(name)) === e ? COLORS.gold : COLORS.border) }}><EmojiPhoto emoji={e} size={19} /></div>
           ))}
         </div>
         <div style={{ display: "flex", gap: 8 }}>
@@ -11613,7 +11637,7 @@ function RecipesScreen({ t, lang, onAdd, onDone, customRecipes = [], onSaveRecip
                 onClick={() => setSelected(r)}
                 style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "12px", borderBottom: i < results.length - 1 ? "1px solid " + COLORS.border : "none", cursor: "pointer" }}
               >
-                {r.image && <img src={r.image} alt="" loading="lazy" style={{ width: 46, height: 46, borderRadius: 10, objectFit: "cover", objectPosition: "left top", marginRight: 12, flexShrink: 0, background: COLORS.raised }} onError={(e) => { e.currentTarget.style.display = "none"; }} />}
+                <img src={recipePhoto(r)} alt="" loading="lazy" style={{ width: 46, height: 46, borderRadius: 10, objectFit: r.image ? "cover" : "contain", objectPosition: r.image ? "left top" : "center", marginRight: 12, flexShrink: 0, background: COLORS.raised }} onError={(e) => { e.currentTarget.style.display = "none"; }} />
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ fontFamily: "var(--f-text)", fontSize: 14, color: COLORS.text }}>{r.custom ? "★ " : ""}{lang === "de" ? r.nameDe : r.name}</div>
                   <div style={{ fontFamily: "var(--f-text)", fontSize: 11.5, color: COLORS.dim, marginTop: 2 }}>
