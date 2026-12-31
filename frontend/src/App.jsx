@@ -336,6 +336,7 @@ const STR = {
     greetingDay: "Hello",
     greetingEvening: "Good evening",
     kcalLeft: "left today",
+    kcalLeftDay: "left",
     lastWorkout: "Last workout",
     currentWeight: "Current weight",
     todaysNote: "Today's note",
@@ -1718,6 +1719,7 @@ const STR = {
     greetingDay: "Hallo",
     greetingEvening: "Guten Abend",
     kcalLeft: "übrig heute",
+    kcalLeftDay: "übrig",
     lastWorkout: "Letztes Workout",
     currentWeight: "Aktuelles Gewicht",
     noWorkoutsYet: "Noch keine Workouts",
@@ -3297,7 +3299,7 @@ EXERCISE_LIBRARY.sort((a, b) => ["chest", "back", "shoulders", "arms", "legs", "
    reuses the same keys as the meal sections (breakfast/lunch/dinner/snacks)
    so it shares translations with the rest of the app. */
 // Fotos der Standard-Rezepte (eigene Rezepte mit Foto behalten ihr eigenes Bild)
-const RECIPE_PHOTO = { scrambled_eggs: "scrambled", overnight_oats: "porridge", yogurt_berries: "yogurt", lentil_soup: "soup", tuna_salad: "tuna", protein_shake: "shake", trail_mix: "nuts" };
+const RECIPE_PHOTO = { scrambled_eggs: "scrambled", overnight_oats: "porridge", yogurt_berries: "yogurt", chicken_rice_broccoli: "chicken", lentil_soup: "curry", tuna_salad: "lettuce", salmon_sweet_potato: "salmonplate", tofu_stirfry: "stirfry", wholewheat_pasta: "bolognese", protein_shake: "shake", cottage_pineapple: "pineapple", trail_mix: "nuts" };
 const recipePhoto = (r) => r.image || "/food/" + (RECIPE_PHOTO[r.key] || (/chicken.*rice|rice.*chicken/i.test(r.name) ? "bowl" : /salmon/i.test(r.name) ? "salmonplate" : /stir.?fry/i.test(r.name) ? "stirfry" : /pasta/i.test(r.name) ? "pasta" : /cottage/i.test(r.name) ? "yogurt" : null) || foodImg(r.name).replace("/food/", "").replace(".webp", "")) + (r.image ? "" : ".webp");
 const RECIPES = [
   {
@@ -3515,6 +3517,19 @@ const CARDIO_MET = { running: 9.8, treadmill: 9, cycling: 7.5, rowing_machine: 7
 const burnKcal = (met, weightKg, minutes) => Math.round((met * (weightKg || 70) * minutes) / 60);
 const stepsKcal = (steps, weightKg) => Math.round(steps * 0.00057 * (weightKg || 70));
 
+// Kalorienziel pro Mahlzeit, auf 10 gerundet; Snacks bekommen den Rest, damit die Summe genau das Tagesziel ergibt
+function mealKcalTarget(goal, key) {
+  const r = (p) => Math.round((goal * p) / 10) * 10;
+  if (key === "snacks") return goal - r(0.25) - r(0.35) - r(0.3);
+  return r({ breakfast: 0.25, lunch: 0.35, dinner: 0.3 }[key] || 0.25);
+}
+// Abgeschlossene Trainings: Dauer in Minuten (wie im Verlauf), kurze Trainings als "< 1 min"
+function formatMinutes(totalSeconds) {
+  if (totalSeconds == null) return "–";
+  if (totalSeconds < 60) return "< 1 min";
+  const m = Math.round(totalSeconds / 60);
+  return m >= 60 ? Math.floor(m / 60) + " h " + String(m % 60).padStart(2, "0") + " min" : m + " min";
+}
 function formatDuration(totalSeconds) {
   if (totalSeconds == null) return "–:--";
   const m = Math.floor(totalSeconds / 60);
@@ -4830,7 +4845,8 @@ function FastingScreen({ t, lang }) {
     setFast((f) => ({ ...f, active: { start: t0 - ago * 3600000, hours: f.plan } }));
     setNow(t0);
   };
-  const stop = () => setFast((f) => (f.active ? { ...f, active: null, history: [{ start: f.active.start, end: Date.now(), hours: f.active.hours }, ...f.history].slice(0, 60) } : f));
+  // Unter 10 Minuten zählt als abgebrochen: kein Eintrag "0 h 00 min" im Verlauf
+  const stop = () => setFast((f) => (!f.active ? f : Date.now() - f.active.start < 10 * 60000 ? { ...f, active: null } : { ...f, active: null, history: [{ start: f.active.start, end: Date.now(), hours: f.active.hours }, ...f.history].slice(0, 60) }));
   const week = fast.history.filter((h) => Date.now() - h.end <= 7 * 86400000);
   const wk = week.filter((h) => h.end - h.start >= h.hours * 3600000 - 60000).length;
   const small = { fontFamily: "var(--f-text)", fontSize: 12.5, color: COLORS.dim, lineHeight: 1.5 };
@@ -5430,7 +5446,7 @@ function HomeScreen({ trainingActive = false, planLabel = "", t, profile, meals,
           <div style={{ fontFamily: "var(--f-text)", fontSize: 12, color: COLORS.dim }}>{t.lastWorkout}</div>
           {lastWorkout ? (
             <>
-              <div style={{ fontFamily: "var(--f-display)", fontSize: 16, fontWeight: 600, color: COLORS.text, marginTop: 2 }}>{formatDuration(lastWorkout.durationSec)}</div>
+              <div style={{ fontFamily: "var(--f-display)", fontSize: 16, fontWeight: 600, color: COLORS.text, marginTop: 2 }}>{formatMinutes(lastWorkout.durationSec)}</div>
               <div style={{ fontFamily: "var(--f-text)", fontSize: 12, color: COLORS.dim, marginTop: 2 }}>{lastWorkout.volumeKg > 0 ? `${Math.round(lastWorkout.volumeKg)} kg` : `${lastWorkout.burnedKcal || 0} kcal`}</div>
             </>
           ) : (
@@ -5569,7 +5585,7 @@ function NutritionScreen({ t, lang, meals, macroTargets, myMeals, cheats, histor
                 <GaugeRing pct={kcalGoal ? (eaten / kcalGoal) * 100 : 0} size={148} stroke={9}>
                   <div style={{ textAlign: "center" }}>
                     <div style={{ fontFamily: "var(--f-display)", fontSize: 28, fontWeight: 800, color: over ? COLORS.coral : COLORS.text, lineHeight: 1, fontVariantNumeric: "tabular-nums" }}>{kcalGoal > 0 ? Math.abs(kcalGoal - eaten) : eaten}</div>
-                    <div style={{ fontFamily: "var(--f-text)", fontSize: 12, fontWeight: 600, color: COLORS.dim, marginTop: 5 }}>{kcalGoal > 0 ? (over ? t.kcalOverN.replace("{n}", "").trim() || "kcal" : "kcal " + t.kcalLeft) : "kcal"}</div>
+                    <div style={{ fontFamily: "var(--f-text)", fontSize: 12, fontWeight: 600, color: COLORS.dim, marginTop: 5 }}>{kcalGoal > 0 ? (over ? t.kcalOverN.replace("{n}", "").trim() || "kcal" : "kcal " + (isToday ? t.kcalLeft : t.kcalLeftDay)) : "kcal"}</div>
                   </div>
                 </GaugeRing>
                 {side(kcalGoal, t.goalLabel)}
@@ -5662,7 +5678,7 @@ function NutritionScreen({ t, lang, meals, macroTargets, myMeals, cheats, histor
                 "day",
                 {
                   title: t.shareTypeDay,
-                  date: new Date().toLocaleDateString(localeOf(lang), { weekday: "long", day: "numeric", month: "long" }),
+                  date: new Date(viewDate + "T12:00:00").toLocaleDateString(localeOf(lang), { weekday: "long", day: "numeric", month: "long" }),
                   kcal: sum("kcal"),
                   kcalLabel: "kcal",
                   macros: [
@@ -5729,7 +5745,7 @@ function NutritionScreen({ t, lang, meals, macroTargets, myMeals, cheats, histor
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ fontFamily: "var(--f-display)", fontSize: 16, fontWeight: 700, color: COLORS.text }}>{m.label}</div>
                     <div style={{ fontFamily: "var(--f-text)", fontSize: 12.5, fontWeight: 600, color: COLORS.dim, marginTop: 2, fontVariantNumeric: "tabular-nums" }}>
-                      {kcalGoal > 0 ? kcal + " / " + Math.round((kcalGoal * ({ breakfast: 0.25, lunch: 0.35, dinner: 0.3, snacks: 0.1 }[m.key] || 0.25)) / 10) * 10 + " kcal" : kcal + " kcal"}
+                      {kcalGoal > 0 ? kcal + " / " + mealKcalTarget(kcalGoal, m.key) + " kcal" : kcal + " kcal"}
                     </div>
                   </div>
                   {isToday && (
@@ -6415,7 +6431,7 @@ function TrainingScreen({ t, lang, planName, planDays = [], personalBests, worko
                     {w.imported ? " · " + (w.source || "Health") : ""}
                   </div>
                   <div style={{ fontFamily: "var(--f-text)", fontSize: 11.5, color: COLORS.dim, marginTop: 2 }}>
-                    {[w.durationSec > 0 ? Math.round(w.durationSec / 60) + " min" : null, w.volumeKg > 0 ? Math.round(w.volumeKg) + " kg" : null, w.burnedKcal > 0 ? Math.round(w.burnedKcal) + " kcal" : null, (w.sets || []).length ? (w.sets || []).length + " " + ((w.sets || []).length === 1 && t.setSingular ? t.setSingular : t.setsLabel) : null].filter(Boolean).join(" · ") || "—"}
+                    {[w.durationSec > 0 ? formatMinutes(w.durationSec) : null, w.volumeKg > 0 ? Math.round(w.volumeKg) + " kg" : null, w.burnedKcal > 0 ? Math.round(w.burnedKcal) + " kcal" : null, (w.sets || []).length ? (w.sets || []).length + " " + ((w.sets || []).length === 1 && t.setSingular ? t.setSingular : t.setsLabel) : null].filter(Boolean).join(" · ") || "—"}
                   </div>
                 </div>
                 <ChevronLeft size={16} color={COLORS.dim} style={{ transform: openHist === w.dateISO ? "rotate(90deg)" : "rotate(-90deg)", flexShrink: 0, transition: "transform .2s" }} />
@@ -6470,7 +6486,7 @@ function TrainingScreen({ t, lang, planName, planDays = [], personalBests, worko
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
         <Card>
           <IconBubble icon={Timer} color="#22A06B" size={38} />
-          <div style={{ fontFamily: "var(--f-display)", fontSize: 20, fontWeight: 800, color: COLORS.text, marginTop: 10 }}>{formatDuration(avgSessionSec)}</div>
+          <div style={{ fontFamily: "var(--f-display)", fontSize: 20, fontWeight: 800, color: COLORS.text, marginTop: 10 }}>{formatMinutes(avgSessionSec)}</div>
           <div style={{ fontFamily: "var(--f-text)", fontSize: 12, color: COLORS.dim, marginTop: 2 }}>{t.avgSession}</div>
         </Card>
         <Card>
@@ -7986,7 +8002,7 @@ function WorkoutSummary({ t, lang, summary, onDone, onDifficulty = () => {} }) {
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, marginBottom: 18, textAlign: "left" }}>
         <Card>
           <Timer size={17} color={COLORS.teal} />
-          <div style={{ fontFamily: "var(--f-display)", fontSize: 20, fontWeight: 700, color: COLORS.text, marginTop: 8 }}>{formatDuration(summary?.durationSec)}</div>
+          <div style={{ fontFamily: "var(--f-display)", fontSize: 20, fontWeight: 700, color: COLORS.text, marginTop: 8 }}>{formatMinutes(summary?.durationSec)}</div>
           <div style={{ fontFamily: "var(--f-text)", fontSize: 12, color: COLORS.dim, marginTop: 2 }}>{t.duration}</div>
         </Card>
         <Card>
@@ -8062,7 +8078,7 @@ function WorkoutSummary({ t, lang, summary, onDone, onDifficulty = () => {} }) {
             {
               title: t.workoutDone,
               date: new Date().toLocaleDateString(localeOf(lang), { weekday: "long", day: "numeric", month: "long" }),
-              duration: formatDuration(summary?.durationSec),
+              duration: formatMinutes(summary?.durationSec),
               durationLabel: t.duration,
               volume: Math.round(summary?.volumeKg || 0) + " kg",
               volumeLabel: t.volume,
@@ -8134,6 +8150,10 @@ function CountryScreen({ t, lang, current, detected, onPick }) {
 // Getränke und Gerichte zuerst, damit "Apple juice" ein Saft-Bild bekommt und kein Apfel-Bild
 const FOOD_IMG = [
   // Gerichte, deren Name eine Zutat enthält, zuerst richtig zuordnen
+  [/\bbologna\b|mortadella|lyoner|fleischkäse/i, "sausage"], [/^fat,|schmalz|\blard\b|tallow/i, "oil"], [/barebell|protein ?bar|riegel/i, "proteinbar"],
+  [/chicken paprika|paprikahuhn|paprika chicken|paprikash/i, "chicken"], [/jus de pomme|apfelsaft|apfel.*saft|jus d.orange|orangensaft|\bjus\b|\bsaft\b/i, "juice"],
+  [/\bpomme(s)?\b(?! (de terre|frites))|\bpomme\b/i, "apple"], [/pommes de terre|kartoffeln?\b/i, "potato"], [/\bfromage\b/i, "cheese"], [/\bpoulet\b|\bh[aä]hnchen/i, "chicken"],
+  [/\bpain\b(?! au chocolat)/i, "bread"], [/\bboeuf\b|\bbœuf\b|\brind/i, "meat"], [/\bpoisson\b|\bsaumon\b/i, "fish"], [/\blait\b/i, "milk"], [/\briz\b|\breis\b/i, "rice"],
   [/\((6|12) in\)|footlong|\bsub\b|classic (chicken sandwich|roast beef)|double roast beef|beef .n cheddar|bagel|toastie/i, "sandwich"],
   [/chocolate (shake|milk)|schoko ?(shake|milch)/i, "shake"], [/lava cake|brownie/i, "brownie"], [/carrot cake|cheesecake/i, "cake"],
   [/dark chocolate|milk chocolate|white chocolate|chocolate bar|schokolade/i, "chocolate"],
@@ -8214,7 +8234,7 @@ function foodImg(name = "") {
   return "/food/plate.webp";
 }
 // Essens-Emojis (Vorratsordner, Restaurant-Ketten) als echte Fotos der App zeigen; unbekannte Emojis bleiben stehen.
-const EMOJI_PHOTO = { "🥣": "oats", "🍝": "pasta", "🥩": "steakplate", "🥦": "broccoli", "🍎": "apple", "🥛": "milk", "🍫": "chocolate", "🥜": "nuts", "🧀": "cheese", "🍞": "bread", "🥚": "egg", "🧂": "sauce", "🥫": "beans",
+const EMOJI_PHOTO = { "🥣": "oats", "🍝": "bolognese", "🐟": "fishchips", "🐮": "burger", "🥤": "shake", "🥩": "steakplate", "🥦": "broccoli", "🍎": "apple", "🥛": "milk", "🍫": "chocolate", "🥜": "nuts", "🧀": "cheese", "🍞": "bread", "🥚": "egg", "🧂": "sauce", "🥫": "beans",
   "🍕": "pizza", "🍔": "burger", "🥙": "kebab", "🍜": "ramen", "🍗": "friedchicken", "🌮": "taco", "🥪": "sandwich", "🥢": "dumplings", "🥡": "friedrice", "🥖": "bread", "🥐": "croissant", "👑": "burger", "🐔": "friedchicken",
   "🍳": "egg", "🍩": "donut", "🍣": "sushi", "🍟": "fries", "🍛": "curry", "🌯": "wrap", "☕": "coffee", "🥗": "lettuce", "🍦": "icecream", "🍽️": "plate" };
 function EmojiPhoto({ emoji, size = 26 }) {
@@ -8232,7 +8252,7 @@ function FoodThumb({ food, size = 42 }) {
         <img src={foodImg(food && food.name)} alt="" loading="lazy" style={{ width: "86%", height: "86%", objectFit: "contain", filter: "drop-shadow(0 2px 3px rgba(15,23,42,0.18))" }} />
       )}
       {url && state !== "broken" && (
-        <img src={url} alt="" loading="lazy" onLoad={() => setState("ok")} onError={() => setState("broken")} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", background: "#fff", opacity: state === "ok" ? 1 : 0, transition: "opacity 0.25s ease" }} />
+        <img src={url} alt="" loading="lazy" onLoad={(e) => setState(e.currentTarget.naturalWidth >= 80 ? "ok" : "broken")} onError={() => setState("broken")} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", background: "#fff", opacity: state === "ok" ? 1 : 0, transition: "opacity 0.25s ease" }} />
       )}
     </div>
   );
@@ -8430,7 +8450,7 @@ function FoodSearchScreen({ t, lang, onAdd, onOpenBarcode, onOpenPhoto, myMeals 
                         }}
                         style={{ display: "flex", alignItems: "center", gap: 12, padding: "10px 12px", borderBottom: i < arr.length - 1 ? "1px solid " + COLORS.border : "none", cursor: "pointer" }}
                       >
-                        <FoodThumb food={f} size={38} />
+                        <FoodThumb food={m} size={38} />
                         <div style={{ flex: 1, minWidth: 0 }}>
                           <div style={{ fontFamily: "var(--f-text)", fontSize: 14, color: COLORS.text }}>{m.name}</div>
                           <div style={{ fontFamily: "var(--f-text)", fontSize: 11.5, color: COLORS.dim, marginTop: 2 }}>{m.kcal} kcal · P {m.protein} g</div>
@@ -9016,8 +9036,8 @@ function HistoryScreen({ t, lang, history, streak, workoutHistory, kcalGoal }) {
           ))}
         </div>
         <div style={{ display: "flex", justifyContent: "space-between", marginTop: 6, fontFamily: "var(--f-text)", fontSize: 10.5, color: COLORS.dim }}>
-          <span>{chartDays[0].d.getDate()}.{chartDays[0].d.getMonth() + 1}.</span>
-          <span>{chartDays[chartDays.length - 1].d.getDate()}.{chartDays[chartDays.length - 1].d.getMonth() + 1}.</span>
+          <span>{chartDays[0].d.toLocaleDateString("en-GB", { day: "numeric", month: "short" })}</span>
+          <span>{chartDays[chartDays.length - 1].d.toLocaleDateString("en-GB", { day: "numeric", month: "short" })}</span>
         </div>
         <div style={{ display: "flex", justifyContent: "space-between", marginTop: 10, fontFamily: "var(--f-text)", fontSize: 12.5, color: COLORS.dim }}>
           <span>{t.chartAvg}: <b style={{ color: COLORS.text }}>{chartAvg ? chartAvg.toLocaleString(locale) + " kcal" : "–"}</b></span>
@@ -9091,7 +9111,7 @@ function HistoryScreen({ t, lang, history, streak, workoutHistory, kcalGoal }) {
             {dayWorkouts.length > 0 && (
               <div style={{ marginTop: 10, fontFamily: "var(--f-text)", fontSize: 13, color: COLORS.text }}>
                 <span style={{ fontFamily: "var(--f-display)", fontSize: 12, fontWeight: 600, color: COLORS.gold }}>{t.dayWorkouts}: </span>
-                {dayWorkouts.map((w) => Math.round((w.durationSec || 0) / 60) + " min").join(", ")}
+                {dayWorkouts.map((w) => formatMinutes(w.durationSec || 0)).join(", ")}
               </div>
             )}
           </>
@@ -11301,7 +11321,7 @@ function CheatScreen({ t, cheats, onAdd, onDelete, onUpdate = () => {}, premium 
           {r.note ? <span style={{ color: COLORS.dim }}> · {r.note}</span> : null}
         </div>
         <div style={{ fontFamily: "var(--f-text)", fontSize: 11.5, color: COLORS.dim, marginTop: 2 }}>
-          {new Date(r.date + "T00:00").toLocaleDateString()} · {dim ? t.cheatPast : label(r)}
+          {new Date(r.date + "T00:00").toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" })} · {dim ? t.cheatPast : label(r)}
         </div>
       </div>
       <div onClick={() => onDelete(r.id)} style={{ cursor: "pointer", padding: 6 }}>
@@ -11358,7 +11378,7 @@ function CheatScreen({ t, cheats, onAdd, onDelete, onUpdate = () => {}, premium 
                 <span style={{ fontFamily: "var(--f-display)", fontSize: 14.5, fontWeight: 700, color: COLORS.text }}>{t.cheatPlanTitle}</span>
               </div>
               <div style={{ fontFamily: "var(--f-text)", fontSize: 12.5, color: COLORS.dim, marginBottom: 10 }}>
-                {new Date(nextDay.date + "T00:00").toLocaleDateString()}
+                {new Date(nextDay.date + "T00:00").toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" })}
               </div>
               <div style={{ fontFamily: "var(--f-text)", fontSize: 12.5, color: COLORS.dim, marginBottom: 7 }}>{t.cheatExtra}</div>
               <div style={{ display: "flex", gap: 8, marginBottom: 12 }}>
@@ -11629,7 +11649,7 @@ function RecipesScreen({ t, lang, onAdd, onDone, customRecipes = [], onSaveRecip
               <Chip key={c.key} label={c.label} active={cat === c.key} onClick={() => setCat(c.key)} />
             ))}
           </div>
-          <Card style={{ padding: 4, maxHeight: 480, overflowY: "auto" }}>
+          <Card style={{ padding: 4 }}>
             {results.length === 0 && <div style={{ padding: 12, fontFamily: "var(--f-text)", fontSize: 13, color: COLORS.dim }}>{t.noResults}</div>}
             {results.map((r, i) => (
               <div
@@ -12563,7 +12583,7 @@ function ExerciseLibrary({ t, lang, mode, onAdd, onFinishPicking, personalBests 
           ) : (
             history.map((h, i) => (
               <div key={i} style={{ display: "flex", justifyContent: "space-between", gap: 10, padding: "6px 0", fontFamily: "var(--f-text)", fontSize: 13, color: COLORS.text }}>
-                <span style={{ color: COLORS.dim, whiteSpace: "nowrap" }}>{new Date(h.dateISO).toLocaleDateString(localeOf(lang))}</span>
+                <span style={{ color: COLORS.dim, whiteSpace: "nowrap" }}>{new Date(h.dateISO).toLocaleDateString(localeOf(lang), { weekday: "short", day: "numeric", month: "short" })}</span>
                 <span style={{ textAlign: "right" }}>{h.text}</span>
               </div>
             ))
@@ -17097,7 +17117,11 @@ export default function AsmarFitApp() {
       />
     );
     topTitle = t.workoutTitle;
-    showBack = () => setOverlay(null);
+    // Leeres, nie gestartetes Training beim Zurückgehen verwerfen, damit kein "Workout paused · 0:00"-Banner hängen bleibt
+    showBack = () => {
+      setActiveWorkout((w) => (w && w.notStarted && !(w.entries || []).length ? null : w));
+      setOverlay(null);
+    };
   } else if (overlay === "workoutSummary") {
     content = <WorkoutSummary t={t} lang={lang} summary={lastWorkoutSummary} onDone={() => setOverlay(null)} onDifficulty={(a) => setDifficultyBias(biasFor(a))} />;
     topTitle = t.workoutDone;
@@ -17740,7 +17764,7 @@ export default function AsmarFitApp() {
                 </div>
               </div>
             )}
-            {activeWorkout && overlay !== "workout" && <WorkoutBanner t={t} aw={activeWorkout} onOpen={() => startOrResumeWorkout()} />}
+            {activeWorkout && !(activeWorkout.notStarted && !(activeWorkout.entries || []).length) && overlay !== "workout" && <WorkoutBanner t={t} aw={activeWorkout} onOpen={() => startOrResumeWorkout()} />}
             {activeWorkout && <WorkoutLongPrompt t={t} aw={activeWorkout} onEnd={() => startOrResumeWorkout()} />}
             <div ref={scrollRef} style={isPhone ? { flex: 1, minHeight: 0, overflowY: "auto" } : { height: 700, overflowY: "auto" }}>{content}</div>
             {paywallLock && (

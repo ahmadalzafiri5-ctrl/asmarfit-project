@@ -40,6 +40,8 @@ const TXT = {
     targetSame: "Keep your current weight",
     targetBadCut: "To lose weight, pick a goal below your current weight.",
     targetBadGain: "To gain weight, pick a goal above your current weight.",
+    targetBadLow: "This goal is below a healthy weight for your height. Please pick at least {min} kg.",
+    targetBadHigh: "This goal is above a healthy weight for your height. Please pick at most {max} kg.",
     nameTitle: "What should we call you?",
     nameSub: "Optional. Only shown in your app.",
     namePh: "Your first name",
@@ -94,6 +96,8 @@ const TXT = {
     targetSame: "Aktuelles Gewicht halten",
     targetBadCut: "Zum Abnehmen wähle ein Ziel unter deinem aktuellen Gewicht.",
     targetBadGain: "Zum Zunehmen wähle ein Ziel über deinem aktuellen Gewicht.",
+    targetBadLow: "Dieses Ziel liegt unter einem gesunden Gewicht für deine Grösse. Bitte wähle mindestens {min} kg.",
+    targetBadHigh: "Dieses Ziel liegt über einem gesunden Gewicht für deine Grösse. Bitte wähle höchstens {max} kg.",
     nameTitle: "Wie dürfen wir dich nennen?",
     nameSub: "Freiwillig. Nur in deiner App sichtbar.",
     namePh: "Dein Vorname",
@@ -357,12 +361,23 @@ export function SimpleOnboarding({ lang, onFinish, onLegal, computeKcalGoal, com
   const [target, setTarget] = useState(null);
   const [name, setName] = useState("");
   const [calcStage, setCalcStage] = useState(0);
-  const targetDate = useMemo(() => new Date(Date.now() + 84 * 86400000).toISOString().slice(0, 10), []);
   const id = STEPS[step];
   const tgt = target == null ? weight : target;
+  // Gesunder Zielbereich: BMI 17,5 bis 35 für die angegebene Grösse
+  const hM = height / 100;
+  const tgtMin = Math.round(17.5 * hM * hM);
+  const tgtMax = Math.round(35 * hM * hM);
+  // Abnehmen: nicht unter die Untergrenze; Zunehmen: nicht über die Obergrenze (Zwischenziele beim Abnehmen bleiben erlaubt)
+  const outOfRange = (goal === "cut" && tgt < tgtMin) || ((goal === "gain" || goal === "bulk") && tgt > tgtMax);
+  // Zieldatum aus einem gesunden Tempo: 0,5 kg/Woche abnehmen, 0,25 kg/Woche zunehmen (mindestens 4 Wochen)
+  const targetDate = useMemo(() => {
+    const diff = Math.abs(tgt - weight);
+    const weeks = diff > 0 ? Math.max(4, Math.ceil(diff / (goal === "cut" ? 0.5 : 0.25))) : 12;
+    return new Date(Date.now() + weeks * 7 * 86400000).toISOString().slice(0, 10);
+  }, [tgt, weight, goal]);
   const age = thisYear - year;
   const tooYoung = age < 16;
-  const badTarget = (goal === "cut" && tgt >= weight) || ((goal === "gain" || goal === "bulk") && tgt < weight);
+  const badTarget = (goal === "cut" && tgt >= weight) || ((goal === "gain" || goal === "bulk") && tgt < weight) || outOfRange;
 
   const go = (n) => {
     setDir(n > step ? 1 : -1);
@@ -523,7 +538,7 @@ export function SimpleOnboarding({ lang, onFinish, onLegal, computeKcalGoal, com
         <Wheel testid="target" values={range(35, 250)} value={tgt} onChange={setTarget} unit="kg" />
         <div style={{ textAlign: "center", marginTop: 16 }}>
           {badTarget ? (
-            <div data-ob-target-bad style={{ fontFamily: "var(--f-text)", fontSize: 14, color: "var(--c-coral)", lineHeight: 1.45 }}>{goal === "cut" ? T.targetBadCut : T.targetBadGain}</div>
+            <div data-ob-target-bad style={{ fontFamily: "var(--f-text)", fontSize: 14, color: "var(--c-coral)", lineHeight: 1.45 }}>{outOfRange ? (goal === "cut" ? T.targetBadLow.replace("{min}", tgtMin) : T.targetBadHigh.replace("{max}", tgtMax)) : goal === "cut" ? T.targetBadCut : T.targetBadGain}</div>
           ) : (
             <span style={{ display: "inline-block", padding: "8px 14px", borderRadius: 999, background: "var(--c-goldSoft)", color: "var(--c-gold)", fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 14 }}>{label}</span>
           )}
@@ -578,7 +593,7 @@ export function SimpleOnboarding({ lang, onFinish, onLegal, computeKcalGoal, com
         <div style={{ width: 64, height: 64, borderRadius: "50%", background: "var(--c-gold)", margin: "4px auto 18px", display: "flex", alignItems: "center", justifyContent: "center", animation: "obPop 0.6s cubic-bezier(0.16,1,0.3,1) both", boxShadow: "0 12px 30px rgba(37,99,235,0.35)" }}>
           <Check size={32} color="#fff" strokeWidth={3} />
         </div>
-        <h2 style={{ fontFamily: "var(--f-display)", fontSize: 28, fontWeight: 800, letterSpacing: "-0.02em", color: "var(--c-text)", margin: 0 }}>
+        <h2 style={{ fontFamily: "var(--f-display)", fontSize: 28, fontWeight: 800, letterSpacing: "-0.02em", color: "var(--c-text)", margin: 0, overflowWrap: "anywhere", wordBreak: "break-word" }}>
           {T.planTitle}
           {name.trim() ? `, ${name.trim()}` : ""}
         </h2>
