@@ -9,7 +9,7 @@ const KEY_FILE = "C:/Users/StartKlar/Downloads/asfit-keys/AuthKey_86D3V624UQ.p8"
 const KEY_ID = "86D3V624UQ";
 const ISSUER = "23fe3417-7673-4b56-a861-bdf3b143af13";
 const APP_ID = "6837000916";
-const [dir, displayType = "APP_IPHONE_67"] = process.argv.slice(2);
+const [dir, displayType = "APP_IPHONE_67", locale = "en-US"] = process.argv.slice(2);
 
 const b64u = (b) => Buffer.from(b).toString("base64url");
 function jwt() {
@@ -35,7 +35,8 @@ const versions = await asc("GET", `/apps/${APP_ID}/appStoreVersions?filter[platf
 const v = versions.data.find((x) => ["PREPARE_FOR_SUBMISSION", "DEVELOPER_REJECTED", "REJECTED", "METADATA_REJECTED"].includes(x.attributes.appStoreState)) || versions.data[0];
 console.log("Version:", v.attributes.versionString, v.attributes.appStoreState);
 const locs = await asc("GET", `/appStoreVersions/${v.id}/appStoreVersionLocalizations`);
-const loc = locs.data.find((l) => l.attributes.locale === "en-US") || locs.data[0];
+const loc = locs.data.find((l) => l.attributes.locale === locale);
+if (!loc) throw new Error("Sprache " + locale + " nicht gefunden");
 console.log("Lokalisierung:", loc.attributes.locale);
 
 const sets = await asc("GET", `/appStoreVersionLocalizations/${loc.id}/appScreenshotSets?limit=50`);
