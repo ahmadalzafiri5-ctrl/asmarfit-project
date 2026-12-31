@@ -5,6 +5,8 @@ import "@fontsource/nunito/latin-700.css";
 import "@fontsource/nunito/latin-800.css";
 import React from "react";
 import ReactDOM from "react-dom/client";
+import { installNetGuard, OfflineBanner } from "./netGuard.jsx";
+installNetGuard();
 import App from "./App.jsx";
 // fonts come with the app (no request to Google, and they work offline in the Android app)
 import "@fontsource/sora/latin-500.css";
@@ -71,6 +73,7 @@ class CrashGuard extends React.Component {
 ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>
     <CrashGuard>
+      <OfflineBanner />
       <App />
     </CrashGuard>
   </React.StrictMode>
