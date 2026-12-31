@@ -1,6 +1,6 @@
 // Schutz bei schlechtem Netz (Hotel-WLAN, 3G, Wechsel WLAN -> Mobilfunk):
 // 1) Jede Anfrage an unseren Server hat eine Zeitgrenze. Statt endlos zu laden, kommt nach
-//    30 s (KI: 90 s) ein normaler Netzwerkfehler, den die Bildschirme schon als Fehler anzeigen.
+//    30 s (KI: 120 s) ein normaler Netzwerkfehler, den die Bildschirme schon als Fehler anzeigen.
 // 2) Schickt ein Hotel- oder Flughafen-WLAN statt unserer Antwort eine Anmeldeseite (HTML),
 //    wird daraus eine saubere Fehlerantwort (502 JSON) statt eines JSON-Lesefehlers.
 // 3) OfflineBanner zeigt oben einen Hinweis, solange das Handy kein Netz hat.
@@ -15,10 +15,10 @@ export function installNetGuard() {
   const guarded = async (input, init = {}) => {
     const url = typeof input === "string" ? input : (input && input.url) || "";
     if (!url.startsWith(API_BASE)) return orig(input, init);
-    const ms = SLOW.test(url) ? 90000 : 30000;
+    const ms = SLOW.test(url) ? 120000 : 30000;
     const ctl = new AbortController();
     let timedOut = false;
-    const timer = setTimeout(() => { timedOut = true; ctl.abort(); }, ms);
+    const timer = setTimeout(() => { timedOut = true; ctl.abort(new TypeError("Network request timed out")); }, ms); // Grund = Netzwerkfehler, auch wenn erst res.json() abbricht
     const outer = init && init.signal;
     if (outer) {
       if (outer.aborted) ctl.abort();
@@ -28,15 +28,17 @@ export function installNetGuard() {
       const res = await orig(input, { ...init, signal: ctl.signal });
       const type = res.headers.get("content-type") || "";
       if (type.includes("text/html")) {
+        clearTimeout(timer);
         return new Response(JSON.stringify({ error: "bad_network" }), { status: 502, headers: { "Content-Type": "application/json" } });
       }
+      // Die Zeitgrenze läuft weiter, bis die ganze Antwort gelesen ist: hängt der Inhalt nach den
+      // ersten Daten (langsames Netz), bricht res.json() ab statt endlos zu warten. Danach ist der Abbruch wirkungslos.
       return res;
     } catch (e) {
+      clearTimeout(timer);
       // Eigene Zeitgrenze: wie ein Netzwerkfehler melden. Ein Abbruch durch den Aufrufer bleibt ein AbortError.
       if (timedOut && !(outer && outer.aborted)) throw new TypeError("Network request timed out");
       throw e;
-    } finally {
-      clearTimeout(timer);
     }
   };
   guarded.__asfitGuard = true;

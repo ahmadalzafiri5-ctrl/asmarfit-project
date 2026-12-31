@@ -40,3 +40,12 @@
   window.addEventListener("load", mark);
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mark); else mark();
 })();
+
+// In der App laufen die Rechtstexte in einem iframe mit eigenem Zurück-Knopf:
+// Der Link "← ASFIT" würde dort die ganze App neu laden, also ausblenden.
+try {
+  if (window.self !== window.top) {
+    const hideTop = () => document.querySelectorAll('a[target="_top"]').forEach((a) => { a.style.display = "none"; });
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", hideTop); else hideTop();
+  }
+} catch (e) { /* fremder Rahmen: nichts tun */ }

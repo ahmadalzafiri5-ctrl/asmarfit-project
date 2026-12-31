@@ -362,7 +362,7 @@ const STR = {
     snacks: "Snacks",
     add: "Add",
     searchPlaceholder: "Search food",
-    searchWaking: "The server is waking up. The first search can take up to a minute …",
+    searchWaking: "This is taking longer than usual … still working on it.",
     searchMore: "Looking for more results …",
     searchShowingFor: "Showing results for",
     barcodeManualPh: "Or type the barcode number",
@@ -916,7 +916,7 @@ const STR = {
     photoTitle: "AI photo scan",
     photoHint: "Take a photo of your meal. The AI estimates calories and macros.",
     photoTake: "Take photo",
-    photoWaking: "The server is waking up. This can take up to a minute the first time …",
+    photoWaking: "This is taking longer than usual … still analysing your photo.",
     photoEditHint: "Tap the amounts to adjust them",
     photoDishName: "Name",
     photoRemoveItem: "Remove",
@@ -948,6 +948,8 @@ const STR = {
     weekScheduleSub: "For each weekday, pick what you train. Or rest.",
     weekRest: "Rest",
     trainHistAll: "Show all",
+    trainHistLess: "Show less",
+    setImplausible: "{w} kg × {r} reps is unusually high. Is that right? Tap OK to save it, or Cancel to correct it.",
     setsLabel: "sets",
     setSingular: "set",
     streakCelebrateTitle: "days in a row!",
@@ -1360,7 +1362,13 @@ const STR = {
     playErr: "The purchase was not completed. Please try again.",
     playPayHint: "Secure payment through Google Play. Cancel anytime in the Play Store.",
     applePayHint: "Secure payment through the App Store. Cancel anytime in your Apple subscriptions.",
-    premiumAutoRenew: "Subscriptions renew automatically at the price shown unless cancelled at least 24 hours before the end of the current period. Payment is charged to your App Store or Google Play account (on the web: to your card). Manage or cancel anytime in your account settings.",
+    payStoreIos: "your Apple ID account",
+    storeNameIos: "the App Store",
+    storeNameAndroid: "Google Play",
+    storeNameWeb: "the App Store or Google Play",
+    payStoreAndroid: "your Google Play account",
+    payStoreWeb: "your card",
+    premiumAutoRenew: "Subscriptions renew automatically at the price shown unless cancelled at least 24 hours before the end of the current period. Payment is charged to {store}. Manage or cancel anytime in your account settings.",
     premiumRestore: "Restore purchases",
     restoreDone: "Purchases restored. Premium is active.",
     restoreNone: "No active purchase found for this account.",
@@ -1373,7 +1381,7 @@ const STR = {
     premiumCancel: "Cancel subscription",
     premiumCancelNote: "You keep Premium until the end of the period you already paid.",
     premiumResume: "Undo cancellation",
-    premiumStoreHint: "On your phone the subscription runs through Google Play or the App Store. You can change or cancel it there at any time.",
+    premiumStoreHint: "On your phone the subscription runs through {storeName}. You can change or cancel it there at any time.",
     premiumManageStore: "Manage in store",
     authTitle: "Sign in",
     authRegister: "Create account",
@@ -1416,7 +1424,7 @@ const STR = {
     authLogout: "Sign out",
     authDelete: "Delete account",
     authDeleteSure: "Really delete your account? Premium is lost with it.",
-    authDeleteStoreHint: "Your account and synced data are deleted for good. A subscription from the App Store or Google Play keeps running until you cancel it in your store account.",
+    authDeleteStoreHint: "Your account and synced data are deleted for good. A subscription from {storeName} keeps running until you cancel it in your store account.",
     authDeleteConfirm: "Delete for good",
     authNotSignedIn: "Not signed in",
     billingPay: "Continue to payment (Visa, Apple Pay, Google Pay)",
@@ -1453,7 +1461,7 @@ const STR = {
     importPaste: "Paste",
     foodLinkTitle: "Link detected: get the nutrition values from the recipe",
     foodLinkSub: "Works with recipe sites and TikTok. For Instagram, copy the caption of the post and paste the text.",
-    intakeTitle: "Intake log",
+    intakeTitle: "Supplements",
     intakeCatalogTitle: "Choose a substance",
     intakeAmountHint: "The list only holds names. You type in the amount yourself; the app gives no recommendation and no dosing.",
     intakeSearch: "Search (name or brand)",
@@ -1653,7 +1661,7 @@ const STR = {
     noResults: "No food found. Try a different search.",
     searchLoading: "Searching …",
     searchTypeMore: "Type at least 2 characters.",
-    serverError: "Can't reach the server. Check your internet connection and try again in a moment.",
+    serverError: "Couldn't connect right now. Check your internet connection and try again in a moment.",
     approxLabel: "Note",
     barcodeLoading: "Looking up product …",
     barcodeTypeCode: "Type the code instead",
@@ -1751,7 +1759,7 @@ const STR = {
     snacks: "Snacks",
     add: "Hinzufügen",
     searchPlaceholder: "Lebensmittel suchen",
-    searchWaking: "Der Server wacht auf. Die erste Suche kann bis zu einer Minute dauern …",
+    searchWaking: "Das dauert länger als sonst … wir sind noch dran.",
     searchMore: "Suche weitere Treffer …",
     searchShowingFor: "Ergebnisse für",
     barcodeManualPh: "Oder die Nummer unter dem Barcode eintippen",
@@ -2305,7 +2313,7 @@ const STR = {
     photoTitle: "KI-Foto-Scan",
     photoHint: "Mach ein Foto von deiner Mahlzeit. Die KI schätzt Kalorien und Makros.",
     photoTake: "Foto aufnehmen",
-    photoWaking: "Der Server wacht gerade auf. Beim ersten Mal kann das bis zu einer Minute dauern …",
+    photoWaking: "Das dauert länger als sonst … dein Foto wird noch ausgewertet.",
     photoEditHint: "Tippe auf die Mengen, um sie anzupassen",
     photoDishName: "Name",
     photoRemoveItem: "Entfernen",
@@ -2337,6 +2345,8 @@ const STR = {
     weekScheduleSub: "Wähle für jeden Wochentag, was du trainierst. Oder Pause.",
     weekRest: "Pause",
     trainHistAll: "Alle anzeigen",
+    trainHistLess: "Weniger anzeigen",
+    setImplausible: "{w} kg × {r} Wiederholungen ist ungewöhnlich hoch. Stimmt das? OK speichert den Satz, Abbrechen lässt dich ihn korrigieren.",
     setsLabel: "Sätze",
     setSingular: "Satz",
     streakCelebrateTitle: "Tage in Folge!",
@@ -2749,7 +2759,13 @@ const STR = {
     playErr: "Der Kauf wurde nicht abgeschlossen. Bitte versuch es noch einmal.",
     playPayHint: "Sichere Zahlung über Google Play. Kündigen jederzeit im Play Store.",
     applePayHint: "Sichere Zahlung über den App Store. Kündigen jederzeit in deinen Apple-Abos.",
-    premiumAutoRenew: "Abos verlängern sich automatisch zum angezeigten Preis, sofern sie nicht mindestens 24 Stunden vor Ende der laufenden Periode gekündigt werden. Die Zahlung erfolgt über dein App-Store- oder Google-Play-Konto (im Web: über deine Karte). Verwalten oder kündigen jederzeit in den Kontoeinstellungen.",
+    payStoreIos: "dein Apple-ID-Konto",
+    storeNameIos: "App Store",
+    storeNameAndroid: "Google Play",
+    storeNameWeb: "App Store bzw. Google Play",
+    payStoreAndroid: "dein Google-Play-Konto",
+    payStoreWeb: "deine Karte",
+    premiumAutoRenew: "Abos verlängern sich automatisch zum angezeigten Preis, sofern sie nicht mindestens 24 Stunden vor Ende der laufenden Periode gekündigt werden. Die Zahlung erfolgt über {store}. Verwalten oder kündigen jederzeit in den Kontoeinstellungen.",
     premiumRestore: "Käufe wiederherstellen",
     restoreDone: "Käufe wiederhergestellt. Premium ist aktiv.",
     restoreNone: "Für dieses Konto wurde kein aktiver Kauf gefunden.",
@@ -2762,7 +2778,7 @@ const STR = {
     premiumCancel: "Abo kündigen",
     premiumCancelNote: "Premium bleibt bis zum Ende des bereits bezahlten Zeitraums aktiv.",
     premiumResume: "Kündigung zurücknehmen",
-    premiumStoreHint: "Auf dem Handy läuft das Abo über Google Play bzw. den App Store. Dort kannst du es jederzeit ändern oder kündigen.",
+    premiumStoreHint: "Auf dem Handy läuft das Abo über dein Store-Konto ({storeName}). Dort kannst du es jederzeit ändern oder kündigen.",
     premiumManageStore: "Im Store verwalten",
     authTitle: "Anmelden",
     authRegister: "Konto erstellen",
@@ -2805,7 +2821,7 @@ const STR = {
     authLogout: "Abmelden",
     authDelete: "Konto löschen",
     authDeleteSure: "Konto wirklich löschen? Premium geht damit verloren.",
-    authDeleteStoreHint: "Dein Konto und die synchronisierten Daten werden endgültig gelöscht. Ein Abo aus dem App Store oder Google Play läuft weiter, bis du es in deinem Store-Konto kündigst.",
+    authDeleteStoreHint: "Dein Konto und die synchronisierten Daten werden endgültig gelöscht. Ein Abo aus deinem Store-Konto ({storeName}) läuft weiter, bis du es in deinem Store-Konto kündigst.",
     authDeleteConfirm: "Endgültig löschen",
     authNotSignedIn: "Nicht angemeldet",
     billingPay: "Weiter zur Zahlung (Visa, Apple Pay, Google Pay)",
@@ -5331,8 +5347,8 @@ function HomeScreen({ trainingActive = false, planLabel = "", t, profile, meals,
                 {side(kcalEaten, t.eatenLabel)}
                 <GaugeRing pct={kcalGoal ? (kcalEaten / (kcalGoal + kcalBurned)) * 100 : 0} size={narrow ? 124 : 152} stroke={narrow ? 8 : 9}>
                   <div style={{ textAlign: "center" }}>
-                    <div style={{ fontFamily: "var(--f-display)", fontSize: narrow ? 26 : 30, fontWeight: 800, color: COLORS.text, lineHeight: 1, fontVariantNumeric: "tabular-nums" }}>{Math.max(kcalGoal + kcalBurned - kcalEaten, 0)}</div>
-                    <div style={{ fontFamily: "var(--f-text)", fontSize: 12, fontWeight: 600, color: COLORS.dim, marginTop: 5 }}>kcal {t.kcalLeft}</div>
+                    <div style={{ fontFamily: "var(--f-display)", fontSize: narrow ? 26 : 30, fontWeight: 800, color: kcalGoal > 0 && kcalEaten > kcalGoal + kcalBurned ? COLORS.coral : COLORS.text, lineHeight: 1, fontVariantNumeric: "tabular-nums" }}>{Math.abs(kcalGoal + kcalBurned - kcalEaten)}</div>
+                    <div style={{ fontFamily: "var(--f-text)", fontSize: 12, fontWeight: 600, color: COLORS.dim, marginTop: 5 }}>{kcalGoal > 0 && kcalEaten > kcalGoal + kcalBurned ? t.kcalOverN.replace("{n}", "").trim() || "kcal" : "kcal " + t.kcalLeft}</div>
                   </div>
                 </GaugeRing>
                 {side(kcalBurned, t.burnedLabel)}
@@ -5503,13 +5519,13 @@ function NutritionScreen({ t, lang, meals, macroTargets, myMeals, cheats, histor
     const y = dateKey(new Date(Date.now() - 86400000));
     if (viewDate === y) return t.diaryYesterday;
     const locale = localeOf(lang);
-    return new Date(viewDate + "T12:00:00").toLocaleDateString(locale, { weekday: "short", day: "numeric", month: "short" });
+    return new Date(viewDate + "T12:00:00").toLocaleDateString(locale, { weekday: "short", day: "numeric", month: "short", ...(viewDate.slice(0, 4) !== String(new Date().getFullYear()) ? { year: "numeric" } : {}) });
   })();
 
   const tools = [
     { k: "recipes", icon: BookOpen, label: t.toolRecipes, onClick: onOpenRecipes },
     // Supplements direkt vorn in der Ernährung — klar benannt, in jeder Sprache verständlich
-    ...(HIDE_INTAKE ? [] : [{ k: "intake", icon: Pill, label: "Supplements", onClick: onOpenIntake, attr: "data-intake-nutrition" }]),
+    ...(HIDE_INTAKE ? [] : [{ k: "intake", icon: Pill, label: t.intakeTitle, onClick: onOpenIntake, attr: "data-intake-nutrition" }]),
     { k: "link", icon: Link2, label: t.toolImport, onClick: () => setShowLink((v) => !v), active: showLink },
     { k: "pantry", icon: Package, label: t.toolPantry, onClick: onOpenPantry },
     { k: "fastfood", icon: Utensils, label: t.toolFastFood, onClick: onOpenFastFood, attr: "data-fastfood" },
@@ -5740,7 +5756,7 @@ function NutritionScreen({ t, lang, meals, macroTargets, myMeals, cheats, histor
                 </div>
                 {items.map((it, i) => (
                   <div key={i} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, padding: "10px 12px", borderBottom: i < items.length - 1 ? `1px solid ${COLORS.border}` : "none", fontFamily: "var(--f-text)", fontSize: 13.5, color: COLORS.text }}>
-                    <span onClick={isToday && it.grams ? () => setEditing({ slot: m.key, idx: i, grams: it.grams }) : undefined} style={{ cursor: isToday && it.grams ? "pointer" : "default", minWidth: 0 }}>
+                    <span onClick={isToday && it.grams ? () => setEditing({ slot: m.key, idx: i, grams: it.grams }) : undefined} style={{ cursor: isToday && it.grams ? "pointer" : "default", minWidth: 0, flex: 1, overflowWrap: "anywhere" }}>
                       <LightDot item={it} />
                       {it.name}
                       {it.grams ? <span style={{ color: COLORS.dim }}> · {it.grams}{it.unit || "g"}</span> : null}
@@ -5757,7 +5773,7 @@ function NutritionScreen({ t, lang, meals, macroTargets, myMeals, cheats, histor
                           <span onClick={() => onSaveMyMeal(it)} title={t.saveMine} style={{ marginLeft: 10, cursor: "pointer", color: COLORS.gold, fontSize: 16 }}>
                             {myMeals.some((x) => x.name === it.name) ? "★" : "☆"}
                           </span>
-                          <span onClick={() => onDeleteItem(m.key, i)} title={t.delete} style={{ marginLeft: 8, cursor: "pointer", color: COLORS.dim, display: "inline-flex" }}>
+                          <span onClick={() => onDeleteItem(m.key, i)} title={t.delete} role="button" aria-label={t.delete} style={{ marginLeft: 8, cursor: "pointer", color: COLORS.dim, display: "inline-flex" }}>
                             <X size={14} />
                           </span>
                         </>
@@ -6228,6 +6244,8 @@ function ExerciseGif({ src, title, corner, t }) {
   );
 }
 
+// Nur den Store der eigenen Plattform nennen (Apple lehnt Hinweise auf Google Play ab, Guideline 2.3.10)
+const storeNameFor = (t) => (Capacitor.getPlatform() === "ios" ? t.storeNameIos : Capacitor.getPlatform() === "android" ? t.storeNameAndroid : t.storeNameWeb);
 const QUICK_ICONS = { seven: Zap, hiit: Flame, core: Target, legs: Footprints };
 function IconBubble({ icon: I, color = "var(--c-gold)", size = 40 }) {
   return (
@@ -6265,6 +6283,7 @@ function templateSets(workoutHistory, key) {
 
 function TrainingScreen({ t, lang, planName, planDays = [], personalBests, workoutHistory, onStartWorkout, onOpenPlanBuilder, onOpenLibrary, onOpenRecords, activeWorkout, onSharePlan, onOpenFriends, onOpenQuick = () => {}, onOpenHistory = () => {}, savedPlans = [], onSelectPlan = () => {}, onDeletePlan = () => {}, onEditPlan = () => {} }) {
   const [openHist, setOpenHist] = useState(null); // aufgeklapptes Training im Verlauf
+  const [histAll, setHistAll] = useState(false); // "Show all": ganze Trainingsliste statt der letzten 6
   const timed = workoutHistory.filter((w) => w.durationSec > 0);
   const avgSessionSec = timed.length ? Math.round(timed.reduce((s, w) => s + w.durationSec, 0) / timed.length) : null;
   const totalVolume = Math.round(workoutHistory.reduce((s, w) => s + w.volumeKg, 0));
@@ -6402,10 +6421,10 @@ function TrainingScreen({ t, lang, planName, planDays = [], personalBests, worko
         <div data-train-history>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 10 }}>
             <span style={{ fontFamily: "var(--f-display)", fontSize: 13, fontWeight: 600, color: COLORS.dim }}>{t.historyTitle}</span>
-            <span onClick={onOpenHistory} style={{ fontFamily: "var(--f-display)", fontSize: 12, fontWeight: 600, color: COLORS.gold, cursor: "pointer" }}>{t.trainHistAll}</span>
+            {workoutHistory.length > 6 && <span data-hist-all onClick={() => setHistAll((v) => !v)} style={{ fontFamily: "var(--f-display)", fontSize: 12, fontWeight: 600, color: COLORS.gold, cursor: "pointer" }}>{histAll ? t.trainHistLess : t.trainHistAll}</span>}
           </div>
           <Card style={{ padding: 4, marginBottom: 18 }}>
-            {workoutHistory.slice(-6).reverse().map((w, i, arr) => (
+            {(histAll ? workoutHistory : workoutHistory.slice(-6)).slice().reverse().map((w, i, arr) => (
               <div key={w.dateISO + i} data-hist-row onClick={() => setOpenHist(openHist === w.dateISO ? null : w.dateISO)} style={{ cursor: "pointer", padding: "12px 12px", borderBottom: i < arr.length - 1 ? `1px solid ${COLORS.border}` : "none" }}>
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
                 <IconBubble icon={w.imported ? HeartPulse : Dumbbell} color={w.imported ? "#E8463E" : "#2585FF"} size={40} />
@@ -7175,6 +7194,14 @@ function WorkoutSession({ t, lang, startedAt, pausedAt = null, pausedMs = 0, not
     unlockAudio();
     const cur = entries[ei].sets[si];
     const was = cur.done;
+    // Tippfehler abfangen (z. B. 800 statt 80 kg): sonst landet der Satz als Rekord und verfälscht die Statistik
+    if (!was) {
+      const w = Number(String(cur.weight === "" ? cur.pw || "" : cur.weight).replace(",", ".")) || 0;
+      const rp = Number(cur.reps === "" ? cur.pr || "" : cur.reps) || 0;
+      const prev = Number(String(cur.pw || "").replace(",", ".")) || 0;
+      const odd = w > 400 || rp > 100 || (prev > 0 && w > prev * 2.5 && w - prev > 30);
+      if (odd && typeof window !== "undefined" && !window.confirm(t.setImplausible.replace("{w}", dec(w)).replace("{r}", rp))) return;
+    }
     // Ersten Satz abgehakt, aber "Start" vergessen: Uhr jetzt starten, damit Zeit und Kalorien stimmen
     if (!was && notStarted) onTogglePause();
     // Leere Felder beim Abhaken mit den grauen Vorher-Werten füllen (ein Tipp pro Satz)
@@ -7328,11 +7355,13 @@ function WorkoutSession({ t, lang, startedAt, pausedAt = null, pausedMs = 0, not
       {entries.map((en, ei) => {
         const ex = EXERCISE_LIBRARY.find((e) => e.key === en.key);
         const prev = !en.cardio ? lastSets(en.key) : null;
-        const sug = !en.cardio
+        const sug0 = !en.cardio
           ? deloadDue(workoutHistory, en.key)
             ? deloadSuggestion(workoutHistory, en.key)
             : applyDifficulty(suggestNext(prev, ex && ex.muscle), difficultyBias, ex && ex.muscle)
           : null;
+        // Vorschlag nie über der Eingabegrenze (999 kg / 99 Wdh.)
+        const sug = sug0 ? { ...sug0, weight: Math.min(999, sug0.weight || 0) || sug0.weight, reps: Math.min(99, sug0.reps || 0) || sug0.reps } : sug0;
         const linked = en.ss || entries[ei + 1]?.ss;
         return (
           <div key={ei} data-ex-card style={{ marginBottom: 18, paddingLeft: linked ? 10 : 0, borderLeft: linked ? "3px solid " + COLORS.gold : "none" }}>
@@ -8131,6 +8160,11 @@ function CountryScreen({ t, lang, current, detected, onPick }) {
 // Getränke und Gerichte zuerst, damit "Apple juice" ein Saft-Bild bekommt und kein Apfel-Bild
 const FOOD_IMG = [
   // Gerichte, deren Name eine Zutat enthält, zuerst richtig zuordnen
+  // Schlusstest 31.12.: Ersatzprodukte, Proteindrinks, Limonaden, Puddings und Brote vor ihren "Zutaten" erkennen
+  [/meatless|fleischlos|vegan (chicken|burger|nugget)|plant[- ]based|meat substitute|fleischersatz|\bquorn\b|beyond meat/i, "tofu"],
+  [/milkshake|protein (milk|shake|pudding|drink)|\bwhey\b|protein powder|proteinpulver|casein/i, "shake"], [/pud+ing/i, "yogurt"],
+  [/rivella|\bsoda\b|\bcola\b|lemonade|limonade|softdrink|soft drink|eistee|iced tea|sprite|fanta|energy drink/i, "soda"],
+  [/^bread\b|^brot\b|\bbread,/i, "bread"], [/\behrmann\b/i, "yogurt"],
   [/lentil soup|linsensuppe|\bdal\b|\bdhal\b|lentil curry|soupe de lentilles/i, "lentilsoup"], [/paneer|tikka masala|butter chicken|korma|\bindian\b|indisch|masala|vindaloo|rogan josh|biryani curry/i, "indiancurry"],
   [/protein ?(drink|getränk)/i, "shake"], [/^(?!.*energy).*(\bdrinks?\b|getränk|beverage|boisson)/i, "juice"],
   [/\bbologna\b|mortadella|lyoner|fleischkäse/i, "sausage"], [/^fat,|schmalz|\blard\b|tallow/i, "oil"], [/barebell|protein ?bar|riegel/i, "proteinbar"],
@@ -8540,7 +8574,7 @@ function FoodSearchScreen({ t, lang, onAdd, onOpenBarcode, onOpenPhoto, myMeals 
                 {t.searchShowingFor} <span style={{ color: COLORS.gold, fontWeight: 600 }}>{corrected}</span>
               </div>
             )}
-            <Card style={{ padding: 4, maxHeight: 380, overflowY: "auto" }}>
+            <Card style={{ padding: 4 }}>
               {listToShow.map((f, i) => (
                 <div
                   key={(f.fdcId ?? f.barcode ?? "") + "-" + i}
@@ -14538,7 +14572,7 @@ function PremiumScreen({ t, lang, premium, onChange, billing = false, authed = f
 
         {IS_NATIVE_APP && (
           <Card>
-            <div style={{ ...small, lineHeight: 1.5, marginBottom: 10 }}>{t.premiumStoreHint}</div>
+            <div style={{ ...small, lineHeight: 1.5, marginBottom: 10 }}>{t.premiumStoreHint.replace("{storeName}", storeNameFor(t))}</div>
             <button
               data-premium-store
               onClick={async () => {
@@ -14638,7 +14672,7 @@ function PremiumScreen({ t, lang, premium, onChange, billing = false, authed = f
       {/* Konto kommt NACH der Zahlung — hier ist keine Anmeldung mehr nötig */}
       {isPlay ? <div style={{ ...small, fontSize: 11.5, marginTop: 8, textAlign: "center" }}>{Capacitor.getPlatform() === "ios" ? t.applePayHint : t.playPayHint}</div> : billing && <div style={{ ...small, fontSize: 11.5, marginTop: 8, textAlign: "center" }}>{t.billingPayHint}</div>}
       {/* Pflichtangaben für Store-Abos: Verlängerung, Käufe wiederherstellen, AGB + Datenschutz */}
-      <div data-premium-autorenew style={{ ...small, fontSize: 10.5, marginTop: 10, textAlign: "center", lineHeight: 1.5 }}>{trial ? t.trialLegal.replace("{p}", selPrice) + " " : ""}{t.premiumAutoRenew}</div>
+      <div data-premium-autorenew style={{ ...small, fontSize: 10.5, marginTop: 10, textAlign: "center", lineHeight: 1.5 }}>{trial ? t.trialLegal.replace("{p}", selPrice) + " " : ""}{t.premiumAutoRenew.replace("{store}", Capacitor.getPlatform() === "ios" ? t.payStoreIos : Capacitor.getPlatform() === "android" ? t.payStoreAndroid : t.payStoreWeb)}</div>
       <div style={{ display: "flex", justifyContent: "center", flexWrap: "wrap", gap: "6px 14px", marginTop: 10, ...small, fontSize: 11.5 }}>
         {isPlay && (
           <span data-premium-restore onClick={restore} style={{ color: COLORS.gold, fontWeight: 600, cursor: "pointer" }}>
@@ -14700,7 +14734,7 @@ function AccountScreen({ t, auth, onAuthed, onLogout, onDelete }) {
         // Klare Bestätigung mit Abbrechen und Hinweis aufs Store-Abo (Fund aus dem Komplett-Test 23.12.2026)
         <Card style={{ marginTop: 16 }}>
           <div style={{ fontFamily: "var(--f-display)", fontSize: 15, fontWeight: 700, color: COLORS.text, marginBottom: 6 }}>{t.authDeleteSure}</div>
-          <div style={{ ...small, lineHeight: 1.5, marginBottom: 14 }}>{t.authDeleteStoreHint}</div>
+          <div style={{ ...small, lineHeight: 1.5, marginBottom: 14 }}>{t.authDeleteStoreHint.replace("{storeName}", storeNameFor(t))}</div>
           <div style={{ display: "flex", gap: 8 }}>
             <button onClick={() => setConfirm(false)} style={{ flex: 1, background: COLORS.raised, color: COLORS.text, border: "1px solid " + COLORS.border, borderRadius: 12, padding: "12px 10px", fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 14, cursor: "pointer" }}>
               {t.recipeCancel}
@@ -14852,7 +14886,6 @@ function SettingsScreen({ t, profile, reminders, onNav, onShare, shareMsg, lang 
         )
       )}
 
-      <div style={{ textAlign: "center", fontFamily: "var(--f-text)", fontSize: 11.5, color: COLORS.dim }}>{versionLabel}</div>
     </div>
   );
 }
@@ -17502,7 +17535,7 @@ export default function AsmarFitApp() {
           onReviewDone={reviewDone}
           onReviewApply={applyWeekly}
           onOpenFasting={() => setOverlay("fasting")}
-          trainingActive={!!activeWorkout}
+          trainingActive={!!activeWorkout && !isUntouchedWorkout(activeWorkout)}
           planLabel={planName}
           onQuick={(k) => {
             if (k === "food") {
