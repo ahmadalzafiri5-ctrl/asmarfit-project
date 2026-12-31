@@ -548,7 +548,7 @@ app.get("/api/food/search", async (req, res) => {
   if (foreign && lang === "en") {
     basics = basics.map((b) => {
       const de = deNameOf(b.name);
-      return de && fold(de) !== fold(b.name) ? { ...b, name: b.name + " (" + de + ")" } : b;
+      return de && fold(de) !== fold(b.name) && !fold(b.name).includes(fold(de)) ? { ...b, name: b.name + " (" + de + ")" } : b;
     });
   }
   let usda = { results: [], error: null };

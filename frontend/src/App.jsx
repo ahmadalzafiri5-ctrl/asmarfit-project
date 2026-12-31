@@ -424,6 +424,7 @@ const STR = {
     day: "Day",
     newPR: "New PR",
     volume: "Volume",
+    totalReps: "Total reps",
     exercises: "Exercises",
     exerciseSingular: "Exercise",
     viewLibrary: "Exercise library",
@@ -793,6 +794,7 @@ const STR = {
     fastPlanText: "{a} h fasting, {b} h eating",
     fastStart: "Start fasting",
     fastStop: "End fast",
+    fastTooShort: "Fasts shorter than 10 minutes are not saved.",
     fastAgo: "Started how long ago?",
     fastNow: "now",
     fastLeft: "left",
@@ -1314,6 +1316,8 @@ const STR = {
     phaseHintSlower: "Progress is slower than planned: adjust ~150 kcal per day or add more steps.",
     phaseDone: "Phase complete 🎉 Start your next phase.",
     phaseEnd: "End phase",
+    phaseTargetBadCut: "Pick a goal below your current weight, at most 25 % lower.",
+    phaseTargetBadBulk: "Pick a goal above your current weight, at most 25 % higher.",
     phaseNoWeight: "Log your weight regularly to see progress.",
     recTitle: "Recovery Score",
     recSleepQ: "How long did you sleep last night?",
@@ -1808,6 +1812,7 @@ const STR = {
     day: "Tag",
     newPR: "Neuer Rekord",
     volume: "Volumen",
+    totalReps: "Wiederholungen gesamt",
     exercises: "Übungen",
     exerciseSingular: "Übung",
     viewLibrary: "Übungsbibliothek",
@@ -2177,6 +2182,7 @@ const STR = {
     fastPlanText: "{a} h fasten, {b} h essen",
     fastStart: "Fasten starten",
     fastStop: "Fasten beenden",
+    fastTooShort: "Fasten unter 10 Minuten wird nicht gespeichert.",
     fastAgo: "Wie lange ist der Start her?",
     fastNow: "jetzt",
     fastLeft: "noch",
@@ -2698,6 +2704,8 @@ const STR = {
     phaseHintSlower: "Fortschritt langsamer als geplant: passe ~150 kcal pro Tag an oder erhöhe deine Schritte.",
     phaseDone: "Phase abgeschlossen 🎉 Starte deine nächste Phase.",
     phaseEnd: "Phase beenden",
+    phaseTargetBadCut: "Wähle ein Ziel unter deinem aktuellen Gewicht, höchstens 25 % tiefer.",
+    phaseTargetBadBulk: "Wähle ein Ziel über deinem aktuellen Gewicht, höchstens 25 % höher.",
     phaseNoWeight: "Trage dein Gewicht regelmässig ein, um den Fortschritt zu sehen.",
     recTitle: "Recovery Score",
     recSleepQ: "Wie lange hast du letzte Nacht geschlafen?",
@@ -3301,7 +3309,7 @@ EXERCISE_LIBRARY.sort((a, b) => ["chest", "back", "shoulders", "arms", "legs", "
    reuses the same keys as the meal sections (breakfast/lunch/dinner/snacks)
    so it shares translations with the rest of the app. */
 // Fotos der Standard-Rezepte (eigene Rezepte mit Foto behalten ihr eigenes Bild)
-const RECIPE_PHOTO = { scrambled_eggs: "scrambled", overnight_oats: "porridge", yogurt_berries: "yogurt", chicken_rice_broccoli: "chicken", lentil_soup: "curry", tuna_salad: "lettuce", salmon_sweet_potato: "salmonplate", tofu_stirfry: "stirfry", wholewheat_pasta: "bolognese", protein_shake: "shake", cottage_pineapple: "pineapple", trail_mix: "nuts" };
+const RECIPE_PHOTO = { scrambled_eggs: "scrambled", overnight_oats: "porridge", yogurt_berries: "yogurt", chicken_rice_broccoli: "chicken", lentil_soup: "lentilsoup", tuna_salad: "lettuce", salmon_sweet_potato: "salmonplate", tofu_stirfry: "stirfry", wholewheat_pasta: "bolognese", protein_shake: "shake", cottage_pineapple: "yogurt", trail_mix: "nuts" };
 const recipePhoto = (r) => r.image || "/food/" + (RECIPE_PHOTO[r.key] || (/chicken.*rice|rice.*chicken/i.test(r.name) ? "bowl" : /salmon/i.test(r.name) ? "salmonplate" : /stir.?fry/i.test(r.name) ? "stirfry" : /pasta/i.test(r.name) ? "pasta" : /cottage/i.test(r.name) ? "yogurt" : null) || foodImg(r.name).replace("/food/", "").replace(".webp", "")) + (r.image ? "" : ".webp");
 const RECIPES = [
   {
@@ -3519,6 +3527,11 @@ const CARDIO_MET = { running: 9.8, treadmill: 9, cycling: 7.5, rowing_machine: 7
 const burnKcal = (met, weightKg, minutes) => Math.round((met * (weightKg || 70) * minutes) / 60);
 const stepsKcal = (steps, weightKg) => Math.round(steps * 0.00057 * (weightKg || 70));
 
+// Nie gestartetes Training ohne einen einzigen eingetragenen Satz (auch nach "Repeat last workout")
+function isUntouchedWorkout(w) {
+  if (!w || !w.notStarted) return false;
+  return (w.entries || []).every((en) => (en.cardio ? !(parseFloat(en.minutes) > 0) : (en.sets || []).every((st) => !(parseInt(st.reps, 10) > 0) && !st.done)));
+}
 // Kalorienziel pro Mahlzeit, auf 10 gerundet; Snacks bekommen den Rest, damit die Summe genau das Tagesziel ergibt
 function mealKcalTarget(goal, key) {
   const r = (p) => Math.round((goal * p) / 10) * 10;
@@ -4056,7 +4069,7 @@ function AuthScreen({ t, compact = false, onDone, onSkip = null }) {
             <div style={{ fontFamily: "var(--f-display)", fontSize: 16, fontWeight: 700, color: COLORS.text }}>{authLegal === "terms" ? t.setTermsRow : t.settingsPrivacy}</div>
           </div>
           <div style={{ flex: 1, minHeight: 0 }}>
-            <LegalPageScreen src={authLegal === "terms" ? "/terms.html#en" : "/privacypolicy.html#en"} />
+            <LegalPageScreen src={authLegal === "terms" ? "/terms.html?theme=light#en" : "/privacypolicy.html?theme=light#en"} />
           </div>
         </div>
       )}
@@ -4227,7 +4240,7 @@ function Onboarding({ t, lang, setLang, onFinish, country = null, onPickCountry 
               <div style={{ fontFamily: "var(--f-display)", fontSize: 16, fontWeight: 700, color: COLORS.text }}>{legal === "terms" ? t.setTermsRow : t.settingsPrivacy}</div>
             </div>
             <div style={{ flex: 1, minHeight: 0 }}>
-              <LegalPageScreen src={legal === "terms" ? "/terms.html#en" : "/privacypolicy.html#en"} />
+              <LegalPageScreen src={legal === "terms" ? "/terms.html?theme=light#en" : "/privacypolicy.html?theme=light#en"} />
             </div>
           </div>
         )}
@@ -4358,7 +4371,7 @@ function Onboarding({ t, lang, setLang, onFinish, country = null, onPickCountry 
             <div style={{ marginBottom: 14 }}>
               <div style={{ fontFamily: "var(--f-text)", fontSize: 12.5, color: COLORS.dim, marginBottom: 6 }}>{t.obYear}</div>
               <select data-ob-year value={birth.y} onChange={(e) => setBirth((bth) => ({ ...bth, y: e.target.value }))} style={{ ...numInputStyle, width: "100%", boxSizing: "border-box", padding: "12px 10px" }}>
-                {Array.from({ length: 90 }, (_, i) => new Date().getFullYear() - 10 - i).map((v) => (
+                {Array.from({ length: 90 }, (_, i) => new Date().getFullYear() - 16 - i).map((v) => (
                   <option key={v} value={v}>
                     {v}
                   </option>
@@ -4459,7 +4472,7 @@ function Onboarding({ t, lang, setLang, onFinish, country = null, onPickCountry 
             <div style={{ fontFamily: "var(--f-display)", fontSize: 16, fontWeight: 700, color: COLORS.text }}>{legal === "terms" ? t.setTermsRow : t.settingsPrivacy}</div>
           </div>
           <div style={{ flex: 1, minHeight: 0 }}>
-            <LegalPageScreen src={legal === "terms" ? "/terms.html#en" : "/privacypolicy.html#en"} />
+            <LegalPageScreen src={legal === "terms" ? "/terms.html?theme=light#en" : "/privacypolicy.html?theme=light#en"} />
           </div>
         </div>
       )}
@@ -4810,13 +4823,18 @@ function FastingScreen({ t, lang }) {
     setNow(t0);
   };
   // Unter 10 Minuten zählt als abgebrochen: kein Eintrag "0 h 00 min" im Verlauf
-  const stop = () => setFast((f) => (!f.active ? f : Date.now() - f.active.start < 10 * 60000 ? { ...f, active: null } : { ...f, active: null, history: [{ start: f.active.start, end: Date.now(), hours: f.active.hours }, ...f.history].slice(0, 60) }));
+  const [shortFast, setShortFast] = useState(false);
+  const stop = () => {
+    if (fast.active && Date.now() - fast.active.start < 10 * 60000) { setShortFast(true); setTimeout(() => setShortFast(false), 4000); }
+    setFast((f) => (!f.active ? f : Date.now() - f.active.start < 10 * 60000 ? { ...f, active: null } : { ...f, active: null, history: [{ start: f.active.start, end: Date.now(), hours: f.active.hours }, ...f.history].slice(0, 60) }));
+  };
   const week = fast.history.filter((h) => Date.now() - h.end <= 7 * 86400000);
   const wk = week.filter((h) => h.end - h.start >= h.hours * 3600000 - 60000).length;
   const small = { fontFamily: "var(--f-text)", fontSize: 12.5, color: COLORS.dim, lineHeight: 1.5 };
   const dur = (ms) => Math.floor(ms / 3600000) + " h " + String(Math.floor((ms % 3600000) / 60000)).padStart(2, "0") + " min";
   return (
     <div style={{ padding: "0 20px 28px" }}>
+      {shortFast && <div data-fast-short style={{ textAlign: "center", fontFamily: "var(--f-text)", fontSize: 13, color: COLORS.dim, background: COLORS.raised, borderRadius: 12, padding: "10px 12px", marginBottom: 14 }}>{t.fastTooShort}</div>}
       <div data-fast-plans style={{ display: "flex", gap: 8, justifyContent: "center", marginBottom: 20 }}>
         {FAST_PLANS.map((h) => (
           <Chip key={h} label={h + ":" + (24 - h)} active={hours === h} onClick={() => !a && setFast((f) => ({ ...f, plan: h }))} />
@@ -6318,7 +6336,7 @@ function TrainingScreen({ t, lang, planName, planDays = [], personalBests, worko
                 <Share2 size={14} /> {t.sharePlanLink}
               </span>
             )}
-            {hasPlanDays && (
+            {hasPlanDays && savedPlans.length === 0 && (
               <span onClick={onOpenPlanBuilder} style={{ fontFamily: "var(--f-display)", fontSize: 12.5, fontWeight: 600, color: COLORS.gold, cursor: "pointer" }}>
                 + {t.newPlan}
               </span>
@@ -6861,7 +6879,7 @@ function NotesScreen({ t, lang, notes, filter, setFilter, onAddNote, onEditNote 
                 <span style={{ fontFamily: "var(--f-display)", fontSize: 12.5, fontWeight: 600, color: COLORS.text }}>{noteDate(e)}</span>
                 <MoodFace mood={e.mood} size={20} />
               </div>
-              <div style={{ fontFamily: "var(--f-text)", fontSize: 13.5, color: COLORS.dim, lineHeight: 1.5, whiteSpace: "pre-wrap" }}>{e.text}</div>
+              <div style={{ fontFamily: "var(--f-text)", fontSize: 13.5, color: COLORS.dim, lineHeight: 1.5, whiteSpace: "pre-wrap", overflowWrap: "anywhere", wordBreak: "break-word" }}>{e.text}</div>
             </div>
             <Pencil size={15} color={COLORS.dim} style={{ flexShrink: 0, marginTop: 2 }} aria-label={t.editNote} />
           </Card>
@@ -7945,7 +7963,7 @@ function RecordsScreen({ t, lang, personalBests, cardioBests, workoutHistory, cu
 function WorkoutSummary({ t, lang, summary, onDone, onDifficulty = () => {} }) {
   const prExercises = (summary?.newBests || []).map(({ exerciseKey, weight, minutes }) => {
     const ex = EXERCISE_LIBRARY.find((e) => e.key === exerciseKey);
-    return { key: exerciseKey, name: ex ? (lang === "de" ? ex.nameDe : ex.name) : exerciseKey, value: minutes ? minutes + " min" : weight + "kg" };
+    return { key: exerciseKey, name: ex ? (lang === "de" ? ex.nameDe : ex.name) : exerciseKey, value: minutes ? minutes + " min" : (weight > 0 ? weight + " kg" : "BW") };
   });
   // Schwierigkeits-Check-in nach dem 1. und 2. Workout: Antwort verschiebt die Vorschläge.
   const [checkinAnswer, setCheckinAnswer] = useState(null);
@@ -7968,8 +7986,8 @@ function WorkoutSummary({ t, lang, summary, onDone, onDifficulty = () => {} }) {
         </Card>
         <Card>
           <Flame size={17} color="#FF9F0A" />
-          <div style={{ fontFamily: "var(--f-display)", fontSize: 20, fontWeight: 700, color: COLORS.text, marginTop: 8 }}>{Math.round(summary?.volumeKg || 0)} kg</div>
-          <div style={{ fontFamily: "var(--f-text)", fontSize: 12, color: COLORS.dim, marginTop: 2 }}>{t.volume}</div>
+          <div style={{ fontFamily: "var(--f-display)", fontSize: 20, fontWeight: 700, color: COLORS.text, marginTop: 8 }}>{summary?.volumeKg > 0 ? Math.round(summary.volumeKg) + " kg" : (summary?.setLog || []).reduce((a, x) => a + (x.reps || 0), 0)}</div>
+          <div style={{ fontFamily: "var(--f-text)", fontSize: 12, color: COLORS.dim, marginTop: 2 }}>{summary?.volumeKg > 0 ? t.volume : t.totalReps}</div>
         </Card>
       </div>
 
@@ -8111,6 +8129,8 @@ function CountryScreen({ t, lang, current, detected, onPick }) {
 // Getränke und Gerichte zuerst, damit "Apple juice" ein Saft-Bild bekommt und kein Apfel-Bild
 const FOOD_IMG = [
   // Gerichte, deren Name eine Zutat enthält, zuerst richtig zuordnen
+  [/lentil soup|linsensuppe|\bdal\b|\bdhal\b|lentil curry|soupe de lentilles/i, "lentilsoup"], [/paneer|tikka masala|butter chicken|korma|\bindian\b|indisch|masala|vindaloo|rogan josh|biryani curry/i, "indiancurry"],
+  [/protein ?(drink|getränk)/i, "shake"], [/^(?!.*energy).*(\bdrinks?\b|getränk|beverage|boisson)/i, "juice"],
   [/\bbologna\b|mortadella|lyoner|fleischkäse/i, "sausage"], [/^fat,|schmalz|\blard\b|tallow/i, "oil"], [/barebell|protein ?bar|riegel/i, "proteinbar"],
   [/chicken paprika|paprikahuhn|paprika chicken|paprikash/i, "chicken"], [/jus de pomme|apfelsaft|apfel.*saft|jus d.orange|orangensaft|\bjus\b|\bsaft\b/i, "juice"],
   [/\bpomme(s)?\b(?! (de terre|frites))|\bpomme\b/i, "apple"], [/pommes de terre|kartoffeln?\b/i, "potato"], [/\bfromage\b/i, "cheese"], [/\bpoulet\b|\bh[aä]hnchen/i, "chicken"],
@@ -8159,7 +8179,7 @@ const FOOD_IMG = [
   [/sugar|zucker/i, "sugar"], [/jam\b|konfitüre|marmelade|nutella/i, "jam"], [/gummy|gummibär|fruchtgummi/i, "gummies"], [/flour|mehl|yeast|hefe|baking powder|backpulver|sourdough starter|sauerteig/i, "flour"], [/\bham\b|schinken|prosciutto|salami/i, "ham"],
   [/cauliflower|blumenkohl/i, "cauliflower"], [/zucchini|courgette/i, "zucchini"], [/dates?\b|datteln/i, "dates"], [/raspberr|himbeer/i, "raspberry"], [/chia|flaxseed|leinsamen|seeds|samen/i, "nuts"],
   [/oat milk|hafermilch|soy milk|sojamilch|almond milk|mandelmilch|rice milk/i, "milk"], [/peanut butter|erdnussbutter|almond butter/i, "nuts"], [/rice cake|reiswaffel/i, "rice"],
-  [/parmesan|parmigiano|grana|cream cheese|frischkäse/i, "cheese"], [/cream|sahne|rahm/i, "milk"], [/espresso|frappuccino|macchiato/i, "coffee"],
+  [/parmesan|parmigiano|\bgrana\b|cream cheese|frischkäse/i, "cheese"], [/cream|sahne|rahm/i, "milk"], [/espresso|frappuccino|macchiato/i, "coffee"],
   // Gerichte zuerst (genauer als die Zutat darin)
   [/smoothie ?bowl|acai/i, "smoothiebowl"], [/protein ?bar|riegel|granola bar|müsliriegel/i, "proteinbar"], [/mac(aroni)? ?(and|&|n) ?cheese|älplermagronen/i, "macncheese"], [/fish (and|&|n) chips/i, "fishchips"], [/nugget/i, "nuggets"],
   [/bolognese|spaghetti/i, "bolognese"], [/lasagn/i, "lasagna"], [/risotto/i, "risotto"], [/paella/i, "paella"], [/fried rice|bratreis|nasi goreng/i, "friedrice"],
@@ -8197,7 +8217,7 @@ function foodImg(name = "") {
 // Essens-Emojis (Vorratsordner, Restaurant-Ketten) als echte Fotos der App zeigen; unbekannte Emojis bleiben stehen.
 const EMOJI_PHOTO = { "🥣": "oats", "🍝": "bolognese", "🐟": "fishchips", "🐮": "burger", "🥤": "shake", "🥩": "steakplate", "🥦": "broccoli", "🍎": "apple", "🥛": "milk", "🍫": "chocolate", "🥜": "nuts", "🧀": "cheese", "🍞": "bread", "🥚": "egg", "🧂": "sauce", "🥫": "beans",
   "🍕": "pizza", "🍔": "burger", "🥙": "kebab", "🍜": "ramen", "🍗": "friedchicken", "🌮": "taco", "🥪": "sandwich", "🥢": "dumplings", "🥡": "friedrice", "🥖": "bread", "🥐": "croissant", "👑": "burger", "🐔": "friedchicken",
-  "🍳": "egg", "🍩": "donut", "🍣": "sushi", "🍟": "fries", "🍛": "curry", "🌯": "wrap", "☕": "coffee", "🥗": "lettuce", "🍦": "icecream", "🍽️": "plate" };
+  "🍳": "egg", "🍩": "donut", "🍣": "sushi", "🍟": "fries", "🍛": "indiancurry", "🌯": "wrap", "☕": "coffee", "🥗": "lettuce", "🍦": "icecream", "🍽️": "plate" };
 function EmojiPhoto({ emoji, size = 26 }) {
   const k = EMOJI_PHOTO[emoji];
   if (!k) return <span style={{ fontSize: size, lineHeight: 1 }}>{emoji}</span>;
@@ -8456,9 +8476,9 @@ function FoodSearchScreen({ t, lang, onAdd, onOpenBarcode, onOpenPhoto, myMeals 
               <Card style={{ marginBottom: 16 }}>
                 <div style={{ display: "flex", gap: 8 }}>
                   <input value={quickName} onChange={(e) => setQuickName(e.target.value)} placeholder={t.quickAddName} style={{ ...numInputStyle, flex: 1, minWidth: 0 }} />
-                  <input type="number" inputMode="numeric" value={quickKcal} onChange={(e) => setQuickKcal(e.target.value)} placeholder="kcal" style={{ ...numInputStyle, width: 84 }} />
+                  <input type="number" inputMode="numeric" value={quickKcal} onChange={(e) => setQuickKcal(e.target.value)} max={5000} placeholder="kcal" style={{ ...numInputStyle, width: 84 }} />
                   <button
-                    disabled={!(Number(quickKcal) > 0)}
+                    disabled={!(Number(quickKcal) > 0 && Number(quickKcal) <= 5000)}
                     onClick={() => {
                       const name = quickName.trim() || t.quickAddDefault;
                       onAdd({ name, kcal: Math.round(Number(quickKcal)), protein: 0, carbs: 0, fat: 0 });
@@ -8467,7 +8487,7 @@ function FoodSearchScreen({ t, lang, onAdd, onOpenBarcode, onOpenPhoto, myMeals 
                       setQuickKcal("");
                       setTimeout(() => setToast(null), 1400);
                     }}
-                    style={{ background: Number(quickKcal) > 0 ? COLORS.gold : COLORS.raised, color: Number(quickKcal) > 0 ? COLORS.bg : COLORS.dim, border: "none", borderRadius: 10, padding: "0 14px", cursor: "pointer", display: "flex", alignItems: "center" }}
+                    style={{ background: Number(quickKcal) > 0 && Number(quickKcal) <= 5000 ? COLORS.gold : COLORS.raised, color: Number(quickKcal) > 0 && Number(quickKcal) <= 5000 ? COLORS.bg : COLORS.dim, border: "none", borderRadius: 10, padding: "0 14px", cursor: "pointer", display: "flex", alignItems: "center" }}
                   >
                     <Plus size={16} />
                   </button>
@@ -10481,7 +10501,7 @@ function FastFoodScreen({ t, lang, data, setData, goalKcal, eatenKcal, eatenProt
   const [newName, setNewName] = useState("");
   const [menuFrom, setMenuFrom] = useState("budget");
   const leftKcal = Math.max(0, Math.round(goalKcal - eatenKcal));
-  const [budget, setBudget] = useState(Math.min(FF_MAX, Math.max(300, Math.round(leftKcal / 10) * 10)));
+  const [budget, setBudget] = useState(Math.min(FF_MAX, Math.max(300, Math.floor(leftKcal / 10) * 10)));
   const [proteinFirst, setProteinFirst] = useState(true);
   const [variantIdx, setVariantIdx] = useState(0);
   const [edited, setEdited] = useState(null); // lines the user changed, null = as suggested
@@ -10722,7 +10742,7 @@ function FastFoodScreen({ t, lang, data, setData, goalKcal, eatenKcal, eatenProt
           ))}
         </div>
 
-        <div onClick={() => leftKcal >= FF_MIN && setBudget(Math.min(FF_MAX, Math.round(leftKcal / 10) * 10))} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", background: COLORS.surface, border: "1px solid " + COLORS.border, borderRadius: 14, padding: "12px 14px", marginBottom: 10, cursor: leftKcal >= FF_MIN ? "pointer" : "default" }}>
+        <div onClick={() => leftKcal >= FF_MIN && setBudget(Math.min(FF_MAX, Math.floor(leftKcal / 10) * 10))} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", background: COLORS.surface, border: "1px solid " + COLORS.border, borderRadius: 14, padding: "12px 14px", marginBottom: 10, cursor: leftKcal >= FF_MIN ? "pointer" : "default" }}>
           <div>
             <div style={{ ...small, fontSize: 11 }}>{t.ffLeftToday}</div>
             <div style={{ fontFamily: "var(--f-display)", fontSize: 13.5, fontWeight: 600, color: COLORS.text, marginTop: 2 }}>{t.ffLeftGoal}</div>
@@ -11181,7 +11201,9 @@ function MyMealsScreen({ t, myMeals, onSave, onDelete, onAddTo, initialSlot = "s
   const num = (v) => Math.max(0, Math.round(parseFloat(String(v).replace(",", ".")) || 0));
   const save = () => {
     if (!f.name.trim() || !(num(f.kcal) > 0)) return;
-    onSave({ name: f.name.trim(), kcal: num(f.kcal), protein: num(f.protein), carbs: num(f.carbs), fat: num(f.fat) });
+    // Realistische Grenzen: eine Mahlzeit höchstens 5000 kcal, je Nährstoff höchstens 500 g
+    const g = (v) => Math.min(500, num(v));
+    onSave({ name: f.name.trim(), kcal: Math.min(5000, num(f.kcal)), protein: g(f.protein), carbs: g(f.carbs), fat: g(f.fat) });
     setF({ name: "", kcal: "", protein: "", carbs: "", fat: "" });
   };
   const field = (k, label) => (
@@ -11304,7 +11326,7 @@ function CheatScreen({ t, cheats, onAdd, onDelete, onUpdate = () => {}, premium 
           value={date}
           min={new Date().toISOString().slice(0, 10)}
           onChange={(e) => setDate(e.target.value)}
-          style={{ ...numInputStyle, width: "100%", boxSizing: "border-box", marginBottom: 14, colorScheme: "dark" }}
+          style={{ ...numInputStyle, width: "100%", boxSizing: "border-box", marginBottom: 14, colorScheme: document.documentElement.style.colorScheme || "light" }}
         />
         <div style={{ fontFamily: "var(--f-text)", fontSize: 12.5, color: COLORS.dim, marginBottom: 6 }}>{t.cheatNote}</div>
         <input value={note} onChange={(e) => setNote(e.target.value)} style={{ ...numInputStyle, width: "100%", boxSizing: "border-box", marginBottom: 14 }} />
@@ -13714,7 +13736,10 @@ function PhaseCard({ t, premium = false, onUpsell = () => {}, phase, onSave, wei
   const labels = { cut: t.obGoalCut, bulk: t.obGoalBulk, maint: t.obGoalMaintain };
   if (!phase) {
     const targetNum = parseFloat(String(target).replace(",", ".")); // "77,5" vom iOS-Ziffernblock nicht als NaN speichern
-    const valid = Number(weeks) >= 2 && Number(weeks) <= 52 && (type === "maint" || targetNum > 30) && latest != null;
+    // Ziel muss zur Richtung passen und realistisch sein (30–300 kg, höchstens 25 % vom Startgewicht entfernt)
+    const targetBad = type !== "maint" && latest != null && Number.isFinite(targetNum) && String(target).trim() !== "" &&
+      (targetNum < 30 || targetNum > 300 || (type === "cut" && targetNum >= latest) || (type === "bulk" && targetNum <= latest) || Math.abs(targetNum - latest) > latest * 0.25);
+    const valid = Number(weeks) >= 2 && Number(weeks) <= 52 && (type === "maint" || (targetNum >= 30 && !targetBad)) && latest != null;
     return (
       <Card data-phase-setup style={{ marginBottom: 16 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 10 }}>
@@ -13739,6 +13764,7 @@ function PhaseCard({ t, premium = false, onUpsell = () => {}, phase, onSave, wei
           )}
         </div>
         {latest == null && <div style={{ ...small, marginTop: 8 }}>{t.phaseNoWeight}</div>}
+        {targetBad && <div data-phase-target-bad style={{ ...small, marginTop: 8, color: COLORS.coral }}>{type === "cut" ? t.phaseTargetBadCut : t.phaseTargetBadBulk}</div>}
         <button
           data-phase-start
           disabled={!valid}
@@ -14883,7 +14909,7 @@ function ProfileSettings({ t, profile, onSave }) {
         {[
           { key: "d", options: Array.from({ length: 31 }, (_, i) => ({ v: i + 1, l: i + 1 })) },
           { key: "m", options: t.months.map((l, i) => ({ v: i + 1, l })) },
-          { key: "y", options: Array.from({ length: 90 }, (_, i) => new Date().getFullYear() - 10 - i).map((v) => ({ v, l: v })) },
+          { key: "y", options: Array.from({ length: 90 }, (_, i) => new Date().getFullYear() - 16 - i).map((v) => ({ v, l: v })) },
         ].map((f) => (
           <select key={f.key} value={birth[f.key]} onChange={(e) => setBirth((b) => ({ ...b, [f.key]: e.target.value }))} style={{ ...numInputStyle, padding: "12px 8px" }}>
             {f.options.map((o) => (
@@ -14950,7 +14976,7 @@ function GoalsSettings({ t, lang, profile, stepsGoal, onSave, premium = false, o
       <SettingsLabel>{t.setTargetWeight}</SettingsLabel>
       <input type="text" inputMode="decimal" value={target} onChange={(e) => setTarget(e.target.value)} style={{ ...numInputStyle, width: "100%", boxSizing: "border-box" }} />
       <SettingsLabel>{t.setTargetDate}</SettingsLabel>
-      <input type="date" value={targetDate} onChange={(e) => setTargetDate(e.target.value)} style={{ ...numInputStyle, width: "100%", boxSizing: "border-box", colorScheme: "dark" }} />
+      <input type="date" value={targetDate} onChange={(e) => setTargetDate(e.target.value)} style={{ ...numInputStyle, width: "100%", boxSizing: "border-box", colorScheme: document.documentElement.style.colorScheme || "light" }} />
 
       <SettingsLabel>{t.setKcal}</SettingsLabel>
       <div style={{ display: "flex", gap: 8, marginBottom: 10 }}>
@@ -16382,6 +16408,15 @@ export default function AsmarFitApp() {
   };
   const reviewDone = () => setReviewState({ lastISO: todayStamp() });
 
+  // Bestwerte aus dem Trainingsverlauf ergänzen (z.B. nach Geräte-Wechsel oder Import), damit Rekorde nicht fehlen
+  useEffect(() => {
+    const fromHist = {};
+    for (const w of workoutHistory || []) for (const st of w.sets || []) if (st.weight > (fromHist[st.exerciseKey] || 0)) fromHist[st.exerciseKey] = st.weight;
+    const missing = Object.keys(fromHist).filter((k) => fromHist[k] > (personalBests[k] || 0));
+    if (missing.length) setPersonalBests((pb) => { const n = { ...pb }; for (const k of missing) if (fromHist[k] > (n[k] || 0)) n[k] = fromHist[k]; return n; });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [workoutHistory]);
+
   const finishWorkout = (summary, showSummary = true) => {
     if (showSummary) maybeAskReview(); // schöner Moment: Training geschafft
     const newBests = [];
@@ -16419,6 +16454,7 @@ export default function AsmarFitApp() {
       setLastWorkoutSummary({
         durationSec: summary.durationSec,
         volumeKg: summary.volumeKg,
+        setLog: summary.setLog,
         newBests,
         burnedKcal,
         motivation: stagnated ? t.motivations[Math.floor(Math.random() * t.motivations.length)] : null,
@@ -17083,7 +17119,7 @@ export default function AsmarFitApp() {
     topTitle = t.workoutTitle;
     // Leeres, nie gestartetes Training beim Zurückgehen verwerfen, damit kein "Workout paused · 0:00"-Banner hängen bleibt
     showBack = () => {
-      setActiveWorkout((w) => (w && w.notStarted && !(w.entries || []).length ? null : w));
+      setActiveWorkout((w) => (isUntouchedWorkout(w) ? null : w));
       setOverlay(null);
     };
   } else if (overlay === "workoutSummary") {
@@ -17728,7 +17764,7 @@ export default function AsmarFitApp() {
                 </div>
               </div>
             )}
-            {activeWorkout && !(activeWorkout.notStarted && !(activeWorkout.entries || []).length) && overlay !== "workout" && <WorkoutBanner t={t} aw={activeWorkout} onOpen={() => startOrResumeWorkout()} />}
+            {activeWorkout && !isUntouchedWorkout(activeWorkout) && overlay !== "workout" && <WorkoutBanner t={t} aw={activeWorkout} onOpen={() => startOrResumeWorkout()} />}
             {activeWorkout && <WorkoutLongPrompt t={t} aw={activeWorkout} onEnd={() => startOrResumeWorkout()} />}
             <div ref={scrollRef} style={isPhone ? { flex: 1, minHeight: 0, overflowY: "auto" } : { height: 700, overflowY: "auto" }}>{content}</div>
             {paywallLock && (

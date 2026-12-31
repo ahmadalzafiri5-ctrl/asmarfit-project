@@ -270,7 +270,9 @@ function searchBasics(query, lang) {
       item: { source: "basic", name, brand, unit: b.unit, per100: b.per100, isSupplement: false, note: null },
     });
   }
-  return hits.sort((x, y) => x.score - y.score).map((h) => h.item);
+  // Gibt es Treffer ohne Tippfehler, keine unscharfen Treffer daruntermischen ("käse" fand sonst "Kabeljau")
+  const exact = hits.filter((h) => h.score < 10);
+  return (exact.length ? exact : hits).sort((x, y) => x.score - y.score).map((h) => h.item);
 }
 
 // Vocabulary of known food words (original spelling), used to repair typos in the

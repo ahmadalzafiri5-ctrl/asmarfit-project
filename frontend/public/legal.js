@@ -8,7 +8,9 @@
     dark: { bg: "#0E1013", surface: "#181B20", raised: "#22262C", border: "#2A2F36", text: "#F2F4F7", dim: "#9AA3AE", gold: "#3D95FF", goldSoft: "rgba(61,149,255,0.16)", coral: "#F0806A" },
   };
   try {
-    var mode = JSON.parse(localStorage.getItem("asfit.appearance") || '"system"');
+    // ?theme=light|dark aus der App (z.B. im hellen Onboarding) hat Vorrang vor der gespeicherten Wahl
+    var qTheme = (location.search.match(/[?&]theme=(light|dark)/) || [])[1];
+    var mode = qTheme || JSON.parse(localStorage.getItem("asfit.appearance") || '"dark"');
     var dark = mode === "dark" || (mode === "system" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
     var t = THEMES[dark ? "dark" : "light"];
     var r = document.documentElement;
@@ -25,6 +27,9 @@
     // Nur die gewählte Sprache zeigen (kein deutscher Text über der englischen Fassung) und oben beginnen
     var de = document.getElementById("de"), en = document.getElementById("en");
     if (de && en) {
+      // Grosser Titel oben nur in der gewählten Sprache
+      var heroH = document.querySelector(".hero h1"), cardH = (h === "#en" ? en : de).querySelector("h1");
+      if (heroH && cardH) heroH.textContent = cardH.textContent;
       de.style.display = h === "#en" ? "none" : "";
       en.style.display = h === "#en" ? "" : "none";
       window.scrollTo(0, 0);

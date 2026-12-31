@@ -471,7 +471,7 @@ export function SimpleOnboarding({ lang, onFinish, onLegal, computeKcalGoal, com
 
   const fmtDate = (iso) => {
     try {
-      return new Date(iso).toLocaleDateString(lang === "de" ? "de-CH" : "en-GB", { day: "numeric", month: "long" });
+      return new Date(iso).toLocaleDateString(lang === "de" ? "de-CH" : "en-GB", { day: "numeric", month: "long", year: "numeric" });
     } catch {
       return iso;
     }
