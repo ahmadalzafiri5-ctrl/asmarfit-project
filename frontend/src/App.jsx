@@ -1409,6 +1409,7 @@ const STR = {
     authErrWeak: "The password needs at least 8 characters.",
     authErrEmail: "Please enter a valid email address.",
     authErrServer: "Can't reach the server. Try again in a moment.",
+    authResetUnavailable: "Password reset is not available right now. Please try again later.",
     authErrMany: "Too many attempts. Please wait a little.",
     authAccount: "Account",
     authLoggedInAs: "Signed in as",
@@ -2797,6 +2798,7 @@ const STR = {
     authErrWeak: "Das Passwort braucht mindestens 8 Zeichen.",
     authErrEmail: "Bitte eine gültige E-Mail-Adresse eingeben.",
     authErrServer: "Server nicht erreichbar. Versuch es gleich nochmal.",
+    authResetUnavailable: "Passwort zurücksetzen ist gerade nicht möglich. Bitte versuche es später erneut.",
     authErrMany: "Zu viele Versuche. Warte kurz.",
     authAccount: "Konto",
     authLoggedInAs: "Angemeldet als",
@@ -3933,7 +3935,7 @@ function AuthScreen({ t, compact = false, onDone, onSkip = null }) {
     try {
       const r = await fetch(API_BASE + "/api/auth/forgot", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: email.trim(), lang: JSON.parse(localStorage.getItem("asfit.lang") || '"de"') }) });
       if (r.ok) { setMode("reset"); setCode(""); setPassword(""); }
-      else { const d = await r.json().catch(() => ({})); setErr(d.error === "too_many" ? t.authErrMany : t.authErrServer); }
+      else { const d = await r.json().catch(() => ({})); setErr(d.error === "too_many" ? t.authErrMany : d.error === "bad_email" ? t.authErrEmail || t.authErrServer : d.error === "mail_unavailable" ? t.authResetUnavailable : t.authErrServer); }
     } catch {
       setErr(t.authErrServer);
     }
