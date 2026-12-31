@@ -1334,9 +1334,9 @@ const STR = {
     premiumYearly: "Yearly",
     premiumPerMonth: "/ month",
     premiumPerYear: "/ year",
-    premiumYearlyAs: "= CHF 4.15 / month",
-    premiumSave: "Save 40%",
-    premiumTrialNote: "CHF 49.90 / year. Cancel anytime. Full access right away.",
+    premiumYearlyAs: "= CHF 3.33 / month",
+    premiumSave: "Save 28%",
+    premiumTrialNote: "CHF 39.90 / year. Cancel anytime. Full access right away.",
     premiumToday: "Instant full access to everything",
     trialCta: "Start 3-day free trial",
     trialHead: "3 days free",
@@ -2716,9 +2716,9 @@ const STR = {
     premiumYearly: "Jährlich",
     premiumPerMonth: "/ Monat",
     premiumPerYear: "/ Jahr",
-    premiumYearlyAs: "= CHF 4.15 / Monat",
-    premiumSave: "40 % sparen",
-    premiumTrialNote: "CHF 49.90 / Jahr. Jederzeit kündbar. Voller Zugriff ab sofort.",
+    premiumYearlyAs: "= CHF 3.33 / Monat",
+    premiumSave: "28 % sparen",
+    premiumTrialNote: "CHF 39.90 / Jahr. Jederzeit kündbar. Voller Zugriff ab sofort.",
     premiumToday: "Sofort voller Zugriff auf alles",
     trialCta: "3 Tage gratis testen",
     trialHead: "3 Tage gratis",
@@ -14292,12 +14292,12 @@ function SettingsLabel({ children }) {
   return <div style={{ fontFamily: "var(--f-display)", fontSize: 13, fontWeight: 600, color: COLORS.dim, margin: "16px 0 8px" }}>{children}</div>;
 }
 
-// ----- ASFIT Premium: 6.90/Mt. oder 49.90/Jahr (3 Tage gratis), aendern + kuendigen -----
+// ----- ASFIT Premium: 4.60/Mt. oder 39.90/Jahr (3 Tage gratis), aendern + kuendigen -----
 // Der Kauf-Status liegt lokal (asfit.premium); die echte Abbuchung kommt spaeter ueber
 // Google Play Billing / StoreKit — bis dahin schaltet der Button direkt frei.
 const PREMIUM_PLANS = {
-  monthly: { chf: "6.90", days: 30 },
-  yearly: { chf: "49.90", days: 365 },
+  monthly: { chf: "4.60", days: 30 },
+  yearly: { chf: "39.90", days: 365 },
 };
 
 // Monatskontingent der KI-Funktionen (im Abo inklusive) mit Guthaben aus gekauften Paketen und dem Paket-Angebot
@@ -14376,6 +14376,44 @@ function PremiumScreen({ t, lang, premium, onChange, billing = false, authed = f
     setPackBuying(false);
   };
   const [sel, setSel] = useState("yearly");
+  // iPhone: echte Preise aus dem App Store in der Landeswährung (z. B. € 5.99 in Deutschland) statt fester CHF-Werte
+  const [storeP, setStoreP] = useState(null);
+  useEffect(() => {
+    if (Capacitor.getPlatform() !== "ios") return undefined;
+    let alive = true;
+    (async () => {
+      try {
+        const { NativePurchases, PURCHASE_TYPE } = await import("@capgo/native-purchases");
+        const r = await NativePurchases.getProducts({ productIdentifiers: ["asfit_premium_monthly", "asfit_premium_yearly"], productType: PURCHASE_TYPE.SUBS });
+        const m = {};
+        for (const p of (r && r.products) || []) {
+          const k = p.identifier === "asfit_premium_yearly" ? "yearly" : p.identifier === "asfit_premium_monthly" ? "monthly" : null;
+          if (k && p.priceString) m[k] = { str: p.priceString, price: Number(p.price), cur: p.currencyCode };
+        }
+        if (alive && m.monthly && m.yearly) setStoreP(m);
+      } catch {
+        /* ohne Store-Daten bleiben die CHF-Preise */
+      }
+    })();
+    return () => {
+      alive = false;
+    };
+  }, []);
+  const priceLabel = (plan) => (storeP ? storeP[plan].str : "CHF " + PREMIUM_PLANS[plan].chf);
+  const yearlyAsText = () => {
+    if (!storeP) return t.premiumYearlyAs;
+    try {
+      const per = new Intl.NumberFormat(undefined, { style: "currency", currency: storeP.yearly.cur }).format(Math.floor((storeP.yearly.price / 12) * 100) / 100);
+      return "= " + per + " " + t.premiumPerMonth;
+    } catch {
+      return t.premiumYearlyAs;
+    }
+  };
+  const saveText = () => {
+    if (!storeP || !(storeP.monthly.price > 0)) return t.premiumSave;
+    const pct = Math.round((1 - storeP.yearly.price / (storeP.monthly.price * 12)) * 100);
+    return pct > 0 ? t.premiumSave.replace(/\d+/, String(pct)) : null;
+  };
   const [buying, setBuying] = useState(false);
   const [buyErr, setBuyErr] = useState(null);
   // Android-App: Kauf läuft über Google Play Billing; der Server prüft den Kauf bei Google
@@ -14491,7 +14529,7 @@ function PremiumScreen({ t, lang, premium, onChange, billing = false, authed = f
   }
 
   const trial = ["ios", "android"].includes(Capacitor.getPlatform()); // 3 Tage gratis bei Apple und Google Play
-  const selPrice = "CHF " + PREMIUM_PLANS[sel].chf + " " + (sel === "yearly" ? t.premiumPerYear : t.premiumPerMonth);
+  const selPrice = priceLabel(sel) + " " + (sel === "yearly" ? t.premiumPerYear : t.premiumPerMonth);
   return (
     <div style={{ padding: "0 20px 28px" }}>
       <div style={{ textAlign: "center", margin: "6px 0 18px" }}>
@@ -14506,8 +14544,8 @@ function PremiumScreen({ t, lang, premium, onChange, billing = false, authed = f
 
       {/* Die zwei Plaene: Jahr (vorausgewaehlt, mit Testphase) und Monat */}
       {[
-        { key: "yearly", price: PREMIUM_PLANS.yearly.chf, per: t.premiumPerYear, sub: t.premiumYearlyAs + " · " + t.premiumPopular, badge: t.premiumSave },
-        { key: "monthly", price: PREMIUM_PLANS.monthly.chf, per: t.premiumPerMonth, sub: null, badge: null },
+        { key: "yearly", price: priceLabel("yearly"), per: t.premiumPerYear, sub: yearlyAsText() + " · " + t.premiumPopular, badge: saveText() },
+        { key: "monthly", price: priceLabel("monthly"), per: t.premiumPerMonth, sub: null, badge: null },
       ].map((p) => (
         <div
           key={p.key}
@@ -14525,7 +14563,7 @@ function PremiumScreen({ t, lang, premium, onChange, billing = false, authed = f
             {p.sub && <div style={{ ...small, fontSize: 11.5, marginTop: 2 }}>{p.sub}</div>}
           </div>
           <div style={{ fontFamily: "var(--f-display)", fontSize: 15, fontWeight: 800, color: COLORS.text, whiteSpace: "nowrap" }}>
-            CHF {p.price}
+            {p.price}
             <span style={{ fontSize: 11, fontWeight: 600, color: COLORS.dim }}> {p.per}</span>
           </div>
           {p.badge && (
@@ -15711,7 +15749,7 @@ export default function AsmarFitApp() {
   const [duelSent, setDuelSent] = usePersisted("duelSent", null);
   // Angefragte Seite: solange true, erinnert eine Karte daran, den eigenen Stand zurückzuschicken
   const [duelNeedsReply, setDuelNeedsReply] = usePersisted("duelNeedsReply", false);
-  // ASFIT Premium (6.90/Mt. oder 49.90/Jahr): Status lokal; Abbuchung spaeter via Store-Billing
+  // ASFIT Premium (4.60/Mt. oder 39.90/Jahr): Status lokal; Abbuchung spaeter via Store-Billing
   const [premium, setPremium] = usePersisted("premium", null);
   useEffect(() => { noteReviewDay(); }, []); // Nutzungstage zählen (für den Bewertungs-Zeitpunkt)
   // Android-App: Premium zählt nur, wenn es vom Server bestätigt wurde (echter Google-Play-Kauf).
