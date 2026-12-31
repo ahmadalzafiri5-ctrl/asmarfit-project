@@ -1320,6 +1320,7 @@ const STR = {
     recNoData: "Tell me how you slept and I'll calculate your score for today.",
     recH: "h",
     recTrainHard: "Fully recovered. Today is a great day for a hard workout.",
+    recTrainGood: "Well recovered. A normal, solid workout is a good fit today.",
     recTrainMod: "Train moderately: focus on technique and medium weights.",
     recRest: "Recovery first: take a rest day or do light movement.",
     cheatPlanTitle: "Cheat-day balancing",
@@ -2703,6 +2704,7 @@ const STR = {
     recNoData: "Sag mir, wie du geschlafen hast, dann berechne ich deinen Wert für heute.",
     recH: "Std.",
     recTrainHard: "Voll erholt. Heute ist ein starker Trainingstag.",
+    recTrainGood: "Gut erholt. Heute passt ein normales, solides Training.",
     recTrainMod: "Moderat trainieren: Technik und mittlere Gewichte.",
     recRest: "Erholung zuerst: Ruhetag oder lockere Bewegung.",
     cheatPlanTitle: "Cheat-Day ausgleichen",
@@ -3706,7 +3708,7 @@ function TopBar({ title, lang, setLang, onBack, onSettings, accent = null, onPro
   );
 }
 
-// Gramm-Eingabe: ganze Gramm; "12,5" oder "12.5" wird 12 (nicht 125)
+// Gramm-Eingabe: ganze Gramm; "12,5" oder "12.5" wird auf 13 gerundet (nicht 125)
 // "Weigh in": nach dem Wechsel zum Fortschritt direkt zum Gewichtsfeld scrollen und es fokussieren
 function focusWeighIn() {
   setTimeout(() => {
@@ -4088,7 +4090,6 @@ function Onboarding({ t, lang, setLang, onFinish, country = null, onPickCountry 
   // doesn't need its own persisted flag; it just gates step 0.
   // Sprache + Land werden automatisch erkannt (detectLang / guessCountry) —
   // der frühere Auswahl-Screen entfällt; ändern geht jederzeit in den Einstellungen.
-  const [langChosen] = useState(true);
   const [step, setStep] = useState(0);
   const [gender, setGender] = useState(null);
   const [goal, setGoal] = useState(null);
@@ -4158,43 +4159,6 @@ function Onboarding({ t, lang, setLang, onFinish, country = null, onPickCountry 
   const goalMismatch = statsValid && ((goal === "cut" && Number(target) > Number(weight)) || ((goal === "gain" || goal === "bulk") && Number(target) < Number(weight)));
   const canContinue = !((step === 1 && !gender) || (step === 3 && !goal) || (step === 7 && (!statsValid || tooYoung || goalMismatch)));
 
-  // Language picker comes before everything else, including "Welcome" — a
-  // brand-new visitor hasn't chosen DE/EN yet, so both language names are
-  // shown together rather than relying on translated copy for this screen.
-  if (!langChosen) {
-    return (
-      <div style={{ display: "flex", flexDirection: "column", height: "100%", padding: "0 24px 28px", justifyContent: "center" }}>
-        <div style={{ textAlign: "center", marginBottom: 30 }}>
-          <img src="/icon-192.png" alt="ASFIT" style={{ width: 84, height: 84, borderRadius: 24, display: "block", margin: "0 auto 26px" }} />
-          <h2 style={{ fontFamily: "var(--f-display)", fontSize: 20, fontWeight: 700, color: COLORS.text, margin: 0 }}>Where do you live?</h2>
-          <p style={{ fontFamily: "var(--f-text)", fontSize: 12.5, color: COLORS.dim, margin: "8px 0 0" }}>Food suggestions and restaurants adapt to your country.</p>
-        </div>
-        {/* Land gleich beim Start wählbar (für Lebensmittel-Datenbank & Vorschläge); vorbelegt mit dem erkannten Land */}
-        <div style={{ marginTop: 16 }}>
-          <div style={{ fontFamily: "var(--f-text)", fontSize: 12.5, color: COLORS.dim, marginBottom: 6, textAlign: "center" }}>Country</div>
-          <select
-            data-ob-country
-            value={country || ""}
-            onChange={(e) => onPickCountry(e.target.value || null)}
-            style={{ width: "100%", boxSizing: "border-box", padding: "14px 12px", borderRadius: 14, border: `1.5px solid ${COLORS.border}`, background: COLORS.surface, color: COLORS.text, fontFamily: "var(--f-display)", fontSize: 14, fontWeight: 600, textAlign: "center", textAlignLast: "center", appearance: "none", cursor: "pointer" }}
-          >
-            {allCountries(lang).map((c) => (
-              <option key={c.code} value={c.code}>
-                {flagOf(c.code)} {c.name}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div
-          data-ob-lang-continue
-          onClick={() => setLangChosen(true)}
-          style={{ marginTop: 22, padding: 16, borderRadius: 16, cursor: "pointer", textAlign: "center", background: COLORS.gold, color: COLORS.bg, fontFamily: "var(--f-display)", fontSize: 15, fontWeight: 700 }}
-        >
-          Continue
-        </div>
-      </div>
-    );
-  }
 
   // Neue Reihenfolge: Nach der Sprachwahl startet SOFORT das KI-Gespräch —
   // ohne Konto. Bezahlt wird nach dem zensierten Plan; das Konto kommt erst
@@ -6710,9 +6674,6 @@ function ProgressScreen({ t, lang, weightLog, workoutHistory, onAddWeight, onDel
     // Aufnahmedatum frei wählbar — so lassen sich auch ältere Fotos korrekt einsortieren
     const iso = /^\d{4}-\d{2}-\d{2}$/.test(photoDate) ? new Date(photoDate + "T12:00").toISOString() : new Date().toISOString();
     onAddPhoto({ id: Date.now(), dateISO: iso, dataUrl });
-    // A photo you just added should always show up as "after" — otherwise
-    // an earlier tap on an older thumbnail keeps overriding new uploads.
-    setCompareId(null);
     setCropSrc(null);
   };
   const [weightInput, setWeightInput] = useState("");
@@ -10271,7 +10232,7 @@ function StepsCard({ t, steps, source, weightKg, goal, onSaveGoal, onConnect, on
               onClick={() => {
                 const v = parseInt(input, 10);
                 if (v >= 0) {
-                  onSaveManual(Math.min(v, 100000)); // mehr als 100 000 Schritte am Tag sind unrealistisch
+                  onSaveManual(Math.min(v, 60000)); // mehr als 60 000 Schritte am Tag sind unrealistisch
                   setInput("");
                 }
               }}
@@ -12358,7 +12319,7 @@ function ExerciseLibrary({ t, lang, mode, onAdd, onFinishPicking, personalBests 
           return c.length ? { dateISO: w.dateISO, text: c.map((x) => x.minutes + " min").join(", ") } : null;
         }
         const ss = (w.sets || []).filter((x) => x.exerciseKey === selected.key);
-        return ss.length ? { dateISO: w.dateISO, text: ss.map((x) => x.weight + " kg × " + x.reps).join(", ") } : null;
+        return ss.length ? { dateISO: w.dateISO, text: ss.map((x) => (x.weight > 0 ? x.weight + " kg × " : "BW × ") + x.reps).join(", ") } : null;
       })
       .filter(Boolean)
       .reverse()
@@ -13858,7 +13819,7 @@ function RecoveryCard({ t, premium = false, onUpsell = () => {}, workoutHistory 
   score = Math.max(5, Math.min(100, Math.round(score / 5) * 5));
   const noData = sleep == null && !workoutHistory.length; // neue Nutzer: keinen Wert erfinden
   const color = noData ? COLORS.dim : score >= 70 ? COLORS.teal : score >= 40 ? COLORS.gold : COLORS.coral;
-  const hint = noData ? t.recNoData : score >= 70 ? t.recTrainHard : score >= 40 ? t.recTrainMod : t.recRest;
+  const hint = noData ? t.recNoData : score >= 85 ? t.recTrainHard : score >= 70 ? t.recTrainGood : score >= 40 ? t.recTrainMod : t.recRest;
   return (
     <Card data-recovery style={{ marginBottom: 12 }}>
       <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
@@ -16818,18 +16779,21 @@ export default function AsmarFitApp() {
       ...m,
       [mealKey]: m[mealKey].map((it, i) => {
         if (i !== index || !it.grams || !(grams > 0)) return it;
-        const r = grams / it.grams;
-        const f1 = (v) => Math.round((v || 0) * r * 10) / 10;
+        // Werte pro Gramm einmal festhalten und immer von dort rechnen: mehrfaches Bearbeiten verschiebt nichts
+        const keys = ["kcal", "protein", "carbs", "fat", "fiber", "sugar", "salt"];
+        const per = it.perG || Object.fromEntries(keys.filter((k) => it[k] != null).map((k) => [k, (it[k] || 0) / it.grams]));
+        const f1 = (k) => Math.round((per[k] || 0) * grams * 10) / 10;
         return {
           ...it,
+          perG: per,
           grams: Math.round(grams * 10) / 10,
-          kcal: Math.round((it.kcal || 0) * r),
-          protein: f1(it.protein),
-          carbs: f1(it.carbs),
-          fat: f1(it.fat),
-          ...(it.fiber != null ? { fiber: f1(it.fiber) } : {}),
-          ...(it.sugar != null ? { sugar: f1(it.sugar) } : {}),
-          ...(it.salt != null ? { salt: Math.round(it.salt * r * 100) / 100 } : {}),
+          kcal: Math.round((per.kcal || 0) * grams),
+          protein: f1("protein"),
+          carbs: f1("carbs"),
+          fat: f1("fat"),
+          ...(per.fiber != null ? { fiber: f1("fiber") } : {}),
+          ...(per.sugar != null ? { sugar: f1("sugar") } : {}),
+          ...(per.salt != null ? { salt: Math.round(per.salt * grams * 100) / 100 } : {}),
         };
       }),
     }));

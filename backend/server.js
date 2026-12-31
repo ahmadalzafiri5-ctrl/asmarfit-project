@@ -3,6 +3,7 @@ import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
 import NodeCache from "node-cache";
+import { toEnglishFoodName } from "./foodNameEn.js";
 import { searchBasics, correctQuery, fold, tokensOf, deNameOf } from "./basics.js";
 import { findProteinBrand, isOfBrand } from "./proteinBrands.js";
 import { fetchSourceText } from "./recipeImport.js";
@@ -494,6 +495,11 @@ app.get("/api/food/search", async (req, res) => {
   // list plus USDA (Open Food Facts fills in when USDA has too little / is unavailable).
   const lang = req.query.lang === "de" ? "de" : "en";
   if (!query) return res.status(400).json({ error: "Missing ?q= search term" });
+  // Englische App: deutsche/französische Produktnamen aus Open Food Facts beim Senden übersetzen
+  if (lang === "en") {
+    const sendJson = res.json.bind(res);
+    res.json = (body) => sendJson(body && Array.isArray(body.results) ? { ...body, results: body.results.map((x) => (x && x.source === "openfoodfacts" && x.name ? { ...x, name: toEnglishFoodName(x.name), originalName: x.name } : x)) } : body);
+  }
   const cc = isCountryCode(String(req.query.cc || "").toUpperCase()) ? String(req.query.cc).toUpperCase() : null; // the country the user shops in
   const cacheKey = "search13:" + lang + ":" + (cc || "-") + ":" + query.toLowerCase();
   const cached = cache.get(cacheKey);
@@ -1352,6 +1358,10 @@ app.get("/api/food/barcode/:code", async (req, res) => {
   // different path on openfoodfacts.org, and would pollute the cache either way.
   if (!/^\d{6,14}$/.test(code)) return res.status(400).json({ error: "Invalid barcode" });
   const cacheKey = `barcode:${code}`;
+  if (req.query.lang !== "de") {
+    const sendJson = res.json.bind(res);
+    res.json = (body) => sendJson(body && body.result && body.result.name ? { ...body, result: { ...body.result, name: toEnglishFoodName(body.result.name), originalName: body.result.name } } : body);
+  }
   const cached = cache.get(cacheKey);
   if (cached) return res.json({ cached: true, result: cached });
 
