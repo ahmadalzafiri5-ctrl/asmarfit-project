@@ -12182,7 +12182,7 @@ function BodyIcon({ primary = [], secondary = [], width = 30, label = "" }) {
 function PhotoBody({ muscles, pos = "br" }) {
   if (!muscles || !muscles.primary || muscles.primary.length === 0) return null;
   return (
-    <div data-photo-body style={{ position: "absolute", ...(pos === "tl" ? { left: 8, top: 8 } : { right: 8, bottom: 8 }), width: 46, padding: "5px 5px 4px", borderRadius: 10, background: "rgba(11,12,14,0.86)", pointerEvents: "none" }}>
+    <div data-photo-body style={{ position: "absolute", ...(pos === "tl" ? { left: 8, top: 8 } : { right: 8, bottom: 8 }), width: 46, padding: "5px 5px 4px", borderRadius: 10, background: "#FFFFFF", boxShadow: "0 1px 6px rgba(20,30,50,0.14)", pointerEvents: "none" }}>
       <BodyIcon primary={muscles.primary} secondary={muscles.secondary} width={36} />
     </div>
   );
