@@ -2,6 +2,7 @@
 // wenn die App auf Englisch läuft. Marken und unbekannte Wörter bleiben unverändert.
 const PHRASES = [
   [/jus d['’]orange/gi, "orange juice"], [/jus de pomme/gi, "apple juice"], [/jus de raisin/gi, "grape juice"],
+  [/jus de (\p{L}+)/giu, (m, f) => (W[f.toLowerCase()] || f) + " juice"], [/süessmost/gi, "Sweet cider"],
   [/pommes? de terre/gi, "potatoes"], [/pain au chocolat/gi, "pain au chocolat"], [/crème fraîche/gi, "crème fraîche"],
   [/huile d['’]olive/gi, "olive oil"], [/fromage blanc/gi, "fromage blanc"], [/lait d['’]avoine/gi, "oat milk"],
 ];
@@ -25,7 +26,7 @@ const W = {
   getränk: "drink", eiweiß: "protein", eiweiss: "protein", fettarm: "low fat", zuckerfrei: "sugar free", ohne: "without", mit: "with", und: "and",
   natur: "plain", geräuchert: "smoked", gebraten: "fried", gegrillt: "grilled", frisch: "fresh", vegan: "vegan", bio: "organic",
   // Französisch
-  pomme: "apple", poire: "pear", fraise: "strawberry", fraises: "strawberries", framboise: "raspberry", jus: "juice", lait: "milk", fromage: "cheese",
+  pomme: "apple", poire: "pear", grenade: "pomegranate", citron: "lemon", raisin: "grape", mangue: "mango", pêche: "peach", abricot: "apricot", cerise: "cherry", myrtille: "blueberry", carotte: "carrot", orange_fr: "orange", fraise: "strawberry", fraises: "strawberries", framboise: "raspberry", jus: "juice", lait: "milk", fromage: "cheese",
   beurre: "butter", œuf: "egg", oeuf: "egg", œufs: "eggs", oeufs: "eggs", pain: "bread", biscuit: "biscuit", gâteau: "cake", chocolat: "chocolate",
   sucre: "sugar", riz: "rice", pâtes: "pasta", poulet_fr: "chicken", bœuf: "beef", boeuf: "beef", porc: "pork", jambon: "ham", poisson: "fish",
   saumon: "salmon", thon: "tuna", légumes: "vegetables", salade: "salad", tomates: "tomatoes", soupe: "soup", huile: "oil", eau: "water", thé: "tea",
@@ -45,7 +46,7 @@ function capWord(src, out) {
 export function toEnglishFoodName(name) {
   if (!name || !FOREIGN_HINT.test(name)) return name;
   let s = name;
-  for (const [re, rep] of PHRASES) s = s.replace(re, (m) => capWord(m, rep));
+  for (const [re, rep] of PHRASES) s = s.replace(re, (m, ...g) => capWord(m, typeof rep === "function" ? rep(m, ...g) : rep));
   // Bindestrich-Wörter einzeln übersetzen ("Apfel-Mango-Saft" -> "Apple Mango Juice")
   s = s.replace(/[\p{L}’']+/gu, (word) => {
     const k = word.toLowerCase();
