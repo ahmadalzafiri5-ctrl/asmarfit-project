@@ -950,6 +950,15 @@ const STR = {
     trainHistAll: "Show all",
     trainHistLess: "Show less",
     studentCta: "Student? Unlock 20% student discount",
+    pwHeadline: "Unlock ASFIT to reach your goals faster",
+    pwBullet1: "Photo & barcode scan",
+    pwBullet2: "AI coach",
+    pwBullet3: "Workouts & progress",
+    pwChipScan: "Snap your meal",
+    pwChipTrain: "Train smarter",
+    pwBilledYearly: "billed yearly",
+    pwContinue: "Continue",
+    pwJust: "Just {p}",
     studentOn: "Student discount unlocked · tap to remove",
     studentApplied: "Student price · self-declared, no ID needed",
     studentBadge: "−20% student",
@@ -2354,6 +2363,15 @@ const STR = {
     trainHistAll: "Alle anzeigen",
     trainHistLess: "Weniger anzeigen",
     studentCta: "Student/in? 20 % Studentenrabatt freischalten",
+    pwHeadline: "Schalte ASFIT frei und erreiche deine Ziele schneller",
+    pwBullet1: "Foto- & Barcode-Scan",
+    pwBullet2: "KI-Coach",
+    pwBullet3: "Training & Fortschritt",
+    pwChipScan: "Essen fotografieren",
+    pwChipTrain: "Besser trainieren",
+    pwBilledYearly: "jährlich verrechnet",
+    pwContinue: "Weiter",
+    pwJust: "Nur {p}",
     studentOn: "Studentenrabatt aktiv · tippen zum Entfernen",
     studentApplied: "Studentenpreis · Selbstangabe, kein Ausweis nötig",
     studentBadge: "−20 % Student",
@@ -14614,111 +14632,106 @@ function PremiumScreen({ t, lang, premium, onChange, billing = false, authed = f
     );
   }
 
-  const trial = ["ios", "android"].includes(Capacitor.getPlatform()); // 3 Tage gratis bei Apple und Google Play
+  // Keine Gratis-Testphase mehr: Das Abo startet direkt mit dem Kauf
   const studentOn = student && storeP && storeP.student;
   const selPrice = sel === "yearly12" && storeP && storeP.yearly12
     ? storeP.yearly12.str + " " + t.premiumPerMonth + " · " + t.plan12Commit
     : (sel === "yearly" && studentOn ? storeP.student.str : priceLabel(sel)) + " " + (sel === "monthly" ? t.premiumPerMonth : t.premiumPerYear);
+  const plans = [
+    { key: "yearly", strip: studentOn ? t.studentBadge : saveText(), title: t.premiumYearly, sub: (studentOn ? storeP.student.str : priceLabel("yearly")) + " " + t.pwBilledYearly, right: studentOn ? t.studentApplied : yearlyAsText().replace(/^=\s*/, "") },
+    ...(storeP && storeP.yearly12 ? [{ key: "yearly12", strip: null, title: t.plan12Title, sub: t.plan12Sub.replace("{total}", storeP.yearly12.total || priceLabel("yearly")), right: storeP.yearly12.str + " " + t.premiumPerMonth }] : []),
+    { key: "monthly", strip: null, title: t.premiumMonthly, sub: null, right: priceLabel("monthly") + " " + t.premiumPerMonth },
+  ];
+  const link = { color: COLORS.dim, fontWeight: 600, cursor: "pointer" };
   return (
-    <div style={{ padding: "0 20px 28px" }}>
-      <div style={{ textAlign: "center", margin: "6px 0 18px" }}>
-        <div style={{ width: 54, height: 54, borderRadius: 18, background: COLORS.goldSoft, display: "inline-flex", alignItems: "center", justifyContent: "center" }}>
-          <Star size={26} color={COLORS.gold} />
+    <div data-paywall style={{ paddingBottom: 28 }}>
+      <style>{`
+        @keyframes pwZoom { from { transform: scale(1.02) } to { transform: scale(1.1) translate(-1.5%, -1%) } }
+        @keyframes pwUp { from { opacity: 0; transform: translateY(14px) } to { opacity: 1; transform: none } }
+        [data-paywall] .pw-up { animation: pwUp .55s cubic-bezier(.16,1,.3,1) both }
+        [data-paywall] .pw-plan { transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease }
+        [data-paywall] .pw-plan:active, [data-paywall] .pw-cta:active { transform: scale(.98) }
+        @media (prefers-reduced-motion: reduce) { [data-paywall] .pw-up, [data-paywall] .pw-hero img { animation: none !important } }
+      `}</style>
+
+      {/* Grosses Foto oben, weich in den Hintergrund auslaufend */}
+      <div className="pw-hero" style={{ position: "relative", height: 300, overflow: "hidden", margin: "-6px 0 0" }}>
+        <img src="/paywall-hero.webp" alt="" style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "45% 50%", animation: "pwZoom 16s ease-in-out infinite alternate" }} />
+        <div style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg, rgba(0,0,0,0) 45%, " + COLORS.bg + " 98%)" }} />
+        <div className="pw-up" style={{ position: "absolute", left: 16, bottom: 58, display: "flex", alignItems: "center", gap: 7, padding: "7px 12px", borderRadius: 999, background: "rgba(255,255,255,.92)", boxShadow: "0 6px 18px rgba(15,30,60,.18)", animationDelay: ".35s", fontFamily: "var(--f-display)", fontSize: 12.5, fontWeight: 700, color: "#14213d" }}>
+          <Camera size={15} color={COLORS.gold} /> {t.pwChipScan}
         </div>
-        <div style={{ fontFamily: "var(--f-display)", fontSize: 19, fontWeight: 700, color: COLORS.text, marginTop: 10 }}>{t.premiumTitle}</div>
-        <div style={{ ...small, marginTop: 3 }}>{t.premiumSub}</div>
+        <div className="pw-up" style={{ position: "absolute", right: 16, bottom: 92, display: "flex", alignItems: "center", gap: 7, padding: "7px 12px", borderRadius: 999, background: "rgba(255,255,255,.92)", boxShadow: "0 6px 18px rgba(15,30,60,.18)", animationDelay: ".5s", fontFamily: "var(--f-display)", fontSize: 12.5, fontWeight: 700, color: "#14213d" }}>
+          <Dumbbell size={15} color={COLORS.gold} /> {t.pwChipTrain}
+        </div>
       </div>
 
-      {features}
+      <div style={{ padding: "0 20px" }}>
+        <div className="pw-up" style={{ textAlign: "center", marginTop: -34, position: "relative" }}>
+          <div style={{ fontFamily: "var(--f-display)", fontSize: 27, lineHeight: 1.15, fontWeight: 800, letterSpacing: -0.4, color: COLORS.text }}>{t.pwHeadline}</div>
+          <div style={{ display: "flex", justifyContent: "center", flexWrap: "wrap", gap: "4px 14px", marginTop: 10 }}>
+            {[t.pwBullet1, t.pwBullet2, t.pwBullet3].map((x, i) => (
+              <span key={i} style={{ display: "inline-flex", alignItems: "center", gap: 5, fontFamily: "var(--f-text)", fontSize: 12.5, color: COLORS.dim }}>
+                <Check size={13} color={COLORS.gold} strokeWidth={3} /> {x}
+              </span>
+            ))}
+          </div>
+        </div>
 
-      {/* Die zwei Plaene: Jahr (vorausgewaehlt, mit Testphase) und Monat */}
-      {[
-        { key: "yearly", price: studentOn ? storeP.student.str : priceLabel("yearly"), per: t.premiumPerYear, sub: studentOn ? t.studentApplied : yearlyAsText() + " · " + t.premiumPopular, badge: studentOn ? t.studentBadge : saveText() },
-        ...(storeP && storeP.yearly12 ? [{ key: "yearly12", price: storeP.yearly12.str, per: t.premiumPerMonth, sub: t.plan12Sub.replace("{total}", storeP.yearly12.total || priceLabel("yearly")), badge: null }] : []),
-        { key: "monthly", price: priceLabel("monthly"), per: t.premiumPerMonth, sub: null, badge: null },
-      ].map((p) => (
-        <div
-          key={p.key}
-          data-premium-plan={p.key}
-          onClick={() => setSel(p.key)}
-          // Das Jahresabo ist die Hauptwahl und tritt optisch deutlich hervor
-          style={{ position: "relative", display: "flex", alignItems: "center", gap: 12, padding: p.key === "yearly" ? "19px 16px" : "13px 16px", borderRadius: 16, marginBottom: 10, cursor: "pointer", background: p.key === "yearly" ? COLORS.goldSoft : COLORS.surface, border: `2px solid ${sel === p.key ? COLORS.gold : COLORS.border}`, boxShadow: p.key === "yearly" && sel === "yearly" ? "0 6px 18px rgba(0,0,0,0.12)" : "none" }}
+        <div style={{ marginTop: 20 }}>
+          {plans.map((p, i) => {
+            const on = sel === p.key;
+            return (
+              <div key={p.key} data-premium-plan={p.key} className="pw-up pw-plan" onClick={() => setSel(p.key)}
+                style={{ animationDelay: 0.15 + i * 0.08 + "s", marginBottom: 12, borderRadius: 18, overflow: "hidden", cursor: "pointer", background: COLORS.surface, border: "2px solid " + (on ? COLORS.gold : COLORS.border), boxShadow: on ? "0 8px 22px color-mix(in srgb, var(--c-gold) 22%, transparent)" : "none" }}>
+                {p.strip && (
+                  <div style={{ background: on ? COLORS.gold : COLORS.raised, color: on ? "#fff" : COLORS.dim, textAlign: "center", fontFamily: "var(--f-display)", fontSize: 12, fontWeight: 800, letterSpacing: 0.8, textTransform: "uppercase", padding: "6px 10px" }}>{p.strip}</div>
+                )}
+                <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "15px 16px" }}>
+                  <div style={{ width: 22, height: 22, borderRadius: "50%", flexShrink: 0, border: "2px solid " + (on ? COLORS.gold : COLORS.border), background: on ? COLORS.gold : "transparent", display: "flex", alignItems: "center", justifyContent: "center" }}>
+                    {on && <Check size={13} color="#fff" strokeWidth={3.2} />}
+                  </div>
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div style={{ fontFamily: "var(--f-display)", fontSize: 16, fontWeight: 700, color: COLORS.text }}>{p.title}</div>
+                    {p.sub && <div style={{ fontFamily: "var(--f-text)", fontSize: 12.5, color: COLORS.dim, marginTop: 2 }}>{p.sub}</div>}
+                  </div>
+                  <div style={{ fontFamily: "var(--f-display)", fontSize: 14, fontWeight: 700, color: on ? COLORS.text : COLORS.dim, whiteSpace: "nowrap", textAlign: "right" }}>{p.right}</div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        {storeP && storeP.student && (
+          <div data-student-toggle role="button" onClick={() => { setStudent((v) => !v); setSel("yearly"); }} style={{ textAlign: "center", margin: "0 0 4px", padding: "6px", cursor: "pointer", fontFamily: "var(--f-display)", fontSize: 13, fontWeight: 700, color: COLORS.gold }}>
+            🎓 {student ? t.studentOn : t.studentCta}
+          </div>
+        )}
+
+        <button
+          data-premium-start
+          className="pw-up pw-cta"
+          disabled={buying}
+          onClick={() => (isPlay ? buyPlay() : billing ? onCheckout(sel) : import.meta.env.DEV ? start(sel) : setBuyErr(t.premiumUnavailable))}
+          style={{ animationDelay: ".4s", width: "100%", marginTop: 10, background: COLORS.gold, color: "#fff", border: "none", borderRadius: 999, padding: "18px 16px", fontFamily: "var(--f-display)", fontWeight: 800, fontSize: 17, letterSpacing: 0.2, cursor: "pointer", opacity: buying ? 0.7 : 1, boxShadow: "0 10px 26px color-mix(in srgb, var(--c-gold) 35%, transparent)" }}
         >
-          <div style={{ width: 19, height: 19, borderRadius: "50%", flexShrink: 0, border: `2px solid ${sel === p.key ? COLORS.gold : COLORS.border}`, background: sel === p.key ? COLORS.gold : "transparent", display: "flex", alignItems: "center", justifyContent: "center" }}>
-            {sel === p.key && <Check size={12} color={COLORS.bg} strokeWidth={3} />}
-          </div>
-          <div style={{ flex: 1 }}>
-            <div style={{ fontFamily: "var(--f-display)", fontSize: 14.5, fontWeight: 700, color: COLORS.text }}>{p.key === "yearly" ? t.premiumYearly : p.key === "yearly12" ? t.plan12Title : t.premiumMonthly}</div>
-            {trial && <div style={{ fontFamily: "var(--f-display)", fontSize: 12, fontWeight: 700, color: COLORS.gold, marginTop: 2 }}>{t.trialHead}</div>}
-            {p.sub && <div style={{ ...small, fontSize: 11.5, marginTop: 2 }}>{p.sub}</div>}
-          </div>
-          <div style={{ fontFamily: "var(--f-display)", fontSize: 15, fontWeight: 800, color: COLORS.text, whiteSpace: "nowrap" }}>
-            {p.price}
-            <span style={{ fontSize: 11, fontWeight: 600, color: COLORS.dim }}> {p.per}</span>
-          </div>
-          {p.badge && (
-            <span style={{ position: "absolute", top: -9, right: 12, fontFamily: "var(--f-display)", fontSize: 10, fontWeight: 700, color: COLORS.bg, background: COLORS.gold, padding: "3px 9px", borderRadius: 999 }}>{p.badge}</span>
-          )}
-        </div>
-      ))}
+          {buying ? t.authBusy : t.pwContinue}
+        </button>
+        {buyErr && <div data-premium-buyerr style={{ ...small, fontSize: 12, marginTop: 8, textAlign: "center", color: COLORS.coral }}>{buyErr}</div>}
 
-      {storeP && storeP.student && (
-        <div data-student-toggle role="button" onClick={() => { setStudent((v) => !v); setSel("yearly"); }} style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 8, margin: "2px 0 12px", padding: "10px 14px", borderRadius: 14, cursor: "pointer", border: "1px dashed " + COLORS.gold, color: COLORS.gold, fontFamily: "var(--f-display)", fontSize: 13, fontWeight: 700, background: student ? COLORS.goldSoft : "transparent" }}>
-          🎓 {student ? t.studentOn : t.studentCta}
+        {/* Pflichtangaben für Store-Abos: Preis, Verlängerung, Kündigung */}
+        <div data-premium-autorenew style={{ ...small, fontSize: 12, marginTop: 12, textAlign: "center", lineHeight: 1.5 }}>
+          <div style={{ fontWeight: 600, color: COLORS.text }}>{t.pwJust.replace("{p}", selPrice)}</div>
+          {t.premiumAutoRenew.replace("{store}", Capacitor.getPlatform() === "ios" ? t.payStoreIos : Capacitor.getPlatform() === "android" ? t.payStoreAndroid : t.payStoreWeb)}
         </div>
-      )}
-      {/* Vertrauens-Zeile: sofortiger Vollzugriff, jederzeit kündbar — kein Kleingedrucktes */}
-      <div data-premium-trialbox style={{ background: COLORS.surface, border: "1px solid " + COLORS.border, borderRadius: 16, padding: "14px 16px", marginTop: 4 }}>
-        {(trial
-          ? [
-              { icon: "✓", text: t.trialRow1, strong: true },
-              { icon: "✓", text: t.trialRow2 },
-              { icon: "✓", text: t.trialRow3 },
-            ]
-          : [
-              { icon: "✓", text: t.premiumToday, strong: true },
-              { icon: "✓", text: t.premiumCancelAnytime },
-            ]
-        ).map((r, i, arr) => (
-          <div key={i} style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: i < arr.length - 1 ? 8 : 0 }}>
-            <span style={{ fontFamily: "var(--f-display)", fontSize: 13, fontWeight: 700, color: COLORS.gold, width: 16, textAlign: "center" }}>{r.icon}</span>
-            <span style={{ fontFamily: r.strong ? "var(--f-display)" : "var(--f-text)", fontSize: r.strong ? 14 : 12.5, fontWeight: r.strong ? 700 : 400, color: r.strong ? COLORS.text : COLORS.dim }}>{r.text}</span>
-          </div>
-        ))}
-      </div>
-
-      <button
-        data-premium-start
-        disabled={buying}
-        onClick={() => (isPlay ? buyPlay() : billing ? onCheckout(sel) : import.meta.env.DEV ? start(sel) : setBuyErr(t.premiumUnavailable))}
-        style={{ width: "100%", marginTop: 12, background: COLORS.gold, color: "#fff", border: "none", borderRadius: 16, padding: "17px 16px", fontFamily: "var(--f-display)", fontWeight: 800, fontSize: 15.5, letterSpacing: 0.3, cursor: "pointer", opacity: buying ? 0.6 : 1, boxShadow: "0 12px 30px rgba(0,0,0,0.35)" }}
-      >
-        {buying ? t.authBusy : trial ? t.trialCta : t.premiumStartTrial}
-      </button>
-      {trial && <div data-premium-trialthen style={{ ...small, fontSize: 12.5, marginTop: 8, textAlign: "center", fontWeight: 600 }}>{t.trialHead + ", " + t.trialThen.replace("{p}", selPrice)}</div>}
-      {buyErr && <div data-premium-buyerr style={{ ...small, fontSize: 12, marginTop: 8, textAlign: "center", color: COLORS.coral }}>{buyErr}</div>}
-      {/* Konto kommt NACH der Zahlung — hier ist keine Anmeldung mehr nötig */}
-      {isPlay ? <div style={{ ...small, fontSize: 11.5, marginTop: 8, textAlign: "center" }}>{Capacitor.getPlatform() === "ios" ? t.applePayHint : t.playPayHint}</div> : billing && <div style={{ ...small, fontSize: 11.5, marginTop: 8, textAlign: "center" }}>{t.billingPayHint}</div>}
-      {/* Pflichtangaben für Store-Abos: Verlängerung, Käufe wiederherstellen, AGB + Datenschutz */}
-      <div data-premium-autorenew style={{ ...small, fontSize: 10.5, marginTop: 10, textAlign: "center", lineHeight: 1.5 }}>{trial ? t.trialLegal.replace("{p}", selPrice) + " " : ""}{t.premiumAutoRenew.replace("{store}", Capacitor.getPlatform() === "ios" ? t.payStoreIos : Capacitor.getPlatform() === "android" ? t.payStoreAndroid : t.payStoreWeb)}</div>
-      <div style={{ display: "flex", justifyContent: "center", flexWrap: "wrap", gap: "6px 14px", marginTop: 10, ...small, fontSize: 11.5 }}>
-        {isPlay && (
-          <span data-premium-restore onClick={restore} style={{ color: COLORS.gold, fontWeight: 600, cursor: "pointer" }}>
-            {restoring ? t.authBusy : t.premiumRestore}
-          </span>
-        )}
-        {!authed && (
-          <span data-premium-login onClick={onGoLogin} style={{ color: COLORS.gold, fontWeight: 600, cursor: "pointer" }}>
-            {t.authSwitchToLogin}
-          </span>
-        )}
-        {authed && onSignOut && (
-          <span data-premium-signout onClick={onSignOut} style={{ color: COLORS.dim, fontWeight: 600, cursor: "pointer" }}>
-            {t.authLogout}
-          </span>
-        )}
-        <span data-premium-terms onClick={() => setLegal("terms")} style={{ color: COLORS.gold, fontWeight: 600, cursor: "pointer" }}>{t.setTermsRow}</span>
-        <span data-premium-privacy onClick={() => setLegal("privacy")} style={{ color: COLORS.gold, fontWeight: 600, cursor: "pointer" }}>{t.settingsPrivacy}</span>
+        <div style={{ display: "flex", justifyContent: "center", flexWrap: "wrap", gap: "6px 8px", marginTop: 12, ...small, fontSize: 12.5 }}>
+          <span data-premium-terms onClick={() => setLegal("terms")} style={link}>{t.setTermsRow}</span>
+          <span style={{ color: COLORS.border }}>·</span>
+          <span data-premium-privacy onClick={() => setLegal("privacy")} style={link}>{t.settingsPrivacy}</span>
+          {isPlay && (<><span style={{ color: COLORS.border }}>·</span><span data-premium-restore onClick={restore} style={link}>{restoring ? t.authBusy : t.premiumRestore}</span></>)}
+          {!authed && (<><span style={{ color: COLORS.border }}>·</span><span data-premium-login onClick={onGoLogin} style={{ ...link, color: COLORS.gold }}>{t.authSwitchToLogin}</span></>)}
+          {authed && onSignOut && (<><span style={{ color: COLORS.border }}>·</span><span data-premium-signout onClick={onSignOut} style={link}>{t.authLogout}</span></>)}
+        </div>
       </div>
       {restoreMsg && <div data-premium-restoremsg style={{ ...small, fontSize: 12, marginTop: 8, textAlign: "center" }}>{restoreMsg}</div>}
       {legal && (

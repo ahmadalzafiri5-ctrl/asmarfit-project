@@ -240,3 +240,4 @@ jobs:
 # Build-Trigger: iOS 1.0.36 TestFlight mit allen Korrekturen 31.12.2026
 # Build-Trigger: iOS 1.0.36 Netzschutz (Zeitgrenze, Hotel-WLAN, Offline-Hinweis) 31.12.2026
 # Build-Trigger: iOS 1.0.36 Korrekturen Schlusstest 31.12.2026
+# Build-Trigger: Paywall im Cal-AI-Stil ohne Testphase 01.01.2027
