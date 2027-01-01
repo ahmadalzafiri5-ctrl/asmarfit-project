@@ -6,7 +6,7 @@ import crypto from "crypto";
 import { asc } from "./asc.mjs";
 const APP = "6837000916";
 const VERSION = process.argv[2];
-const PREVIEW = "C:/Users/StartKlar/Downloads/asfit-shots/preview/ASFIT-App-Preview-886x1920.mp4";
+const PREVIEW = "C:/Users/StartKlar/Downloads/asfit-shots/preview/ASFIT-App-Preview-v2-886x1920.mp4";
 // Keine Wörter, die schon in Name/Untertitel stehen (Apple wertet die ohnehin aus)
 const KEYWORDS = {
   "en-US": "counter,tracker,macro,diet,barcode,scanner,food,weight,loss,fasting,protein,meal,gym,workout,keto",
