@@ -1,4 +1,34 @@
-**Stand 25.12.2026:** iOS 1.0.33 live; iOS 1.0.34 (Build 42) eingereicht, wartet auf Apple. Android 1.0.35 (versionCode 1035) bei Google Play eingereicht.
+# ASFIT – Nächstes Update (Stand 02.01.2027, geplant für ca. 09.01.2027)
+
+## Stand heute
+- iOS 1.0.35 live. **iOS 1.0.36 (Build 72)** seit 31.12.2026 bei Apple eingereicht, wartet auf Prüfung.
+- Android 1.0.40 live.
+- TestFlight: Build 75/76 mit allen neuen Punkten unten.
+
+## Was ins nächste Update kommt (iOS 1.0.37 + Android)
+1. **Neue Abo-Seite** im Cal-AI-Stil: grosses Foto oben, Tarifkarten, runder „Continue“-Knopf, Terms · Privacy · Restore.
+2. **Keine Gratis-Testphase mehr** (in App, bei Apple und Google schon entfernt).
+3. **Sign in with Apple** im neuen Anmeldefenster (iPhone). Google-Anmeldung in der App **bewusst weggelassen** (Entscheid 02.01.2027).
+4. **Jahresabo in 12 Monatsraten** (CHF 3.50/Monat, 12 Monate Bindung, 172 Länder, nicht USA/Singapur) – bei Apple eingerichtet.
+5. **Studentenrabatt** (Selbstangabe, CHF 31.90/Jahr, Produkt asfit_premium_yearly_student). Apple-Status MISSING_METADATA: braucht Review-Screenshot der Abo-Seite und muss mit 1.0.37 eingereicht werden. Risiko: Apple kann ihn ablehnen, dann Knopf entfernen.
+6. **Absturzschutz Server** (schon live, kein App-Update nötig).
+7. **App-Store-Optimierung** nach Freigabe von 1.0.36: `node frontend/tools/aso-after-approval.mjs 1.0.37` (Suchbegriffe EN/DE + Vorschauvideo), 2 eigene Produktseiten mit einreichen.
+8. **Android**: neues Build mit Abo-Seite ohne Testphase hochladen (Google-Testphasen schon deaktiviert). Studentenplan und Monatsraten gibt es bei Google (noch) nicht.
+
+## Vorgehen
+1. Warten bis Apple 1.0.36 freigibt.
+2. Build 76 testen (TestFlight), dann 1.0.37 anlegen, Build anhängen, Studentenabo + Review-Screenshot, Update-Text EN/DE, einreichen – **nur nach OK vom Inhaber**.
+3. Android-Build auslösen und hochladen.
+
+## Später / offen
+- Google-Anmeldung in der App (braucht iOS-OAuth-Client in Google Cloud).
+- Stripe-Webpreise noch 6.90/49.90 (neue Preis-IDs nötig).
+- Apple Small Business Program prüfen.
+- Featuring-Antrag, Reddit, Google Custom Store Listings: siehe MARKETING-PLAN.md.
+
+---
+
+**Stand 27.12.2026:** iOS 1.0.34 live; iOS 1.0.35 (Build 44: Barcode-Fix, Direkt-Kamera, Bewertung, Sicherheit) eingereicht. Android 1.0.36 (versionCode 1036) bei Google Play eingereicht.
 
 # ASFIT – Offene Punkte (Stand 24.12.2026)
 
