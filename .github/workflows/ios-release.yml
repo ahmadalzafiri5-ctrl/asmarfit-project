@@ -31,7 +31,7 @@ concurrency:
 
 jobs:
   testflight:
-    runs-on: macos-15-intel  # arm64-Macs bei GitHub oft ueberlastet ("not acquired by Runner")
+    runs-on: macos-26  # Xcode 26.5 noetig fuer Monatsraten mit 12-Monats-Bindung (StoreKit); macos-15-intel hat nur 26.2
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v5

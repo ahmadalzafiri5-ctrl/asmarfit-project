@@ -949,6 +949,13 @@ const STR = {
     weekRest: "Rest",
     trainHistAll: "Show all",
     trainHistLess: "Show less",
+    studentCta: "Student? Unlock 20% student discount",
+    studentOn: "Student discount unlocked · tap to remove",
+    studentApplied: "Student price · self-declared, no ID needed",
+    studentBadge: "−20% student",
+    plan12Title: "Yearly, paid monthly",
+    plan12Sub: "12 monthly payments ({total} in total)",
+    plan12Commit: "12-month commitment",
     setImplausible: "{w} kg × {r} reps is unusually high. Is that right? Tap OK to save it, or Cancel to correct it.",
     setsLabel: "sets",
     setSingular: "set",
@@ -2346,6 +2353,13 @@ const STR = {
     weekRest: "Pause",
     trainHistAll: "Alle anzeigen",
     trainHistLess: "Weniger anzeigen",
+    studentCta: "Student/in? 20 % Studentenrabatt freischalten",
+    studentOn: "Studentenrabatt aktiv · tippen zum Entfernen",
+    studentApplied: "Studentenpreis · Selbstangabe, kein Ausweis nötig",
+    studentBadge: "−20 % Student",
+    plan12Title: "Jahresabo, monatlich bezahlt",
+    plan12Sub: "12 Monatsraten (insgesamt {total})",
+    plan12Commit: "12 Monate Bindung",
     setImplausible: "{w} kg × {r} Wiederholungen ist ungewöhnlich hoch. Stimmt das? OK speichert den Satz, Abbrechen lässt dich ihn korrigieren.",
     setsLabel: "Sätze",
     setSingular: "Satz",
@@ -14443,6 +14457,7 @@ function PremiumScreen({ t, lang, premium, onChange, billing = false, authed = f
     setPackBuying(false);
   };
   const [sel, setSel] = useState("yearly");
+  const [student, setStudent] = useState(false); // Studentenrabatt per Selbstangabe (kein Ausweis)
   // iPhone: echte Preise aus dem App Store in der Landeswährung (z. B. € 5.99 in Deutschland) statt fester CHF-Werte
   const [storeP, setStoreP] = useState(null);
   useEffect(() => {
@@ -14451,9 +14466,13 @@ function PremiumScreen({ t, lang, premium, onChange, billing = false, authed = f
     (async () => {
       try {
         const { NativePurchases, PURCHASE_TYPE } = await import("@capgo/native-purchases");
-        const r = await NativePurchases.getProducts({ productIdentifiers: ["asfit_premium_monthly", "asfit_premium_yearly"], productType: PURCHASE_TYPE.SUBS });
+        const r = await NativePurchases.getProducts({ productIdentifiers: ["asfit_premium_monthly", "asfit_premium_yearly", "asfit_premium_yearly_student"], productType: PURCHASE_TYPE.SUBS });
         const m = {};
         for (const p of (r && r.products) || []) {
+          // Studentenrabatt (Selbstangabe) und Jahresabo in 12 Monatsraten: nur anzeigen, wenn der Store sie liefert
+          if (p.identifier === "asfit_premium_yearly_student" && p.priceString) m.student = { str: p.priceString, price: Number(p.price), cur: p.currencyCode };
+          const mt = p.identifier === "asfit_premium_yearly" && (p.pricingTerms || []).find((x) => x.billingPlanType === "monthly");
+          if (mt && mt.billingDisplayPrice) m.yearly12 = { str: mt.billingDisplayPrice, total: (mt.commitmentInfo && mt.commitmentInfo.priceString) || "" };
           const k = p.identifier === "asfit_premium_yearly" ? "yearly" : p.identifier === "asfit_premium_monthly" ? "monthly" : null;
           if (k && p.priceString) m[k] = { str: p.priceString, price: Number(p.price), cur: p.currencyCode };
         }
@@ -14488,7 +14507,7 @@ function PremiumScreen({ t, lang, premium, onChange, billing = false, authed = f
     if (buying) return;
     setBuying(true);
     setBuyErr(null);
-    const err = await onPlayPurchase(sel);
+    const err = await onPlayPurchase(sel === "yearly12" ? "yearly" : sel, { monthly12: sel === "yearly12", student: student && sel === "yearly" });
     setBuyErr(err);
     setBuying(false);
   };
@@ -14596,7 +14615,10 @@ function PremiumScreen({ t, lang, premium, onChange, billing = false, authed = f
   }
 
   const trial = ["ios", "android"].includes(Capacitor.getPlatform()); // 3 Tage gratis bei Apple und Google Play
-  const selPrice = priceLabel(sel) + " " + (sel === "yearly" ? t.premiumPerYear : t.premiumPerMonth);
+  const studentOn = student && storeP && storeP.student;
+  const selPrice = sel === "yearly12" && storeP && storeP.yearly12
+    ? storeP.yearly12.str + " " + t.premiumPerMonth + " · " + t.plan12Commit
+    : (sel === "yearly" && studentOn ? storeP.student.str : priceLabel(sel)) + " " + (sel === "monthly" ? t.premiumPerMonth : t.premiumPerYear);
   return (
     <div style={{ padding: "0 20px 28px" }}>
       <div style={{ textAlign: "center", margin: "6px 0 18px" }}>
@@ -14611,7 +14633,8 @@ function PremiumScreen({ t, lang, premium, onChange, billing = false, authed = f
 
       {/* Die zwei Plaene: Jahr (vorausgewaehlt, mit Testphase) und Monat */}
       {[
-        { key: "yearly", price: priceLabel("yearly"), per: t.premiumPerYear, sub: yearlyAsText() + " · " + t.premiumPopular, badge: saveText() },
+        { key: "yearly", price: studentOn ? storeP.student.str : priceLabel("yearly"), per: t.premiumPerYear, sub: studentOn ? t.studentApplied : yearlyAsText() + " · " + t.premiumPopular, badge: studentOn ? t.studentBadge : saveText() },
+        ...(storeP && storeP.yearly12 ? [{ key: "yearly12", price: storeP.yearly12.str, per: t.premiumPerMonth, sub: t.plan12Sub.replace("{total}", storeP.yearly12.total || priceLabel("yearly")), badge: null }] : []),
         { key: "monthly", price: priceLabel("monthly"), per: t.premiumPerMonth, sub: null, badge: null },
       ].map((p) => (
         <div
@@ -14625,7 +14648,7 @@ function PremiumScreen({ t, lang, premium, onChange, billing = false, authed = f
             {sel === p.key && <Check size={12} color={COLORS.bg} strokeWidth={3} />}
           </div>
           <div style={{ flex: 1 }}>
-            <div style={{ fontFamily: "var(--f-display)", fontSize: 14.5, fontWeight: 700, color: COLORS.text }}>{p.key === "yearly" ? t.premiumYearly : t.premiumMonthly}</div>
+            <div style={{ fontFamily: "var(--f-display)", fontSize: 14.5, fontWeight: 700, color: COLORS.text }}>{p.key === "yearly" ? t.premiumYearly : p.key === "yearly12" ? t.plan12Title : t.premiumMonthly}</div>
             {trial && <div style={{ fontFamily: "var(--f-display)", fontSize: 12, fontWeight: 700, color: COLORS.gold, marginTop: 2 }}>{t.trialHead}</div>}
             {p.sub && <div style={{ ...small, fontSize: 11.5, marginTop: 2 }}>{p.sub}</div>}
           </div>
@@ -14639,6 +14662,11 @@ function PremiumScreen({ t, lang, premium, onChange, billing = false, authed = f
         </div>
       ))}
 
+      {storeP && storeP.student && (
+        <div data-student-toggle role="button" onClick={() => { setStudent((v) => !v); setSel("yearly"); }} style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 8, margin: "2px 0 12px", padding: "10px 14px", borderRadius: 14, cursor: "pointer", border: "1px dashed " + COLORS.gold, color: COLORS.gold, fontFamily: "var(--f-display)", fontSize: 13, fontWeight: 700, background: student ? COLORS.goldSoft : "transparent" }}>
+          🎓 {student ? t.studentOn : t.studentCta}
+        </div>
+      )}
       {/* Vertrauens-Zeile: sofortiger Vollzugriff, jederzeit kündbar — kein Kleingedrucktes */}
       <div data-premium-trialbox style={{ background: COLORS.surface, border: "1px solid " + COLORS.border, borderRadius: 16, padding: "14px 16px", marginTop: 4 }}>
         {(trial
@@ -16110,13 +16138,13 @@ export default function AsmarFitApp() {
   // Android-App: Abo über Google Play Billing kaufen. Der Server prüft den Kauf-Token direkt bei
   // Google und schaltet Premium im Konto frei — erst dann gilt das Abo in der App.
   // Rückgabe: null = ok oder vom Nutzer abgebrochen, sonst ein Fehlertext für die Anzeige.
-  const openPlayPurchase = async (plan) => {
+  const openPlayPurchase = async (plan, opts = {}) => {
     const isIosStore = Capacitor.getPlatform() === "ios";
     try {
       const { NativePurchases, PURCHASE_TYPE } = await import("@capgo/native-purchases");
       // Apple hat je Laufzeit ein eigenes Produkt; Google ein Produkt mit zwei Basis-Plänen
       const tx = isIosStore
-        ? await storeBuy(NativePurchases, { productIdentifier: plan === "yearly" ? "asfit_premium_yearly" : "asfit_premium_monthly", productType: PURCHASE_TYPE.SUBS, quantity: 1 })
+        ? await storeBuy(NativePurchases, { productIdentifier: plan === "yearly" ? (opts.student ? "asfit_premium_yearly_student" : "asfit_premium_yearly") : "asfit_premium_monthly", productType: PURCHASE_TYPE.SUBS, quantity: 1, ...(opts.monthly12 ? { billingPlanType: "monthly" } : {}) })
         : await storeBuy(NativePurchases, { productIdentifier: "asfit_premium", planIdentifier: plan, productType: PURCHASE_TYPE.SUBS, quantity: 1 });
       const token = (tx && (isIosStore ? tx.transactionId : tx.purchaseToken || tx.transactionId)) || "";
       if (!token) return t.playErr;

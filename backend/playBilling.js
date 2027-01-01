@@ -55,7 +55,7 @@ async function verifyAndApply(userId, token) {
   const item = (sub.lineItems || [])[0] || {};
   const active = ["SUBSCRIPTION_STATE_ACTIVE", "SUBSCRIPTION_STATE_IN_GRACE_PERIOD"].includes(sub.subscriptionState);
   const until = item.expiryTime ? new Date(item.expiryTime).getTime() : 0;
-  const plan = (item.offerDetails && item.offerDetails.basePlanId) === "yearly" ? "yearly" : "monthly";
+  const plan = /year/i.test(String((item.offerDetails && item.offerDetails.basePlanId) || "")) ? "yearly" : "monthly"; // auch "yearly-student"
   const trial = Boolean(item.offerDetails && item.offerDetails.offerId); // Kauf über das Gratis-Test-Angebot
   const cancelled = Boolean(sub.canceledStateContext) || item.autoRenewingPlan?.autoRenewEnabled === false;
 
