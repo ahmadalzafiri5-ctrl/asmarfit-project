@@ -165,6 +165,7 @@ import {
   Salad,
   Apple,
   HeartPulse,
+  Mail,
 } from "lucide-react";
 
 /* ---------------------------------------------------------
@@ -951,6 +952,10 @@ const STR = {
     trainHistLess: "Show less",
     studentCta: "Student? Unlock 20% student discount",
     pwHeadline: "Unlock ASFIT to reach your goals faster",
+    authApple: "Sign in with Apple",
+    authGoogle: "Sign in with Google",
+    authEmailContinue: "Continue with email",
+    authSheetLegal: "Your data is stored securely and never sold. More in our privacy policy.",
     pwBullet1: "Photo & barcode scan",
     pwBullet2: "AI coach",
     pwBullet3: "Workouts & progress",
@@ -2364,6 +2369,10 @@ const STR = {
     trainHistLess: "Weniger anzeigen",
     studentCta: "Student/in? 20 % Studentenrabatt freischalten",
     pwHeadline: "Schalte ASFIT frei und erreiche deine Ziele schneller",
+    authApple: "Mit Apple anmelden",
+    authGoogle: "Mit Google anmelden",
+    authEmailContinue: "Weiter mit E-Mail",
+    authSheetLegal: "Deine Daten werden sicher gespeichert und nie verkauft. Mehr in unserer Datenschutzerklärung.",
     pwBullet1: "Foto- & Barcode-Scan",
     pwBullet2: "KI-Coach",
     pwBullet3: "Training & Fortschritt",
@@ -3904,7 +3913,7 @@ function AuthScreen({ t, compact = false, onDone, onSkip = null }) {
       // In der installierten App keine Google-Web-Anmeldung: Google sperrt sie in App-Ansichten
       // ("disallowed_useragent"), und Apple verlangt sonst zusätzlich "Sign in with Apple" (Richtlinie 4.8).
       // Dort bleibt die Anmeldung per E-Mail; auf der Webseite bleibt Google.
-      .then((c) => alive && setCfg(IS_NATIVE_APP ? { ...c, google: false, apple: false } : c))
+      .then((c) => alive && setCfg(IS_NATIVE_APP ? { ...c, google: false, apple: Boolean(c.apple) && Capacitor.getPlatform() === "ios" } : { ...c, apple: false }))
       .catch(() => {});
     return () => {
       alive = false;
@@ -3953,6 +3962,27 @@ function AuthScreen({ t, compact = false, onDone, onSkip = null }) {
       document.head.appendChild(s);
     }
   }, [cfg.google, cfg.googleClientId]);
+
+  // "Sign in with Apple" (nur iPhone-App): Apple liefert ein signiertes identityToken,
+  // das der Server mit Apples Schlüsseln prüft (Zielgruppe = unsere Bundle-ID). Kein Passwort in der App.
+  const [sheet, setSheet] = useState(null); // null | "register" | "login"
+  const appleSignIn = async () => {
+    setErr(null);
+    setBusy(true);
+    try {
+      const { SignInWithApple } = await import("@capacitor-community/apple-sign-in");
+      const rnd = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, "0")).join("");
+      const res = await SignInWithApple.authorize({ clientId: "com.asfit.app", redirectURI: "https://asmarfit-project.onrender.com", scopes: "email name", state: rnd(), nonce: rnd() });
+      const rr = (res && res.response) || {};
+      if (!rr.identityToken) throw new Error("no_token");
+      const nm = [rr.givenName, rr.familyName].filter(Boolean).join(" ").slice(0, 60);
+      await finish(await fetch(API_BASE + "/api/auth/apple", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ identityToken: rr.identityToken, name: nm, lang: JSON.parse(localStorage.getItem("asfit.lang") || '"de"') }) }));
+    } catch (e) {
+      // Abbruch durch den Nutzer (Fehler 1001) ist kein Fehler
+      if (!/1001|cancel/i.test(String((e && (e.code || e.message)) || ""))) setErr(t.authErrServer);
+    }
+    setBusy(false);
+  };
 
   const submit = async () => {
     setErr(null);
@@ -4049,18 +4079,49 @@ function AuthScreen({ t, compact = false, onDone, onSkip = null }) {
         </div>
         <button
           data-auth-go-register
-          onClick={() => setMode("register")}
+          onClick={() => (cfg.apple || cfg.google ? setSheet("register") : setMode("register"))}
           style={{ width: "100%", background: COLORS.gold, color: "#fff", border: "none", borderRadius: 999, padding: "17px 20px", fontFamily: "var(--f-display)", fontWeight: 800, fontSize: 17, cursor: "pointer", boxShadow: "0 10px 24px rgba(37,99,235,0.28)" }}
         >
           {t.authRegister}
         </button>
         <button
           data-auth-go-login
-          onClick={() => setMode("login")}
+          onClick={() => (cfg.apple || cfg.google ? setSheet("login") : setMode("login"))}
           style={{ width: "100%", background: "#fff", color: COLORS.text, border: "1.5px solid " + COLORS.border, borderRadius: 999, padding: "16px 20px", fontFamily: "var(--f-display)", fontWeight: 800, fontSize: 16, cursor: "pointer", marginTop: 12 }}
         >
           {t.authTitle}
         </button>
+        {sheet && (
+          <div data-auth-sheet onClick={() => !busy && setSheet(null)} style={{ position: "fixed", inset: 0, zIndex: 1300, background: "rgba(8,14,28,.45)", display: "flex", alignItems: "flex-end" }}>
+            <style>{"@keyframes asSheet{from{transform:translateY(100%)}to{transform:none}}@media (prefers-reduced-motion: reduce){[data-auth-sheet]>div{animation:none!important}}"}</style>
+            <div onClick={(e) => e.stopPropagation()} style={{ width: "100%", background: COLORS.bg, borderRadius: "26px 26px 0 0", padding: "8px 22px calc(26px + env(safe-area-inset-bottom))", animation: "asSheet .32s cubic-bezier(.16,1,.3,1)", boxShadow: "0 -10px 40px rgba(8,14,28,.25)" }}>
+              <div style={{ width: 40, height: 5, borderRadius: 3, background: COLORS.border, margin: "0 auto 12px" }} />
+              <div style={{ display: "flex", alignItems: "center", marginBottom: 18 }}>
+                <div style={{ flex: 1, textAlign: "center", fontFamily: "var(--f-display)", fontSize: 20, fontWeight: 800, color: COLORS.text, paddingLeft: 34 }}>{sheet === "register" ? t.authRegister : t.authTitle}</div>
+                <div role="button" aria-label={t.close || "Close"} onClick={() => !busy && setSheet(null)} style={{ width: 34, height: 34, borderRadius: "50%", background: COLORS.raised, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}>
+                  <X size={17} color={COLORS.dim} />
+                </div>
+              </div>
+              {cfg.apple && (
+                <button data-auth-apple disabled={busy} onClick={appleSignIn} style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "center", gap: 10, background: "#000", color: "#fff", border: "none", borderRadius: 999, padding: "16px 20px", fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 16.5, cursor: "pointer", marginBottom: 12, opacity: busy ? 0.6 : 1 }}>
+                  <svg width="18" height="21" viewBox="0 0 17 20" aria-hidden="true"><path fill="#fff" d="M14.1 10.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9C3.6 4.8 2 5.8 1.1 7.3c-1.9 3.2-.5 8 1.3 10.6.9 1.3 1.9 2.7 3.3 2.6 1.3-.1 1.8-.9 3.4-.9s2 .9 3.4.8c1.4 0 2.3-1.3 3.2-2.6 1-1.5 1.4-2.9 1.4-3-.1 0-2.9-1.1-3-4.2zM11.5 3c.7-.9 1.2-2.1 1.1-3.3-1 0-2.3.7-3 1.6-.7.8-1.2 2-1.1 3.2 1.1.1 2.3-.6 3-1.5z"/></svg>
+                  {t.authApple}
+                </button>
+              )}
+              {cfg.google && (
+                <button data-auth-google-open disabled={busy} onClick={() => { setSheet(null); setMode(sheet); }} style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "center", gap: 10, background: "#fff", color: "#1f1f1f", border: "1.5px solid " + COLORS.border, borderRadius: 999, padding: "15px 20px", fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 16.5, cursor: "pointer", marginBottom: 12 }}>
+                  <svg width="19" height="19" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.8 6C12.3 13.6 17.6 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.3 5.7c4.3-4 7-9.9 7-17.1z"/><path fill="#FBBC05" d="M10.4 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.2.8-4.7l-7.8-6C.9 16.6 0 20.2 0 24s.9 7.4 2.6 10.7l7.8-6z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.3-5.7c-2 1.4-4.7 2.3-8.6 2.3-6.4 0-11.7-4.1-13.6-9.8l-7.8 6C6.6 42.6 14.6 48 24 48z"/></svg>
+                  {t.authGoogle}
+                </button>
+              )}
+              <button data-auth-email-open disabled={busy} onClick={() => { const m = sheet; setSheet(null); setMode(m); }} style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "center", gap: 10, background: COLORS.surface, color: COLORS.text, border: "1.5px solid " + COLORS.border, borderRadius: 999, padding: "15px 20px", fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 16.5, cursor: "pointer" }}>
+                <Mail size={19} color={COLORS.text} /> {t.authEmailContinue}
+              </button>
+              {err && <div data-auth-error style={{ fontFamily: "var(--f-text)", fontSize: 12.5, color: COLORS.coral, textAlign: "center", marginTop: 12 }}>{err}</div>}
+              <p style={{ fontFamily: "var(--f-text)", fontSize: 12, color: COLORS.dim, textAlign: "center", lineHeight: 1.5, margin: "16px 6px 0" }}>{t.authSheetLegal}</p>
+            </div>
+          </div>
+        )}
         {cfg.enabled === false && onSkip && (
           <div data-auth-skip onClick={onSkip} style={{ fontFamily: "var(--f-text)", fontSize: 12.5, color: COLORS.dim, textAlign: "center", marginTop: 20, cursor: "pointer" }}>
             {t.authSkip}
