@@ -14698,8 +14698,16 @@ function PremiumScreen({ t, lang, premium, onChange, billing = false, authed = f
   const selPrice = sel === "yearly12" && storeP && storeP.yearly12
     ? storeP.yearly12.str + " " + t.premiumPerMonth + " · " + t.plan12Commit
     : (sel === "yearly" && studentOn ? storeP.student.str : priceLabel(sel)) + " " + (sel === "monthly" ? t.premiumPerMonth : t.premiumPerYear);
+  // Studentenpreis pro Monat (gleiche Darstellung wie beim normalen Jahresabo)
+  const studentPerMonth = () => {
+    try {
+      return new Intl.NumberFormat(undefined, { style: "currency", currency: storeP.student.cur }).format(Math.floor((storeP.student.price / 12) * 100) / 100) + " " + t.premiumPerMonth;
+    } catch {
+      return "";
+    }
+  };
   const plans = [
-    { key: "yearly", strip: studentOn ? t.studentBadge : saveText(), title: t.premiumYearly, sub: (studentOn ? storeP.student.str : priceLabel("yearly")) + " " + t.pwBilledYearly, right: studentOn ? t.studentApplied : yearlyAsText().replace(/^=\s*/, "") },
+    { key: "yearly", strip: studentOn ? t.studentBadge : saveText(), title: t.premiumYearly, sub: (studentOn ? storeP.student.str : priceLabel("yearly")) + " " + t.pwBilledYearly, right: studentOn ? studentPerMonth() : yearlyAsText().replace(/^=\s*/, "") },
     ...(storeP && storeP.yearly12 ? [{ key: "yearly12", strip: null, title: t.plan12Title, sub: t.plan12Sub.replace("{total}", storeP.yearly12.total || priceLabel("yearly")), right: storeP.yearly12.str + " " + t.premiumPerMonth }] : []),
     { key: "monthly", strip: null, title: t.premiumMonthly, sub: null, right: priceLabel("monthly") + " " + t.premiumPerMonth },
   ];
