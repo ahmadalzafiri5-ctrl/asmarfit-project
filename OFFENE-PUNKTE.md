@@ -8,7 +8,7 @@
 ## Was ins nächste Update kommt (iOS 1.0.37 + Android)
 1. **Neue Abo-Seite** im Cal-AI-Stil: grosses Foto oben, Tarifkarten, runder „Continue“-Knopf, Terms · Privacy · Restore.
 2. **Keine Gratis-Testphase mehr** (in App, bei Apple und Google schon entfernt).
-3. **Sign in with Apple** im neuen Anmeldefenster (iPhone). Google-Anmeldung in der App **bewusst weggelassen** (Entscheid 02.01.2027).
+3. **Sign in with Apple** direkt auf dem Startbildschirm (keine Tabs, E-Mail als Knopf, Hinweis „Last used“, AGB/Datenschutz unten). Google-Anmeldung in der App **bewusst weggelassen** (Entscheid 02.01.2027).
 4. **Jahresabo in 12 Monatsraten** (CHF 3.50/Monat, 12 Monate Bindung, 172 Länder, nicht USA/Singapur) – bei Apple eingerichtet.
 5. **Studentenrabatt** (Selbstangabe, CHF 31.90/Jahr, Produkt asfit_premium_yearly_student). Apple-Status MISSING_METADATA: braucht Review-Screenshot der Abo-Seite und muss mit 1.0.37 eingereicht werden. Risiko: Apple kann ihn ablehnen, dann Knopf entfernen.
 6. **Absturzschutz Server** (schon live, kein App-Update nötig).
