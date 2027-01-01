@@ -26,6 +26,15 @@ function shopCountry(cc) {
 dotenv.config();
 
 const app = express();
+// Express 4 reicht Fehler aus async-Funktionen nicht weiter: Jede Route wird so umhüllt, dass ein
+// unerwarteter Fehler sauber beim Fehler-Handler (500 ohne Details) landet statt die Anfrage hängen zu lassen.
+for (const m of ["get", "post", "put", "patch", "delete"]) {
+  const orig = app[m].bind(app);
+  app[m] = (path, ...hs) => {
+    if (!hs.length) return orig(path); // app.get("setting")
+    return orig(path, ...hs.map((h) => (typeof h === "function" && h.length < 4 ? (req, res, next) => { try { const r = h(req, res, next); if (r && typeof r.catch === "function") r.catch(next); } catch (e) { next(e); } } : h)));
+  };
+}
 // Render (and most PaaS hosts) put a reverse proxy in front of the app. Without
 // this, req.ip resolves to the proxy's own address for every request, which
 // silently collapses every distinct caller onto one bucket in the per-IP rate
@@ -1640,8 +1649,20 @@ app.use((err, req, res, next) => {
   res.status(500).json({ error: "server_error" });
 });
 
-app.listen(PORT, () => {
+// Absturzschutz: Ein vergessener Fehler in einer einzelnen Anfrage darf nicht den ganzen Server beenden.
+process.on("unhandledRejection", (e) => console.error("[unhandledRejection]", (e && e.message) || e));
+process.on("uncaughtException", (e) => console.error("[uncaughtException]", (e && e.stack) || e));
+
+const server = app.listen(PORT, () => {
   console.log(`AsmarFit food API running on http://localhost:${PORT}`);
   console.log(`  GET /api/food/search?q=banana`);
   console.log(`  GET /api/food/barcode/3017624010701`);
+});
+server.keepAliveTimeout = 65000;
+server.headersTimeout = 66000;
+server.requestTimeout = 180000; // KI-Anfragen dürfen lange dauern, aber nicht ewig
+// Sauber herunterfahren, wenn Render einen neuen Stand startet: laufende Anfragen zu Ende bringen
+process.on("SIGTERM", () => {
+  server.close(() => process.exit(0));
+  setTimeout(() => process.exit(0), 10000).unref();
 });

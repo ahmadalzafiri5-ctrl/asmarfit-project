@@ -16,8 +16,11 @@ const APPLE_CLIENT_IDS = (process.env.APPLE_CLIENT_ID || "").split(",").map((s) 
 export const authEnabled = () => Boolean(DATABASE_URL && JWT_SECRET);
 
 export const pool = DATABASE_URL
-  ? new pg.Pool({ connectionString: DATABASE_URL, ssl: DATABASE_URL.includes("render.com") ? { rejectUnauthorized: false } : undefined, max: 5 })
+  ? new pg.Pool({ connectionString: DATABASE_URL, ssl: DATABASE_URL.includes("render.com") ? { rejectUnauthorized: false } : undefined, max: 5, connectionTimeoutMillis: 10000, idleTimeoutMillis: 30000 })
   : null;
+// Bricht eine ruhende Datenbankverbindung ab (Wartung, Netzwerk), meldet pg das als "error"-Ereignis.
+// Ohne diesen Empfänger würde Node den ganzen Server beenden; so wird nur protokolliert und neu verbunden.
+if (pool) pool.on("error", (e) => console.error("[db] idle client error:", e.message));
 
 export async function initAuthDb() {
   if (!pool) return;
