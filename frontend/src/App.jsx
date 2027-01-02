@@ -4090,14 +4090,14 @@ function AuthScreen({ t, compact = false, onDone, onSkip = null }) {
         </div>
         {err && <div data-auth-error style={{ fontFamily: "var(--f-text)", fontSize: 12.5, color: COLORS.coral, textAlign: "center", marginBottom: 10 }}>{err}</div>}
         {cfg.apple && (
-          <button data-auth-apple disabled={busy} onClick={appleSignIn} style={{ position: "relative", width: "100%", display: "flex", alignItems: "center", justifyContent: "center", gap: 10, borderRadius: 999, padding: "16px 20px", fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 16.5, cursor: "pointer", marginBottom: 12, background: "#000", color: "#fff", border: "none", opacity: busy ? 0.6 : 1 }}>
-            <svg width="18" height="21" viewBox="0 0 17 20" aria-hidden="true"><path fill="#fff" d="M14.1 10.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9C3.6 4.8 2 5.8 1.1 7.3c-1.9 3.2-.5 8 1.3 10.6.9 1.3 1.9 2.7 3.3 2.6 1.3-.1 1.8-.9 3.4-.9s2 .9 3.4.8c1.4 0 2.3-1.3 3.2-2.6 1-1.5 1.4-2.9 1.4-3-.1 0-2.9-1.1-3-4.2zM11.5 3c.7-.9 1.2-2.1 1.1-3.3-1 0-2.3.7-3 1.6-.7.8-1.2 2-1.1 3.2 1.1.1 2.3-.6 3-1.5z"/></svg>
+          <button data-auth-apple disabled={busy} onClick={appleSignIn} style={{ position: "relative", width: "100%", display: "flex", alignItems: "center", justifyContent: "center", gap: 10, borderRadius: 999, padding: "16px 20px", fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 16.5, cursor: "pointer", marginBottom: 12, background: "#fff", color: "#000", border: "1px solid #E3E7EE", boxShadow: "0 4px 14px rgba(15,30,60,.10)", opacity: busy ? 0.6 : 1 }}>
+            <svg width="18" height="21" viewBox="0 0 17 20" aria-hidden="true"><path fill="#000" d="M14.1 10.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9C3.6 4.8 2 5.8 1.1 7.3c-1.9 3.2-.5 8 1.3 10.6.9 1.3 1.9 2.7 3.3 2.6 1.3-.1 1.8-.9 3.4-.9s2 .9 3.4.8c1.4 0 2.3-1.3 3.2-2.6 1-1.5 1.4-2.9 1.4-3-.1 0-2.9-1.1-3-4.2zM11.5 3c.7-.9 1.2-2.1 1.1-3.3-1 0-2.3.7-3 1.6-.7.8-1.2 2-1.1 3.2 1.1.1 2.3-.6 3-1.5z"/></svg>
             {busy ? t.authBusy : t.authApple}
             {lastAuth === "apple" && <span data-auth-lastused style={{ position: "absolute", top: -9, right: 18, fontFamily: "var(--f-display)", fontSize: 10.5, fontWeight: 800, color: "#fff", background: COLORS.gold, padding: "3px 9px", borderRadius: 999, boxShadow: "0 3px 10px rgba(15,40,90,.2)" }}>{t.authLastUsed}</span>}
           </button>
         )}
         {cfg.google && (
-          <button data-auth-google-open disabled={busy} onClick={() => setMode("login")} style={{ position: "relative", width: "100%", display: "flex", alignItems: "center", justifyContent: "center", gap: 10, borderRadius: 999, padding: "16px 20px", fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 16.5, cursor: "pointer", marginBottom: 12, background: "#fff", color: "#1f1f1f", border: "1.5px solid " + COLORS.border }}>
+          <button data-auth-google-open disabled={busy} onClick={() => setMode("login")} style={{ position: "relative", width: "100%", display: "flex", alignItems: "center", justifyContent: "center", gap: 10, borderRadius: 999, padding: "16px 20px", fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 16.5, cursor: "pointer", marginBottom: 12, background: "#fff", color: "#1f1f1f", border: "1px solid #E3E7EE", boxShadow: "0 4px 14px rgba(15,30,60,.10)" }}>
             <svg width="19" height="19" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.8 6C12.3 13.6 17.6 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.3 5.7c4.3-4 7-9.9 7-17.1z"/><path fill="#FBBC05" d="M10.4 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.2.8-4.7l-7.8-6C.9 16.6 0 20.2 0 24s.9 7.4 2.6 10.7l7.8-6z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.3-5.7c-2 1.4-4.7 2.3-8.6 2.3-6.4 0-11.7-4.1-13.6-9.8l-7.8 6C6.6 42.6 14.6 48 24 48z"/></svg>
             {t.authGoogle}
             {lastAuth === "google" && <span data-auth-lastused style={{ position: "absolute", top: -9, right: 18, fontFamily: "var(--f-display)", fontSize: 10.5, fontWeight: 800, color: "#fff", background: COLORS.gold, padding: "3px 9px", borderRadius: 999, boxShadow: "0 3px 10px rgba(15,40,90,.2)" }}>{t.authLastUsed}</span>}
@@ -4105,15 +4105,14 @@ function AuthScreen({ t, compact = false, onDone, onSkip = null }) {
         )}
         {/* E-Mail nur noch als Knopf; führt zum Formular (Neu: Konto erstellen, sonst Anmelden) */}
         <button data-auth-email-open disabled={busy} onClick={() => setMode(lastAuth ? "login" : "register")}
-          style={{ position: "relative", width: "100%", display: "flex", alignItems: "center", justifyContent: "center", gap: 10, borderRadius: 999, padding: "16px 20px", fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 16.5, cursor: "pointer", marginBottom: 12, ...(cfg.apple || cfg.google ? { background: COLORS.surface, color: COLORS.text, border: "1.5px solid " + COLORS.border } : { background: COLORS.gold, color: "#fff", border: "none", boxShadow: "0 10px 24px color-mix(in srgb, var(--c-gold) 30%, transparent)" }) }}>
-          <Mail size={19} color={cfg.apple || cfg.google ? COLORS.text : "#fff"} /> {t.authEmailContinue}
+          style={{ position: "relative", width: "100%", display: "flex", alignItems: "center", justifyContent: "center", gap: 10, borderRadius: 999, padding: "16px 20px", fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 16.5, cursor: "pointer", marginBottom: 12, ...(cfg.apple || cfg.google ? { background: "rgba(20,33,61,.06)", color: COLORS.text, border: "none" } : { background: "#fff", color: "#000", border: "1px solid #E3E7EE", boxShadow: "0 4px 14px rgba(15,30,60,.10)" }) }}>
+          {t.authEmailContinue}
           {lastAuth === "email" && <span data-auth-lastused style={{ position: "absolute", top: -9, right: 18, fontFamily: "var(--f-display)", fontSize: 10.5, fontWeight: 800, color: "#fff", background: COLORS.gold, padding: "3px 9px", borderRadius: 999, boxShadow: "0 3px 10px rgba(15,40,90,.2)" }}>{t.authLastUsed}</span>}
         </button>
-        <p style={{ fontFamily: "var(--f-text)", fontSize: 11.5, color: COLORS.dim, textAlign: "center", lineHeight: 1.5, margin: "6px 8px 0" }}>
-          {t.authAgreePre}{" "}
-          <span data-auth-terms onClick={() => setAuthLegal("terms")} style={{ color: COLORS.text, fontWeight: 700, cursor: "pointer", textDecoration: "underline" }}>{t.authTermsLink}</span>{" "}{t.authAnd}{" "}
-          <span data-auth-privacy onClick={() => setAuthLegal("privacy")} style={{ color: COLORS.text, fontWeight: 700, cursor: "pointer", textDecoration: "underline" }}>{t.authPrivacyLink}</span>.
-        </p>
+        <div style={{ display: "flex", justifyContent: "center", gap: 22, marginTop: 4, fontFamily: "var(--f-text)", fontSize: 12.5, color: COLORS.dim }}>
+          <span data-auth-privacy onClick={() => setAuthLegal("privacy")} style={{ cursor: "pointer" }}>{t.authPrivacyLink}</span>
+          <span data-auth-terms onClick={() => setAuthLegal("terms")} style={{ cursor: "pointer" }}>{t.authTermsLink}</span>
+        </div>
         {authLegal && (
           <div data-auth-legal-view={authLegal} style={{ position: "fixed", inset: 0, zIndex: 1300, background: COLORS.bg, display: "flex", flexDirection: "column" }}>
             <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "14px 16px", borderBottom: "1px solid " + COLORS.border }}>
