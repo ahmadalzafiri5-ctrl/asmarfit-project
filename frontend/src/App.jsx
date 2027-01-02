@@ -4147,6 +4147,14 @@ function AuthScreen({ t, compact = false, onDone, onSkip = null }) {
         </div>
       )}
 
+      {/* Sign in with Apple auch im Formular (Einstellungen → Konto, nach dem Abmelden) */}
+      {cfg.apple && (
+        <button data-auth-apple-form disabled={busy} onClick={appleSignIn} style={{ position: "relative", width: "100%", display: "flex", alignItems: "center", justifyContent: "center", gap: 10, background: "#000", color: "#fff", border: "none", borderRadius: 999, padding: "15px 20px", fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 16, cursor: "pointer", marginBottom: 10, opacity: busy ? 0.6 : 1 }}>
+          <svg width="17" height="20" viewBox="0 0 17 20" aria-hidden="true"><path fill="#fff" d="M14.1 10.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9C3.6 4.8 2 5.8 1.1 7.3c-1.9 3.2-.5 8 1.3 10.6.9 1.3 1.9 2.7 3.3 2.6 1.3-.1 1.8-.9 3.4-.9s2 .9 3.4.8c1.4 0 2.3-1.3 3.2-2.6 1-1.5 1.4-2.9 1.4-3-.1 0-2.9-1.1-3-4.2zM11.5 3c.7-.9 1.2-2.1 1.1-3.3-1 0-2.3.7-3 1.6-.7.8-1.2 2-1.1 3.2 1.1.1 2.3-.6 3-1.5z"/></svg>
+          {busy ? t.authBusy : t.authApple}
+          {lastAuth === "apple" && <span style={{ position: "absolute", top: -9, right: 18, fontFamily: "var(--f-display)", fontSize: 10.5, fontWeight: 800, color: "#fff", background: COLORS.gold, padding: "3px 9px", borderRadius: 999 }}>{t.authLastUsed}</span>}
+        </button>
+      )}
       {cfg.google && <div ref={googleDiv} data-auth-google style={{ display: "flex", justifyContent: "center", marginBottom: 10 }} />}
       {/* Apple-Login wird mit dem iPhone-Build aktiviert (braucht das Apple-Developer-Konto) */}
       {(cfg.google || cfg.apple) && (
